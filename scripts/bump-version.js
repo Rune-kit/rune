@@ -174,10 +174,10 @@ console.log(`    3. Run: node scripts/version-sync-check.js`);
 
 if (!dryRun) {
   console.log(`\n  Running site-gen.mjs...\n`);
-  execFileSync('node', [join(__dirname, 'site-gen.mjs')], { stdio: 'inherit', cwd: ROOT });
+  execFileSync(process.execPath, [join(__dirname, 'site-gen.mjs')], { stdio: 'inherit', cwd: ROOT });
   console.log(`\n  Running version-sync-check.js...\n`);
   try {
-    execFileSync('node', [join(__dirname, 'version-sync-check.js')], { stdio: 'inherit', cwd: ROOT });
+    execFileSync(process.execPath, [join(__dirname, 'version-sync-check.js')], { stdio: 'inherit', cwd: ROOT });
   } catch {
     console.error(`\n  ⚠ version-sync-check reported issues — review above and fix any remaining drift.\n`);
     process.exit(1);

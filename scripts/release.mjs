@@ -19,11 +19,11 @@
  *   prepare also runs scripts/site-gen.mjs (docs/changelog.html, What's-new chips, CLI notice data)
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSyncX, npmBin, spawnSyncX } from './lib/proc.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG_NAME = '@rune-kit/rune';
@@ -94,15 +94,15 @@ export function localDate(d = new Date()) {
 // ─── shell helpers ───
 
 function sh(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
+  return execFileSyncX(cmd, args, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 }
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32', ...opts });
+  const r = spawnSyncX(cmd, args, { cwd: ROOT, stdio: 'inherit', ...opts });
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed (exit ${r.status})`);
 }
 const read = (f) => readFileSync(join(ROOT, f), 'utf-8');
 const write = (f, s) => writeFileSync(join(ROOT, f), s);
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const npm = npmBin;
 const flag = (argv, name) => {
   const i = argv.indexOf(name);
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null;
@@ -185,18 +185,16 @@ export async function publish(argv) {
   console.log(`  ✓ clean master == origin/master (${head.slice(0, 7)})`);
   if (sh('git', ['tag', '--list', tag])) throw new Error(`Tag ${tag} already exists`);
   const notes = releaseNotes(read('CHANGELOG.md'), version);
-  const onNpm = spawnSync(npm, ['view', `${PKG_NAME}@${version}`, 'version'], {
+  const onNpm = spawnSyncX(npm, ['view', `${PKG_NAME}@${version}`, 'version'], {
     cwd: ROOT,
     encoding: 'utf-8',
-    shell: process.platform === 'win32',
   });
   if (onNpm.status === 0 && onNpm.stdout.trim() === version) throw new Error(`${version} is already on npm`);
   console.log(`  ✓ tag ${tag} free, ${version} not on npm, CHANGELOG notes found`);
 
-  const dr = spawnSync(npm, ['publish', '--dry-run', '--access', 'public'], {
+  const dr = spawnSyncX(npm, ['publish', '--dry-run', '--access', 'public'], {
     cwd: ROOT,
     encoding: 'utf-8',
-    shell: process.platform === 'win32',
   });
   const output = `${dr.stdout}\n${dr.stderr}`;
   const warnings = npmWarnings(output);
@@ -212,10 +210,9 @@ export async function publish(argv) {
 
   run(npm, ['publish', '--access', 'public', '--auth-type=web']);
   for (let i = 0; i < 60; i++) {
-    const v = spawnSync(npm, ['view', `${PKG_NAME}@${version}`, 'version'], {
+    const v = spawnSyncX(npm, ['view', `${PKG_NAME}@${version}`, 'version'], {
       cwd: ROOT,
       encoding: 'utf-8',
-      shell: process.platform === 'win32',
     });
     if (v.status === 0 && v.stdout.trim() === version) {
       console.log(`  ✓ registry serves ${PKG_NAME}@${version}`);

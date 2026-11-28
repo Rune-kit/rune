@@ -16,12 +16,12 @@
  * Hook: runs via doctor command or pre-publish
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listPlatforms } from '../compiler/adapters/index.js';
 import { collectStats } from '../compiler/status.js';
+import { execFileSyncX, normalizeEol, npmBin, spawnSyncX } from './lib/proc.mjs';
 import { buildOutputs } from './site-gen.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -308,7 +308,10 @@ if (driftHits === 0) pass(`No stale skill/signal/connection/platform counts in $
 try {
   const outputs = await buildOutputs(ROOT);
   const stale = Object.entries(outputs)
-    .filter(([rel, content]) => !existsSync(join(ROOT, rel)) || readFileSync(join(ROOT, rel), 'utf8') !== content)
+    .filter(
+      ([rel, content]) =>
+        !existsSync(join(ROOT, rel)) || normalizeEol(readFileSync(join(ROOT, rel), 'utf8')) !== normalizeEol(content),
+    )
     .map(([rel]) => rel);
   if (stale.length) fail(`generated files are stale — run \`node scripts/site-gen.mjs\`: ${stale.join(', ')}`);
   else pass(`site-gen: ${Object.keys(outputs).length} generated files up to date`);
@@ -371,7 +374,7 @@ if (existsSync(businessRoot)) {
   ).length;
   const expectedBusiness = {
     packSkills: 28,
-    references: 124,
+    references: 126,
     scripts: 12,
     orchestrators: 4,
   };
@@ -383,13 +386,18 @@ if (existsSync(businessRoot)) {
   };
   for (const [key, expected] of Object.entries(expectedBusiness)) {
     if (actualBusiness[key] === expected) pass(`Business ${key}: ${expected}`);
-    else fail(`Business ${key}: expected ${expected}, found ${actualBusiness[key]}`);
+    // The sibling checkout is another repo at whatever commit it is on locally; its drift must never
+    // block a Free release (the tarball does not contain it) — surface it, don't fail on it.
+    else
+      warn(
+        `Business ${key}: expected ${expected}, found ${actualBusiness[key]} (sibling ../Business; update the expected counts here)`,
+      );
   }
 }
 
 // 2. npm registry check (non-blocking, just warn)
 try {
-  const npmVersion = execFileSync('npm', ['view', pkg.name, 'version'], {
+  const npmVersion = execFileSyncX(npmBin, ['view', pkg.name, 'version'], {
     encoding: 'utf8',
     stdio: ['pipe', 'pipe', 'pipe'],
   }).trim();
@@ -472,7 +480,7 @@ if (existsSync(extDir)) {
   } else {
     pass(`package.json bin.rune is ${binRel}`);
     try {
-      const indexed = execFileSync('git', ['ls-files', '-s', binRel], {
+      const indexed = execFileSyncX('git', ['ls-files', '-s', binRel], {
         cwd: ROOT,
         encoding: 'utf8',
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -490,7 +498,7 @@ if (existsSync(extDir)) {
     }
   }
 
-  const result = spawnSync('npm', ['publish', '--dry-run', '--ignore-scripts'], {
+  const result = spawnSyncX(npmBin, ['publish', '--dry-run', '--ignore-scripts'], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 120000,
