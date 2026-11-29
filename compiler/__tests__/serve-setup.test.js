@@ -124,6 +124,19 @@ describe('serve setup: building blocks', () => {
     assert.strictEqual(custom.config, '/a/b.json');
   });
 
+  test('--allow-query-key is saved in the profile and passed to rune serve', async () => {
+    const base = { envInfo: VPS, projectRoot: tmpdir(), detect: () => ({}) };
+    const on = await resolveProfile({
+      ...base,
+      args: { expose: 'domain', domain: 'rune.example.com', 'allow-query-key': true },
+    });
+    assert.strictEqual(on.allowQueryKey, true);
+    assert.strictEqual(serveArgsFromProfile(on)['allow-query-key'], true);
+    const off = await resolveProfile({ ...base, args: { expose: 'tunnel' } });
+    assert.strictEqual(off.allowQueryKey, false);
+    assert.strictEqual('allow-query-key' in serveArgsFromProfile(off), false, 'header-only by default');
+  });
+
   test('profile validation: domain, tailscale, unknown mode', async () => {
     const base = { args: {}, envInfo: VPS, projectRoot: tmpdir(), detect: () => ({}) };
     assert.strictEqual((await resolveProfile(base)).expose, 'tunnel', 'VPS defaults to a public tunnel');

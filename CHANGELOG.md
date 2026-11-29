@@ -3,12 +3,6 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
-
-### Fixed
-- Releasing from Windows: `npm run release:publish` (and the `prepublishOnly` `version-sync-check`) failed on a CRLF checkout (`core.autocrlf=true`) because generated files were compared byte-for-byte, and could not start npm (`spawnSync npm ENOENT`: on Windows npm is `npm.cmd`). Comparisons now ignore line endings, npm is spawned as `npm.cmd` through a shell while `git` / `gh` run directly (PR titles and release notes with spaces survive), and a `.gitattributes` pins LF so a Windows checkout no longer ships CRLF files. A `windows-latest` CI job runs these checks.
-- `version-sync-check` no longer fails a Free release because the sibling `../Business` checkout has a different file count; it warns (expected references updated to 126).
-
 ## [2.35.0] - 2026-11-28
 
 "Proof" — Catch junk tests, read what's new after every upgrade, and zoom the skill mesh until the names are readable. `rune serve` is tested end-to-end through a real public tunnel (including a macOS DNS fix), with no VPS required.
@@ -22,6 +16,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Guide: `rune serve` and `rune verify` sections.** A who-connects-to-what map, the 3 setup steps and what stays local for `serve` (a free core CLI); one card per `verify` check with the command, what it catches and the exit codes.
 
 - **`rune serve` end-to-end test, no VPS needed.** `npm run e2e:serve` (`scripts/e2e-serve.mjs`) packs the CLI, installs the tarball into a temp prefix and drives `rune serve setup --yes --json` with the official MCP SDK client: handshake, `list_skills` / `get_skill` / `get_reference` / `run_skill`, 401 on no/wrong key, `?key=` refused, path traversal refused, `key rotate`, `stop` / `start`, `doctor`, `status`, `connect`, and cleanup. `--expose tunnel` runs every check through the public trycloudflare.com URL; `--service` adds systemd `--user` (kill -9 → restart). The `e2e — rune serve` workflow runs it on Linux (local), Linux (systemd + tunnel), Windows and macOS on dispatch, release, weekly and serve changes.
+- **VPS runbook for agents** ([`docs/VPS-SETUP.md`](docs/VPS-SETUP.md)). Rune on a server only, with nothing installed locally: tell your agent "Read docs/VPS-SETUP.md and set up Rune on my VPS". It has numbered steps you can re-run, each with a check: preflight, Node, install, Pro/Business, then either a domain with Caddy and automatic HTTPS or a Cloudflare quick tunnel. Then the service, firewall and doctor. It ends with connect lines for Claude Code, Claude Desktop / claude.ai, Grok via the xAI API and any MCP client. The key stays in a 0600 file and is never printed.
+- **`rune serve setup --allow-query-key`**. Saves `?key=` support in the setup, so the service and `rune serve start` keep it. Use it for clients that can't send headers (e.g. claude.ai without the request-headers beta).
 
 ### Changed
 - **One generator for derived site files.** `node scripts/site-gen.mjs` writes the changelog page, the What's-new chips, `compiler/data/whats-new.json`, the mesh diagram, the `/skills/` badge and stats bar, and the Guide's layer table; `--check` (run by `version-sync-check`, so by `npm run doctor` and CI) fails when any of them is stale. `npm run release` runs it.
@@ -30,6 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Mesh diagram is zoomable and searchable.** Scroll, trackpad pinch, touch pinch, double-click/tap, on-screen +/−/Fit, or the keyboard (`+`, `-`, `0`) to zoom and pan. Click or search a skill to keep it selected: its edges stay lit, a side panel (bottom sheet on a phone) lists the layer, a short description, clickable *calls* / *called by* chips and any signals, and labels are kept for the selection until you zoom in far enough to show every name. Layer toggles hide a ring; the diagram follows the site’s light/dark theme. The Guide iframe has an “Open the mesh fullscreen” link.
 
 ### Fixed
+- Releasing from Windows: `npm run release:publish` (and the `prepublishOnly` `version-sync-check`) failed on a CRLF checkout (`core.autocrlf=true`) because generated files were compared byte-for-byte, and could not start npm (`spawnSync npm ENOENT`: on Windows npm is `npm.cmd`). Comparisons now ignore line endings, npm is spawned as `npm.cmd` through a shell while `git` / `gh` run directly (PR titles and release notes with spaces survive), and a `.gitattributes` pins LF so a Windows checkout no longer ships CRLF files. A `windows-latest` CI job runs these checks.
+- `version-sync-check` no longer fails a Free release because the sibling `../Business` checkout has a different file count; it warns (expected references updated to 126).
 - `npm run release` failed after the site-gen check landed in #25: `bump-version` ran `version-sync-check` before regenerating the changelog page and what's-new files, so those artifacts were always stale. It now runs `site-gen.mjs` first.
 - `rune serve setup --expose tunnel` on macOS could report the new public URL as unreachable for minutes: its health check looked the hostname up before Cloudflare DNS had it, and macOS caches that miss. It now waits for the name via the resolver (`waitForDns`) first. `setup --json` also reports `service.linger`.
 - Mesh diagram: clicking a skill did nothing (only zoom worked). The stage captured the pointer on press, which retargeted `pointerup` to the stage, so the click never reached the node and was read as a click on empty canvas. The node is now read at press time and the pointer is no longer captured. Edges are also quiet by default (they were all drawn at once, a hairball): a skill's links light up on hover, and stay lit when it is selected. Covered by a real-mouse regression test on both the standalone page and the Guide iframe (`scripts/__tests__/mesh-pointer.e2e.test.js`; needs Chrome, skipped without it, required in CI).

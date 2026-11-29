@@ -157,6 +157,8 @@ rune serve connect grok-bot   # copy-paste steps for grok-bot, claude, grok, cod
 
 Agents can do the whole thing over SSH with `rune serve setup --yes --json --expose tunnel --key-out ~/.rune/serve.key`. Then "use the Rune video skill …" or `/rune cook …` in any connected agent. Step-by-step guide, diagrams and limits (hooks stay local; repo edits still run on your machine): [`docs/SERVE.md`](docs/SERVE.md).
 
+**VPS only, nothing on your laptop?** Tell your agent: *"Read https://raw.githubusercontent.com/Rune-kit/rune/master/docs/VPS-SETUP.md and set up Rune on my VPS `me@host`."* The runbook covers the domain or tunnel, the service, the firewall, checks, and connect lines for Claude and Grok. Your key is never printed: [`docs/VPS-SETUP.md`](docs/VPS-SETUP.md).
+
 ## Platform support
 
 | Platform | How to install | Skills | Lifecycle hooks | Subagents |
@@ -342,6 +344,7 @@ Claude Code: `claude plugin update rune`, restart, then `npx @rune-kit/rune@late
 | [`docs/SIGNALS.md`](docs/SIGNALS.md) | Signal inventory and emit/listen graph |
 | [`docs/HOOKS.md`](docs/HOOKS.md) | Auto-discipline hooks per platform |
 | [`docs/SERVE.md`](docs/SERVE.md) | `rune serve` — host Rune on a server, connect any agent over MCP |
+| [`docs/VPS-SETUP.md`](docs/VPS-SETUP.md) | Agent runbook: set up `rune serve` on a VPS end to end (domain or tunnel, service, firewall, client config) |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common issues and fixes |
 | [`AGENTS.md`](AGENTS.md) · [`llms.txt`](llms.txt) | Context for AI agents working on or with Rune |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`ROADMAP.md`](ROADMAP.md) | Contribute, history, what's next |

@@ -348,6 +348,7 @@ export const USAGE = `
              [--yes] [--json]                     no questions (agents / scripts), JSON report
              [--expose local|tunnel|domain|tailscale] [--domain <host>]
              [--service|--no-service] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
+             [--allow-query-key]                  also accept ?key= (saved; kept by \`rune serve start\`)
                                                   no terminal (agent/CI/pipe)? --yes is required, and a new
                                                   key goes to ~/.rune/serve.key (0600), never to stdout
   rune serve start | stop                         start (background or service) / stop with the saved setup

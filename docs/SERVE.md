@@ -99,6 +99,8 @@ Then just ask: *"use the Rune video skill to plan a 30-second teaser"*, `/rune c
 
 ## Let your agent do it (no wizard)
 
+> **Full runbook:** [`VPS-SETUP.md`](VPS-SETUP.md). It has every step from a bare VPS to connected clients, each with a check. Point your agent at its raw URL.
+
 Every step has a flag, so an agent can set up your VPS over SSH end to end. `--yes` skips the questions, `--json` prints a machine-readable report, `--key-out` keeps the key out of the agent's transcript:
 
 ```bash
@@ -139,6 +141,7 @@ rune serve setup [--yes] [--json]
                  [--port 8787] [--pro-root <dir>] [--business-root <dir>] [--no-tiers] [--skills-dir a,b]
                  [--service | --no-service] [--no-start]
                  [--rotate-key] [--key-out <file>] [--no-download] [--config <file>]
+                 [--allow-query-key]
 ```
 
 | Exposure | Good for | Notes |
@@ -206,7 +209,7 @@ WantedBy=multi-user.target
 **Other clients**
 
 - **Telegram / custom bots** — any MCP client SDK (TypeScript, Python, Go) with the Streamable HTTP transport and the `Authorization` header; call `run_skill` with the user's message.
-- **Clients without custom headers** — start the server with `--allow-query-key` and use `https://…/mcp?key=…`. URLs end up in proxy and client logs, so prefer the header whenever the client supports one.
+- **Clients without custom headers** — start the server with `--allow-query-key` (or add it to `rune serve setup`, which saves it for the service) and use `https://…/mcp?key=…`. URLs end up in proxy and client logs, so prefer the header whenever the client supports one.
 - **No HTTP at all (stdio over SSH)** — `rune serve --stdio` speaks MCP on stdin/stdout with no key (SSH is the auth): `claude mcp add rune -- ssh my-vps rune serve --stdio`.
 
 ## What runs where
@@ -260,6 +263,7 @@ It uses a temp `HOME` (your real `~/.rune` is untouched), never prints the key, 
 ```text
 rune serve setup [--yes] [--json] [--expose local|tunnel|domain|tailscale] [--domain <host>]
                  [--service|--no-service] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
+                 [--allow-query-key]
 rune serve start | stop                         start with the saved setup / stop it
 rune serve status | doctor [--json]             state; doctor also probes local + public (RUNE_KEY → full handshake)
 rune serve connect [client|all] [--url <url>]   connect steps, never the key
