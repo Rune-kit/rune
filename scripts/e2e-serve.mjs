@@ -494,7 +494,9 @@ async function main() {
         report.exposure?.tunnelError ||
         (report.warnings || []).find((w) => /[Tt]unnel/.test(w)) ||
         'no URL in the report';
-      throw new Error(`no URL in the report (${why})`);
+      // Local setup succeeded; the tunnel half is retried once below. Do not fail this check
+      // or a recovered 429/1xxx would fail the run after every later check already passed.
+      return `local ${report.exposure.localUrl} (tunnel pending: ${why})`;
     }
     assert(mcpUrl, 'no URL in the report');
     assert(
@@ -520,17 +522,16 @@ async function main() {
     run(['serve', 'stop'], { timeoutMs: 30_000 });
     const retry = run(['serve', 'start'], { timeoutMs: 240_000 });
     if (retry.code === 0) {
-      try {
-        mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL after tunnel retry' });
+      await check('tunnel retry produced a public URL', async () => {
+        try {
+          mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL after tunnel retry' });
+        } catch (err) {
+          providerOutage = isProviderOutage({ message: err.message, report, serveLog: serveLogText() });
+          throw err;
+        }
         baseUrl = mcpUrl.replace(/\/mcp$/, '');
-        log(`  ✓ tunnel retry got ${mcpUrl}`);
-      } catch (err) {
-        const why = scrub(err.message);
-        providerOutage = isProviderOutage({ message: why, report, serveLog: serveLogText() });
-        await check('tunnel retry produced a public URL', () => {
-          throw new Error(why);
-        });
-      }
+        return mcpUrl;
+      });
     } else {
       providerOutage = isProviderOutage({
         message: `${retry.stderr}${retry.stdout}`,
