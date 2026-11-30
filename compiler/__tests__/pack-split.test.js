@@ -311,6 +311,43 @@ describe('buildAll split pack auto-discovery', () => {
     }
   });
 
+  test('split packs ship pack-level scripts/ and resolve {scripts_dir} in every pack file', async () => {
+    const tmp = await createTempWithSplitPack();
+    try {
+      const extDir = path.join(tmp, 'extensions', 'test-pack');
+      await mkdir(path.join(extDir, 'scripts', 'tests'), { recursive: true });
+      await mkdir(path.join(extDir, 'scripts', '__pycache__'), { recursive: true });
+      await writeFile(path.join(extDir, 'scripts', 'calc.py'), 'print(1)\n');
+      await writeFile(path.join(extDir, 'scripts', 'tests', 'test_calc.py'), '# test\n');
+      await writeFile(path.join(extDir, 'scripts', '__pycache__', 'calc.pyc'), '');
+      await writeFile(
+        path.join(extDir, 'skills', 'alpha.md'),
+        '---\nname: "alpha"\ndescription: "Alpha skill"\n---\n\n# alpha\n\nRun `python3 {scripts_dir}/calc.py`.\n',
+      );
+      const outputRoot = path.join(tmp, 'out');
+      for (const name of ['cursor', 'codex']) {
+        const adapter = getAdapter(name);
+        await buildAll({ runeRoot: tmp, outputRoot, adapter });
+        const packRoot = path.join(outputRoot, adapter.outputDir, `${adapter.skillPrefix}ext-test-pack`);
+        const alpha = await readFile(path.join(packRoot, 'skills', 'alpha.md'), 'utf-8');
+        const expected = `${adapter.outputDir}/${adapter.skillPrefix}ext-test-pack/scripts/calc.py`;
+        assert.ok(alpha.includes(`python3 ${expected}`), `${name}: {scripts_dir} not resolved: ${alpha}`);
+        assert.ok(existsSync(path.join(packRoot, 'scripts', 'calc.py')), `${name}: pack script not copied`);
+        assert.ok(!existsSync(path.join(packRoot, 'scripts', 'tests')), `${name}: script tests must not ship`);
+        assert.ok(!existsSync(path.join(packRoot, 'scripts', '__pycache__')), `${name}: caches must not ship`);
+      }
+      // Single-file adapters inline the skill bodies; the placeholder is resolved there too
+      const aider = getAdapter('aider');
+      await buildAll({ runeRoot: tmp, outputRoot, adapter: aider });
+      const files = await readdir(path.join(outputRoot, aider.outputDir), { recursive: true });
+      const packFile = files.find((f) => String(f).includes('test-pack') && String(f).endsWith('.md'));
+      const packOutput = await readFile(path.join(outputRoot, aider.outputDir, String(packFile)), 'utf-8');
+      assert.ok(!packOutput.includes('{scripts_dir}'), 'aider: placeholder left unresolved');
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('real ai-ml pack includes skill content after build', async () => {
     const aimlPath = path.join(EXTENSIONS_DIR, 'ai-ml', 'PACK.md');
     if (!existsSync(aimlPath)) {
