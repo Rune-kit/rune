@@ -7,6 +7,12 @@ name: e2e — rune serve
 #   tunnel-windows    Windows background-process mode + quick tunnel
 #   tunnel-macos      macOS background-process mode + quick tunnel
 # Rerun by hand:  gh workflow run e2e-serve.yml     (or locally: npm run e2e:serve)
+#
+# Cloudflare quick tunnels flake (rate limits, Error 1033 / HTTP 530 after a restart).
+# The product retries cloudflared, and the harness retries the tunnel half once and polls
+# through 530/1033 until the new tunnel registers. A remaining provider outage is a
+# warning on the weekly scheduled run when the local server is healthy; it is still fatal
+# on release, workflow_dispatch, and PRs that touch these paths. Product bugs always fail.
 
 on:
   workflow_dispatch:
@@ -36,7 +42,7 @@ jobs:
 
   tunnel-systemd:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,7 +61,7 @@ jobs:
 
   tunnel-windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,7 +72,7 @@ jobs:
 
   tunnel-macos:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

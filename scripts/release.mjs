@@ -11,7 +11,8 @@
  *     6. npm run ci, then commits "chore(release): <version>" (--pr also pushes and opens the PR)
  *
  *   npm run release:publish [-- --dry-run]
- *     1. on master, clean tree, HEAD == origin/master, tag v<version> free, version not on npm
+ *     1. on master, clean tree, HEAD == origin/master, git identity set (or filled from gh),
+ *        tag v<version> free, version not on npm
  *     2. npm publish --dry-run — refuses on ANY `npm warn` line
  *     3. (not with --dry-run) npm publish --access public --auth-type=web  (2FA in the browser)
  *     4. waits until the registry serves the version
@@ -91,7 +92,55 @@ export function localDate(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+
+/** `git -c user.name=… -c user.email=…` args for `git tag -a` when the repo has no identity. */
+export function gitIdentityArgs({ name = '', email = '', github = null } = {}) {
+  const n = String(name || '').trim();
+  const e = String(email || '').trim();
+  if (n && e) return { args: [], name: n, email: e, source: 'git' };
+  const login = String(github?.login || '').trim();
+  const ghName = String(github?.name || login).trim();
+  const ghEmail = String(github?.email || '').trim()
+    || (github?.id && login ? `${github.id}+${login}@users.noreply.github.com` : '')
+    || (login ? `${login}@users.noreply.github.com` : '');
+  const resolvedName = n || ghName;
+  const resolvedEmail = e || ghEmail;
+  if (resolvedName && resolvedEmail)
+    return {
+      args: ['-c', `user.name=${resolvedName}`, '-c', `user.email=${resolvedEmail}`],
+      name: resolvedName,
+      email: resolvedEmail,
+      source: 'github',
+    };
+  const missing = [resolvedName ? null : 'user.name', resolvedEmail ? null : 'user.email'].filter(Boolean);
+  throw new Error(
+    `git ${missing.join(' and ')} ${missing.length === 1 ? 'is' : 'are'} not set, so \`git tag -a\` will fail. Set them before publish (\`git config --global user.name "…"\` and \`git config --global user.email "…"\`), or authenticate \`gh\` so the script can use your GitHub account.`,
+  );
+}
+
 // ─── shell helpers ───
+
+function gitConfigValue(key) {
+  try {
+    return sh('git', ['config', '--get', key]);
+  } catch {
+    return '';
+  }
+}
+
+function readGitIdentity() {
+  const name = gitConfigValue('user.name');
+  const email = gitConfigValue('user.email');
+  if (name && email) return gitIdentityArgs({ name, email });
+  let github = null;
+  try {
+    github = JSON.parse(sh('gh', ['api', 'user']));
+  } catch {
+    github = null;
+  }
+  return gitIdentityArgs({ name, email, github });
+}
+
 
 function sh(cmd, args, opts = {}) {
   return execFileSyncX(cmd, args, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
@@ -174,6 +223,11 @@ export async function publish(argv) {
   const tag = `v${version}`;
   console.log(`\n  Publishing ${PKG_NAME}@${version}${dry ? ' (DRY RUN — stops before npm publish)' : ''}\n`);
 
+  const identity = readGitIdentity();
+  if (identity.source === 'github')
+    console.log(`  ✓ git identity missing in the repo; will tag as ${identity.name} <${identity.email}> from GitHub via gh`);
+  else console.log(`  ✓ git identity ${identity.name} <${identity.email}>`);
+
   sh('git', ['fetch', '--quiet', '--tags', 'origin']);
   const branch = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
   if (branch !== 'master') throw new Error(`On "${branch}" — publish only from master`);
@@ -221,7 +275,7 @@ export async function publish(argv) {
     if (i === 59) throw new Error('Registry did not show the version after 5 minutes — tag/release skipped');
     await sleep(5000);
   }
-  sh('git', ['tag', '-a', tag, '-m', `${tag}`]);
+  sh('git', [...identity.args, 'tag', '-a', tag, '-m', `${tag}`]);
   run('git', ['push', 'origin', tag]);
   const notesFile = join(tmpdir(), `rune-${tag}-notes.md`);
   writeFileSync(notesFile, `${notes}\n`);

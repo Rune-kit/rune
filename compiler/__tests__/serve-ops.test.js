@@ -1,12 +1,18 @@
 import assert from 'node:assert';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { platform as osPlatform, tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { startServe } from '../serve/index.js';
 import { buildUnit, installService, systemdQuote } from '../serve/install.js';
-import { parseTunnelUrl, startTunnel } from '../serve/tunnel.js';
+import {
+  formatCloudflaredExit,
+  isRetryableTunnelError,
+  parseTunnelUrl,
+  startTunnel,
+  summarizeCloudflaredOutput,
+} from '../serve/tunnel.js';
 
 const RUNE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -118,5 +124,98 @@ describe('serve --tunnel (experimental cloudflared)', () => {
     } finally {
       await running.close();
     }
+  });
+
+  test('summarizes cloudflared stderr and classifies retryable exits', () => {
+    const buf =
+      '2026-11-30T13:50:20Z ERR failed to request quick Tunnel error="Error 1033: Argo Tunnel error"\nINF |  https://x.trycloudflare.com  |\n';
+    assert.match(summarizeCloudflaredOutput(buf), /Error 1033/);
+    assert.match(
+      formatCloudflaredExit(1, buf, 'failed to request quick Tunnel error="Error 1033: Argo Tunnel error"'),
+      /exited \(1\).*Error 1033/,
+    );
+    assert.equal(isRetryableTunnelError(new Error(formatCloudflaredExit(1, buf))), true);
+    assert.equal(isRetryableTunnelError(new Error('cloudflared did not report a tunnel URL within 30s')), true);
+    assert.equal(isRetryableTunnelError(new Error('`cloudflared` not found on PATH')), false);
+    assert.equal(
+      isRetryableTunnelError(
+        new Error('cloudflared got https://x.trycloudflare.com but never connected to the Cloudflare edge within 30s'),
+      ),
+      false,
+    );
+  });
+
+  test('retries a quick-tunnel failure with backoff, then returns the URL', { skip: osPlatform() === 'win32' }, async () => {
+    const dir = path.join(tmp, 'retry-ok');
+    await mkdir(dir, { recursive: true });
+    const stamp = path.join(dir, 'attempts');
+    const fake = path.join(dir, 'cloudflared');
+    await writeFile(
+      fake,
+      `#!${process.execPath}
+const fs = require('node:fs');
+const n = Number(fs.existsSync(process.env.STAMP) ? fs.readFileSync(process.env.STAMP, 'utf8') : '0') + 1;
+fs.writeFileSync(process.env.STAMP, String(n));
+if (n < 3) {
+  process.stderr.write('ERR failed to request quick Tunnel error="Error 1033: Argo Tunnel error"\\n');
+  process.exit(1);
+}
+process.stderr.write('INF |  https://retry-ok.trycloudflare.com  |\\n');
+setTimeout(() => process.stderr.write('INF Registered tunnel connection connIndex=0\\n'), 30);
+setInterval(() => {}, 1000);
+`,
+    );
+    await chmod(fake, 0o755);
+    const logs = [];
+    const tun = await startTunnel({
+      target: 'http://127.0.0.1:1',
+      env: { ...process.env, PATH: dir, STAMP: stamp },
+      attempts: 3,
+      backoffMs: 20,
+      log: (m) => logs.push(m),
+    });
+    assert.strictEqual(tun.publicUrl, 'https://retry-ok.trycloudflare.com');
+    assert.strictEqual(await readFile(stamp, 'utf8'), '3');
+    assert.ok(logs.some((l) => /Error 1033/.test(l) && /attempt 2\/3/.test(l)));
+    tun.stop();
+  });
+
+  test('gives up after retries and includes cloudflared stderr in the error', { skip: osPlatform() === 'win32' }, async () => {
+    const dir = path.join(tmp, 'retry-fail');
+    await mkdir(dir, { recursive: true });
+    const fake = path.join(dir, 'cloudflared');
+    await writeFile(
+      fake,
+      `#!${process.execPath}
+process.stderr.write('ERR failed to request quick Tunnel error="Error 1033: Argo Tunnel error"\\n');
+process.exit(1);
+`,
+    );
+    await chmod(fake, 0o755);
+    await assert.rejects(
+      startTunnel({
+        target: 'http://127.0.0.1:1',
+        env: { ...process.env, PATH: dir },
+        attempts: 3,
+        backoffMs: 10,
+      }),
+      /exited \(1\).*Error 1033/,
+    );
+  });
+
+  test('does not retry a missing cloudflared binary', async () => {
+    const empty = path.join(tmp, 'empty-path');
+    await mkdir(empty, { recursive: true });
+    const start = Date.now();
+    await assert.rejects(
+      startTunnel({
+        target: 'http://127.0.0.1:1',
+        env: { PATH: empty, HOME: empty, USERPROFILE: empty },
+        attempts: 3,
+        backoffMs: 200,
+      }),
+      /cloudflared` not found/,
+    );
+    assert.ok(Date.now() - start < 150, 'missing binary should fail immediately, not back off');
   });
 });

@@ -13,11 +13,49 @@ import { whichSync } from './runner.js';
 
 const URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
 
+/** Default quick-tunnel attempts (first try + retries) when cloudflared exits early. */
+export const TUNNEL_ATTEMPTS = 3;
+/** Initial backoff between retryable attempts; doubles after each failure. */
+export const TUNNEL_BACKOFF_MS = 2_000;
+
 /** Pull the public URL out of cloudflared's log output. */
 export function parseTunnelUrl(text) {
   const m = String(text).match(URL_RE);
   return m ? m[0] : null;
 }
+
+/**
+ * Last useful lines of cloudflared's stderr/stdout (ERR, 1xxx, rate limits).
+ * Used in serve.log, setup JSON, and e2e so a bare "exited (1)" is never the only clue.
+ */
+export function summarizeCloudflaredOutput(text, { max = 240 } = {}) {
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\d{4}-\d{2}-\d{2}T\S+\s+/, '').trim())
+    .filter(Boolean)
+    .filter((l) => !/^INF\s+\|/.test(l));
+  const interesting = lines.filter((l) =>
+    /ERR|error|failed|rate limit|too many|1\d{3}|refused|unauthorized|quota/i.test(l),
+  );
+  const pick = (interesting.length ? interesting : lines).slice(-3).join(' | ');
+  if (!pick) return '';
+  return pick.length > max ? `${pick.slice(0, max - 1)}…` : pick;
+}
+
+export function formatCloudflaredExit(code, buf, lastErr) {
+  const reason = lastErr || summarizeCloudflaredOutput(buf);
+  return `cloudflared exited (${code}) before the tunnel was up${reason ? `: ${reason}` : ''}`;
+}
+
+/** Retryable: process exited early or never printed a URL. Not retryable: missing binary, edge never connected (http2 fallback already tried). */
+export function isRetryableTunnelError(err) {
+  const m = String(err?.message || err);
+  if (/cloudflared` not found|not installed and --no-download|No cloudflared build/i.test(m)) return false;
+  if (/never connected/i.test(m)) return false;
+  return /exited \(\d+\) before the tunnel was up|did not report a tunnel URL/i.test(m);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * @param {{ target: string, command?: string, args?: string[], timeoutMs?: number, env?: NodeJS.ProcessEnv }} opts
@@ -37,13 +75,32 @@ export function findCloudflared(env = process.env, command = 'cloudflared') {
 }
 
 export async function startTunnel(opts) {
-  try {
-    return await startTunnelOnce(opts);
-  } catch (err) {
-    // QUIC (UDP 7844) is often blocked on VPS / office networks; HTTP/2 over TCP 443 usually is not.
-    if (opts.args || !/never connected/.test(err.message)) throw err;
-    return startTunnelOnce({ ...opts, protocol: 'http2' });
+  const attempts = Math.max(1, opts.attempts ?? TUNNEL_ATTEMPTS);
+  const backoffMs = opts.backoffMs ?? TUNNEL_BACKOFF_MS;
+  const log = opts.log;
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await startTunnelOnce(opts);
+    } catch (err) {
+      lastErr = err;
+      // QUIC (UDP 7844) is often blocked on VPS / office networks; HTTP/2 over TCP 443 usually is not.
+      if (!opts.args && /never connected/.test(err.message)) {
+        try {
+          return await startTunnelOnce({ ...opts, protocol: 'http2' });
+        } catch (err2) {
+          lastErr = err2;
+        }
+      }
+      if (!isRetryableTunnelError(lastErr) || i === attempts - 1) throw lastErr;
+      const wait = backoffMs * 2 ** i;
+      log?.(
+        `${lastErr.message}. Retrying in ${Math.round(wait / 100) / 10}s (attempt ${i + 2}/${attempts})…`,
+      );
+      await sleep(wait);
+    }
   }
+  throw lastErr;
 }
 
 function startTunnelOnce({ target, command = 'cloudflared', args, protocol, timeoutMs = 30_000, env = process.env }) {
@@ -73,7 +130,7 @@ function startTunnelOnce({ target, command = 'cloudflared', args, protocol, time
         new Error(
           url
             ? `cloudflared got ${url} but never connected to the Cloudflare edge within ${Math.round(timeoutMs / 1000)}s${lastErr ? ` (${lastErr})` : ''} — outbound tunnel traffic may be blocked`
-            : `cloudflared did not report a tunnel URL within ${Math.round(timeoutMs / 1000)}s`,
+            : `cloudflared did not report a tunnel URL within ${Math.round(timeoutMs / 1000)}s${lastErr ? ` (${lastErr})` : ''}`,
         ),
       );
     }, timeoutMs);
@@ -103,7 +160,7 @@ function startTunnelOnce({ target, command = 'cloudflared', args, protocol, time
       if (done) return;
       done = true;
       clearTimeout(timer);
-      reject(new Error(`cloudflared exited (${code}) before the tunnel was up`));
+      reject(new Error(formatCloudflaredExit(code, buf, lastErr)));
     });
   });
 }

@@ -486,7 +486,7 @@ export function logPathFor(configPath) {
 }
 
 /** Spawn `rune serve …` detached, logging to ~/.rune/serve.log. */
-export async function startBackground({ runeBin, serveArgs, configPath, timeoutMs = 75_000, env = process.env }) {
+export async function startBackground({ runeBin, serveArgs, configPath, timeoutMs = 150_000, env = process.env }) {
   const logFile = logPathFor(configPath);
   mkdirSync(path.dirname(logFile), { recursive: true, mode: 0o700 });
   const fd = openSync(logFile, 'a', 0o600);
@@ -514,7 +514,7 @@ function systemctl(args, run = spawnSync) {
   return { ok: r.status === 0, out: String(r.stderr || r.stdout || '').trim() };
 }
 
-export async function startSystemd({ runeBin, serveArgs, configPath, timeoutMs = 75_000, run = spawnSync }) {
+export async function startSystemd({ runeBin, serveArgs, configPath, timeoutMs = 150_000, run = spawnSync }) {
   const res = installService({ nodePath: process.execPath, runeBin, args: serveArgs });
   const steps = [
     systemctl(['daemon-reload'], run),
@@ -736,6 +736,7 @@ export async function runSetup({
     if (started.mode === 'systemd-user' && !started.linger)
       report.next.push(`sudo loginctl enable-linger ${os.userInfo().username}   # keep it running after you log out`);
     if (started.state?.publicUrl) exposure.publicUrl = started.state.publicUrl;
+    if (started.state?.tunnelError) exposure.tunnelError = started.state.tunnelError;
     if (profile.expose === 'tunnel' && !started.state?.publicUrl)
       report.warnings.push(`Tunnel did not come up: ${started.state?.tunnelError || 'unknown error'} — see the log`);
     if (profile.expose === 'tunnel')

@@ -259,6 +259,8 @@ gh workflow run e2e-serve.yml             # CI: Linux, Linux + systemd + tunnel,
 
 It uses a temp `HOME` (your real `~/.rune` is untouched), never prints the key, and stops everything it started. Not covered: Tailscale Funnel and your own domain behind Caddy (they need an account / a domain).
 
+Cloudflare quick tunnels sometimes fail to provision (rate limits, `cloudflared` exiting early) or return HTTP 530 / Error 1033 for a while after a restart, before the new hostname is registered at the edge. `rune serve --tunnel` retries `cloudflared` with backoff and records its stderr. The e2e harness retries the tunnel half once, waits for the *new* process's URL after stop/start or a systemd crash-restart, and keeps polling through 530/1033. A leftover provider outage is a warning on the weekly scheduled workflow when the local server is healthy; the same failure is fatal on a release, on `workflow_dispatch`, and on PRs that touch `compiler/serve`, the harness, or this workflow. Product bugs always fail the job.
+
 ## Reference
 
 ```text
