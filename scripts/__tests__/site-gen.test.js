@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseChangelog } from '../lib/changelog.mjs';
+import { normalizeEol } from '../lib/proc.mjs';
 import { buildOutputs, chipText, meshLayout, renderChip, replaceRegion, whatsNewData } from '../site-gen.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -45,7 +46,7 @@ describe('site-gen', () => {
     const outputs = await buildOutputs(ROOT);
     for (const [rel, content] of Object.entries(outputs)) {
       assert.ok(existsSync(join(ROOT, rel)), `${rel} missing`);
-      assert.strictEqual(readFileSync(join(ROOT, rel), 'utf8'), content, `${rel} is stale`);
+      assert.strictEqual(normalizeEol(readFileSync(join(ROOT, rel), 'utf8')), normalizeEol(content), `${rel} is stale`);
     }
   });
 

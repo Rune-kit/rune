@@ -69,3 +69,38 @@ jobs:
 
       - name: Manifest + hook-load tests against the real CLI
         run: node --test scripts/__tests__/manifests.test.js compiler/__tests__/hooks-grok.test.js
+
+  windows-release-checks:
+    # Releases are published from Windows machines too. This job runs the same checks that
+    # `npm publish` (prepublishOnly) and `npm run release:publish` run there: spawning npm.cmd,
+    # the generated-file comparison with CRLF checkouts, the publish dry-run.
+    runs-on: windows-latest
+    steps:
+      - name: CRLF checkout, like a typical Windows git (core.autocrlf=true)
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: version-sync-check (npm view + publish dry-run through npm.cmd)
+        run: node scripts/version-sync-check.js
+
+      - name: Same check with every generated file rewritten to CRLF
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem docs, compiler/data -Recurse -File -Include *.html,*.js,*.json,*.md
+          foreach ($f in $files) {
+            $t = [IO.File]::ReadAllText($f.FullName)
+            [IO.File]::WriteAllText($f.FullName, ($t -replace "`r?`n", "`r`n"))
+          }
+          node scripts/version-sync-check.js
+
+      - name: Release helpers + spawn tests
+        run: node --test scripts/__tests__/release.test.js scripts/__tests__/bump-version.test.js scripts/__tests__/site-gen.test.js scripts/__tests__/version-sync-check.test.js
+

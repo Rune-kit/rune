@@ -68,3 +68,32 @@ describe('release.mjs helpers', () => {
     assert.deepStrictEqual(npmWarnings('npm notice Tarball Contents\n+ @rune-kit/rune@2.34.1'), []);
   });
 });
+
+describe('cross-platform spawn helpers', async () => {
+  const { needsShell, normalizeEol, npmBin } = await import('../lib/proc.mjs');
+
+  test('only .cmd/.bat shims need a shell, and only on Windows', () => {
+    assert.strictEqual(needsShell('npm.cmd', 'win32'), true);
+    assert.strictEqual(needsShell('tool.BAT', 'win32'), true);
+    assert.strictEqual(needsShell('git', 'win32'), false);
+    assert.strictEqual(needsShell('gh', 'win32'), false);
+    assert.strictEqual(needsShell('npm.cmd', 'linux'), false);
+  });
+
+  test('npmBin is npm.cmd on Windows, npm elsewhere', () => {
+    assert.strictEqual(npmBin, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+  });
+
+  test('normalizeEol makes CRLF checkouts compare equal to LF output', () => {
+    assert.strictEqual(normalizeEol('a\r\nb\r\n'), 'a\nb\n');
+    assert.strictEqual(normalizeEol('a\nb\n'), 'a\nb\n');
+  });
+
+  test('npm can actually be spawned on this platform (ENOENT regression)', async () => {
+    const { spawnSyncX } = await import('../lib/proc.mjs');
+    const r = spawnSyncX(npmBin, ['--version'], { encoding: 'utf8' });
+    assert.ifError(r.error);
+    assert.strictEqual(r.status, 0);
+    assert.match(r.stdout.trim(), /^\d+\.\d+\.\d+/);
+  });
+});

@@ -1,0 +1,13 @@
+# One line ending everywhere, regardless of the contributor's core.autocrlf.
+# Generated files (docs/*, compiler/data/*) are compared byte-for-byte by version-sync-check, and a
+# CRLF checkout would also ship CRLF in the npm tarball (a CRLF shebang breaks the rune bin on Unix).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

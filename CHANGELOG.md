@@ -3,6 +3,12 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Releasing from Windows: `npm run release:publish` (and the `prepublishOnly` `version-sync-check`) failed on a CRLF checkout (`core.autocrlf=true`) because generated files were compared byte-for-byte, and could not start npm (`spawnSync npm ENOENT`: on Windows npm is `npm.cmd`). Comparisons now ignore line endings, npm is spawned as `npm.cmd` through a shell while `git` / `gh` run directly (PR titles and release notes with spaces survive), and a `.gitattributes` pins LF so a Windows checkout no longer ships CRLF files. A `windows-latest` CI job runs these checks.
+- `version-sync-check` no longer fails a Free release because the sibling `../Business` checkout has a different file count; it warns (expected references updated to 126).
+
 ## [2.35.0] - 2026-11-28
 
 "Proof" — Catch junk tests, read what's new after every upgrade, and zoom the skill mesh until the names are readable. `rune serve` is tested end-to-end through a real public tunnel (including a macOS DNS fix), with no VPS required.
