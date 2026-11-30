@@ -107,6 +107,24 @@ const COPY_DENYLIST = new Set(['.git', 'node_modules', '__pycache__', '.DS_Store
 // Pack dirs whose content is already concatenated into the compiled pack body
 const PACK_CONTENT_DIRS = new Set(['skills', 'templates']);
 
+// Pack-level scripts/ ship next to the compiled pack (tests and caches stay behind)
+const PACK_SCRIPTS_SKIP = new Set([...COPY_DENYLIST, 'tests', '__tests__']);
+
+/**
+ * Copy a pack's scripts/ folder into the compiled pack and return the
+ * project-relative path that replaces {scripts_dir} in the pack's files.
+ * Returns null when the pack has no scripts/ or the platform has no output dir.
+ */
+async function copyPackScripts(packDir, outPackRoot, adapter, packName) {
+  const source = path.join(packDir, 'scripts');
+  if (!adapter.outputDir || !existsSync(source)) return null;
+  await cp(source, path.join(outPackRoot, 'scripts'), {
+    recursive: true,
+    filter: (src) => src === source || !PACK_SCRIPTS_SKIP.has(path.basename(src)),
+  });
+  return path.join(adapter.outputDir, `${adapter.skillPrefix || ''}ext-${packName}`, 'scripts').replaceAll('\\', '/');
+}
+
 async function copySkillExtraDirs(sourceSkillDir, outputSkillDir, skip = new Set()) {
   if (!existsSync(sourceSkillDir)) return [];
 
@@ -158,7 +176,7 @@ function rewriteIndexRefs(text, splitFiles) {
  * rewritten relative to that file: `<name>/references/x.md` or
  * `../references/<name>/x.md`. Links that resolve to no file stay as written.
  */
-async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates, adapter, coreSkillsDir }) {
+async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates, adapter, coreSkillsDir, packScriptsPath }) {
   const outSkills = path.join(outPackRoot, 'skills');
   await mkdir(outSkills, { recursive: true });
   const REF = /(^|[\s([`'"])(references\/[\w./-]+\.(?:md|json|ya?ml|py|js|mjs|cjs|sh|txt|mmd|html|css|csv))/g;
@@ -174,7 +192,7 @@ async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates
       : text;
   for (const f of splitFiles) {
     const ownDir = path.join(f.sourceDir, 'skills', f.name);
-    let body = rewriteCore(transformBody(f.body, adapter));
+    let body = rewriteCore(resolveScriptsPath(transformBody(f.body, adapter), packScriptsPath));
     body = body.replace(REF, (match, lead, rel) => {
       if (existsSync(path.join(ownDir, rel))) return `${lead}${f.name}/${rel}`;
       if (existsSync(path.join(f.sourceDir, rel)) || existsSync(path.join(packDir, rel))) return `${lead}../${rel}`;
@@ -199,7 +217,7 @@ async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates
     const outTemplates = path.join(outPackRoot, 'templates');
     await mkdir(outTemplates, { recursive: true });
     for (const t of templates) {
-      const tBody = rewriteCore(transformBody(t.parsed.body, adapter)).replace(REF, (match, lead, rel) =>
+      const tBody = rewriteCore(resolveScriptsPath(transformBody(t.parsed.body, adapter), packScriptsPath)).replace(REF, (match, lead, rel) =>
         existsSync(path.join(packDir, rel)) ? `${lead}../${rel}` : match,
       );
       await writeFile(path.join(outTemplates, `${t.name}.md`), `${tBody}\n`, 'utf-8');
@@ -844,15 +862,29 @@ export async function buildAll({
       parsed.name = `ext-${packName}`;
 
       const { header, body: packBody, footer } = transformSkill(parsed, adapter);
+      const outPackRoot = path.join(outputDir, `${adapter.skillPrefix}ext-${packName}`);
+      // Pack-level scripts/ ship next to the compiled pack; {scripts_dir} points at them.
+      const packScriptsPath = await copyPackScripts(packDir, outPackRoot, adapter, packName);
       // Pack-level reference folders (e.g. zalo/references/) ship next to the
       // compiled pack, and their paths are rewritten for single-file platforms.
       const packRefDirs = new Map([[parsed.name, packDir]]);
-      const body = rewriteReferencePaths(packBody, { skillName: parsed.name, skillDirs: packRefDirs, adapter });
+      const body = rewriteReferencePaths(resolveScriptsPath(packBody, packScriptsPath), {
+        skillName: parsed.name,
+        skillDirs: packRefDirs,
+        adapter,
+      });
       const output = [header, body, footer].filter(Boolean).join('\n');
-      const outPackRoot = path.join(outputDir, `${adapter.skillPrefix}ext-${packName}`);
       await copySkillExtraDirs(packDir, outPackRoot, PACK_CONTENT_DIRS);
       if (splitFiles) {
-        await writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates, adapter, coreSkillsDir: skillsDir });
+        await writeSplitPackFiles({
+          splitFiles,
+          packDir,
+          outPackRoot,
+          templates,
+          adapter,
+          coreSkillsDir: skillsDir,
+          packScriptsPath,
+        });
       }
 
       let outputPath;
