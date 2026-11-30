@@ -176,7 +176,15 @@ function rewriteIndexRefs(text, splitFiles) {
  * rewritten relative to that file: `<name>/references/x.md` or
  * `../references/<name>/x.md`. Links that resolve to no file stay as written.
  */
-async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates, adapter, coreSkillsDir, packScriptsPath }) {
+async function writeSplitPackFiles({
+  splitFiles,
+  packDir,
+  outPackRoot,
+  templates,
+  adapter,
+  coreSkillsDir,
+  packScriptsPath,
+}) {
   const outSkills = path.join(outPackRoot, 'skills');
   await mkdir(outSkills, { recursive: true });
   const REF = /(^|[\s([`'"])(references\/[\w./-]+\.(?:md|json|ya?ml|py|js|mjs|cjs|sh|txt|mmd|html|css|csv))/g;
@@ -217,8 +225,9 @@ async function writeSplitPackFiles({ splitFiles, packDir, outPackRoot, templates
     const outTemplates = path.join(outPackRoot, 'templates');
     await mkdir(outTemplates, { recursive: true });
     for (const t of templates) {
-      const tBody = rewriteCore(resolveScriptsPath(transformBody(t.parsed.body, adapter), packScriptsPath)).replace(REF, (match, lead, rel) =>
-        existsSync(path.join(packDir, rel)) ? `${lead}../${rel}` : match,
+      const tBody = rewriteCore(resolveScriptsPath(transformBody(t.parsed.body, adapter), packScriptsPath)).replace(
+        REF,
+        (match, lead, rel) => (existsSync(path.join(packDir, rel)) ? `${lead}../${rel}` : match),
       );
       await writeFile(path.join(outTemplates, `${t.name}.md`), `${tBody}\n`, 'utf-8');
     }
