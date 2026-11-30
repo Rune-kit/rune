@@ -1,6 +1,6 @@
 # Deploying a Rune skill server (`rune serve`) for the user
 
-Use when the user asks you to "set up rune serve", "put Rune on my VPS", or "connect Grok Bot / my agents to Rune". Everything is non-interactive; run it over SSH. Full docs: `docs/SERVE.md`.
+Use when the user asks you to "set up rune serve", "put Rune on my VPS", or "connect Grok Bot / my agents to Rune". Everything is non-interactive; run it over SSH. Full docs: `docs/SERVE.md`. Step-by-step runbook with checks, Caddy/tunnel paths, firewall and client config: `docs/VPS-SETUP.md`.
 
 ## 1. Install and set up (on the server)
 

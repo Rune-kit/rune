@@ -230,6 +230,7 @@ export function serveArgsFromProfile(p, { configPath, defaultConfig = defaultCon
   if (p.skillsDir) a['skills-dir'] = p.skillsDir;
   if (p.expose === 'tunnel') a.tunnel = true;
   if (p.expose !== 'local') a['trust-proxy'] = true; // only the local proxy can reach 127.0.0.1
+  if (p.allowQueryKey) a['allow-query-key'] = true; // clients that cannot send headers (?key=)
   if (configPath && path.resolve(configPath) !== path.resolve(defaultConfig)) a.config = configPath;
   return a;
 }
@@ -574,6 +575,7 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
     domain: typeof args.domain === 'string' ? args.domain : previous.domain || null,
     service: args.service === true ? true : args['no-service'] ? false : null,
     start: !args['no-start'],
+    allowQueryKey: Boolean(args['allow-query-key']),
   };
   if (!Number.isInteger(p.port) || p.port < 1 || p.port > 65535) throw new Error(`Invalid --port ${args.port}`);
   if (args.tailscale === true && !p.expose) p.expose = 'tailscale';
@@ -911,6 +913,7 @@ export async function cmdServeSetup({
     if (cfg.setup.proRoot) args['pro-root'] ??= cfg.setup.proRoot;
     if (cfg.setup.businessRoot) args['business-root'] ??= cfg.setup.businessRoot;
     if (cfg.setup.noTiers) args['no-tiers'] = true;
+    if (cfg.setup.allowQueryKey) args['allow-query-key'] = true;
     if (cfg.setup.service === true) args.service = true;
     else args['no-service'] = true;
   }
