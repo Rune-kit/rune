@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - Split extension packs now ship their pack-level `scripts/` folder (tests and caches stay behind), and `{scripts_dir}` in pack skill files, templates and single-file bundles resolves to it. Before this, a pack skill that told the agent to run one of its calculators pointed at a path that did not exist after install (Business and Pro packs).
+- `version-sync-check` counts Business the way Business does (runnable calculators only, no tests or helpers; generated jurisdiction copies excluded) and compares against Business's generated README counts instead of hard-coded numbers.
 
 ## [2.35.0] - 2026-11-28
 
