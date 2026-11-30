@@ -5,7 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **`rune console`** launches the Rune Business Console when Rune Business is installed. It finds Business the same way `rune setup` does: `$RUNE_BUSINESS_ROOT`, a sibling `../Business`, well-known paths, or `--business-root <dir>`. All other arguments pass through (`build`, `json`, `--demo`, `--project`, `--port`, `--no-open`). The console is one local read-only page that shows deadlines, contracts and NDAs with risk scores, compliance gaps, and the rules and sources behind every number. Without Business, the command explains what the console is and where to get it.
+
 ### Fixed
+- `rune analytics` showed the wrong Business price ($169). Both commands now read the price from one constant ($149 lifetime, as on the landing page).
 - Split extension packs now ship their pack-level `scripts/` folder (tests and caches stay behind), and `{scripts_dir}` in pack skill files, templates and single-file bundles resolves to it. Before this, a pack skill that told the agent to run one of its calculators pointed at a path that did not exist after install (Business and Pro packs).
 - `version-sync-check` counts Business the way Business does (runnable calculators only, no tests or helpers; generated jurisdiction copies excluded) and compares against Business's generated README counts instead of hard-coded numbers.
 
