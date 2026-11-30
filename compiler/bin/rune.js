@@ -9,6 +9,7 @@
  *   rune doctor  — Validate compiled output + mesh integrity (--mesh for mesh only)
  *   rune status  — Project dashboard (neofetch-style)
  *   rune visualize — Interactive mesh graph
+ *   rune console — Business Console launcher (Business tier)
  */
 
 import { existsSync } from 'node:fs';
@@ -19,6 +20,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { getAdapter, listPlatforms } from '../adapters/index.js';
 import { getAllAnalytics } from '../analytics.js';
+import { BUSINESS_PRICE } from '../commands/console.js';
 import { dispatchHook } from '../commands/hook-dispatch.js';
 import { checkHookDrift, formatHookDriftResult } from '../commands/hooks/drift.js';
 import { installHooks } from '../commands/hooks/install.js';
@@ -450,7 +452,7 @@ async function cmdAnalytics(projectRoot, args) {
     log('');
     log('  ⬢ Rune Analytics — Business tier exclusive');
     log('');
-    log('  Analytics dashboard requires Rune Business ($169 lifetime).');
+    log(`  Analytics dashboard requires Rune Business (${BUSINESS_PRICE}).`);
     log('  Includes: finance, legal, HR, enterprise-search packs + analytics.');
     log('');
     log('  Upgrade: https://github.com/sponsors/rune-kit');
@@ -860,6 +862,13 @@ async function main() {
     process.exit(exitCode);
   }
 
+  // console passes its argv through untouched to the Business console (its own flag parser)
+  if (rawArgv[0] === 'console') {
+    const { cmdConsole } = await import('../commands/console.js');
+    const code = await cmdConsole({ projectRoot: process.cwd(), argv: rawArgv.slice(1), log });
+    process.exit(code);
+  }
+
   const { command, subcommand, args, positional } = parseArgs(rawArgv);
   const projectRoot = process.cwd();
 
@@ -951,6 +960,8 @@ async function main() {
       log('    status   Project dashboard (skills, signals, packs, health)');
       log('    visualize  Interactive mesh graph (opens in browser)');
       log('    analytics  Usage analytics dashboard (Business tier)');
+      log('    console    Business Console: deadlines, contracts, compliance, rules & sources (Business tier)');
+      log('               [build|json] [--demo] [--project <dir>] [--port <n>] [--no-open] [--business-root <dir>]');
       log('    dashboard  Comprehension dashboard — Verdict hero + Govern + Measure + Understand tabs');
       log('               [--days <n>]  Lookback window for gate counts (default: 30)');
       log('    hooks      Install/uninstall/status for multi-platform auto-discipline');
