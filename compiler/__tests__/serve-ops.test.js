@@ -145,7 +145,9 @@ describe('serve --tunnel (experimental cloudflared)', () => {
     );
   });
 
-  test('retries a quick-tunnel failure with backoff, then returns the URL', { skip: osPlatform() === 'win32' }, async () => {
+  test('retries a quick-tunnel failure with backoff, then returns the URL', {
+    skip: osPlatform() === 'win32',
+  }, async () => {
     const dir = path.join(tmp, 'retry-ok');
     await mkdir(dir, { recursive: true });
     const stamp = path.join(dir, 'attempts');
@@ -180,7 +182,9 @@ setInterval(() => {}, 1000);
     tun.stop();
   });
 
-  test('gives up after retries and includes cloudflared stderr in the error', { skip: osPlatform() === 'win32' }, async () => {
+  test('gives up after retries and includes cloudflared stderr in the error', {
+    skip: osPlatform() === 'win32',
+  }, async () => {
     const dir = path.join(tmp, 'retry-fail');
     await mkdir(dir, { recursive: true });
     const fake = path.join(dir, 'cloudflared');

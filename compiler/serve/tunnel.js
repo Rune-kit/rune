@@ -94,9 +94,7 @@ export async function startTunnel(opts) {
       }
       if (!isRetryableTunnelError(lastErr) || i === attempts - 1) throw lastErr;
       const wait = backoffMs * 2 ** i;
-      log?.(
-        `${lastErr.message}. Retrying in ${Math.round(wait / 100) / 10}s (attempt ${i + 2}/${attempts})…`,
-      );
+      log?.(`${lastErr.message}. Retrying in ${Math.round(wait / 100) / 10}s (attempt ${i + 2}/${attempts})…`);
       await sleep(wait);
     }
   }

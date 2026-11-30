@@ -122,12 +122,7 @@ function serveLogText() {
 
 /** Cloudflare could not provision or register a quick tunnel — not a Rune product bug. */
 function isProviderOutage({ message = '', report, serveLog = '' } = {}) {
-  const blob = [
-    message,
-    serveLog,
-    ...((report && report.warnings) || []),
-    report?.exposure?.tunnelError,
-  ]
+  const blob = [message, serveLog, ...(report?.warnings || []), report?.exposure?.tunnelError]
     .filter(Boolean)
     .join('\n');
   if (/cloudflared` not found|not installed and --no-download|No cloudflared build/i.test(blob)) return false;
@@ -170,8 +165,7 @@ async function waitForServeUrl({ expectPid = null, timeoutMs = 180_000, what = '
       if (expectPid != null && Number(s.pid) !== Number(expectPid)) return false;
       if (!s.running) return false;
       const url = EXPOSE === 'tunnel' ? s.publicUrl : s.localUrl;
-      if (EXPOSE === 'tunnel' && !url && s.tunnelError)
-        throw new Error(`tunnel did not come up: ${s.tunnelError}`);
+      if (EXPOSE === 'tunnel' && !url && s.tunnelError) throw new Error(`tunnel did not come up: ${s.tunnelError}`);
       return url || false;
     },
     { timeoutMs, everyMs: 2000, what },
@@ -410,10 +404,6 @@ const jsonOf = (r, what) => {
 function status() {
   return jsonOf(run(['serve', 'status', '--json']), 'status --json');
 }
-const activeUrl = () => {
-  const s = status();
-  return EXPOSE === 'tunnel' ? s.publicUrl : s.localUrl;
-};
 const systemctl = (...a) => sh('systemctl', ['--user', ...a]);
 
 // ─── the run ───

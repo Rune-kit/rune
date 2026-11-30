@@ -92,7 +92,6 @@ export function localDate(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-
 /** `git -c user.name=… -c user.email=…` args for `git tag -a` when the repo has no identity. */
 export function gitIdentityArgs({ name = '', email = '', github = null } = {}) {
   const n = String(name || '').trim();
@@ -100,9 +99,10 @@ export function gitIdentityArgs({ name = '', email = '', github = null } = {}) {
   if (n && e) return { args: [], name: n, email: e, source: 'git' };
   const login = String(github?.login || '').trim();
   const ghName = String(github?.name || login).trim();
-  const ghEmail = String(github?.email || '').trim()
-    || (github?.id && login ? `${github.id}+${login}@users.noreply.github.com` : '')
-    || (login ? `${login}@users.noreply.github.com` : '');
+  const ghEmail =
+    String(github?.email || '').trim() ||
+    (github?.id && login ? `${github.id}+${login}@users.noreply.github.com` : '') ||
+    (login ? `${login}@users.noreply.github.com` : '');
   const resolvedName = n || ghName;
   const resolvedEmail = e || ghEmail;
   if (resolvedName && resolvedEmail)
@@ -140,7 +140,6 @@ function readGitIdentity() {
   }
   return gitIdentityArgs({ name, email, github });
 }
-
 
 function sh(cmd, args, opts = {}) {
   return execFileSyncX(cmd, args, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
@@ -225,7 +224,9 @@ export async function publish(argv) {
 
   const identity = readGitIdentity();
   if (identity.source === 'github')
-    console.log(`  ✓ git identity missing in the repo; will tag as ${identity.name} <${identity.email}> from GitHub via gh`);
+    console.log(
+      `  ✓ git identity missing in the repo; will tag as ${identity.name} <${identity.email}> from GitHub via gh`,
+    );
   else console.log(`  ✓ git identity ${identity.name} <${identity.email}>`);
 
   sh('git', ['fetch', '--quiet', '--tags', 'origin']);
