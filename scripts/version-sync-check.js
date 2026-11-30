@@ -363,34 +363,50 @@ if (!existsSync(hooksSchemaPath)) {
 
 const businessRoot = join(ROOT, '..', 'Business');
 if (existsSync(businessRoot)) {
+  // Count with the same rules as Business's own generator (scripts/business-gen.mjs): runnable calculators
+  // directly under a pack's scripts/ (no helpers, no tests), references outside the generated
+  // references/jurisdiction/ copies. Expected values come from Business's generated README counts, so
+  // nothing is hard-coded here and the two repos cannot drift silently.
   const businessFiles = walkFiles(join(businessRoot, 'extensions'));
-  const businessPackSkills = businessFiles.filter(
-    (file) => /[\\/]skills[\\/][^\\/]+\.md$/i.test(file) && !file.endsWith('-evals.md'),
-  ).length;
-  const businessReferences = businessFiles.filter((file) => /[\\/]references[\\/].+\.md$/i.test(file)).length;
-  const businessScripts = businessFiles.filter((file) => /[\\/]scripts[\\/].+\.py$/i.test(file)).length;
-  const businessOrchestrators = readdirSync(join(businessRoot, 'skills'), { withFileTypes: true }).filter(
-    (entry) => entry.isDirectory() && existsSync(join(businessRoot, 'skills', entry.name, 'SKILL.md')),
-  ).length;
-  const expectedBusiness = {
-    packSkills: 28,
-    references: 126,
-    scripts: 12,
-    orchestrators: 4,
-  };
   const actualBusiness = {
-    packSkills: businessPackSkills,
-    references: businessReferences,
-    scripts: businessScripts,
-    orchestrators: businessOrchestrators,
+    packSkills: businessFiles.filter(
+      (file) => /[\\/]skills[\\/][^\\/]+\.md$/i.test(file) && !file.endsWith('-evals.md'),
+    ).length,
+    references: businessFiles.filter(
+      (file) => /[\\/]references[\\/].+\.md$/i.test(file) && !/[\\/]references[\\/]jurisdiction[\\/]/i.test(file),
+    ).length,
+    scripts: businessFiles.filter(
+      (file) =>
+        /[\\/]extensions[\\/][^\\/]+[\\/]scripts[\\/][^\\/]+\.py$/i.test(file) &&
+        /if __name__ == ["']__main__["']/.test(readFileSync(file, 'utf8')),
+    ).length,
+    orchestrators: readdirSync(join(businessRoot, 'skills'), { withFileTypes: true }).filter(
+      (entry) => entry.isDirectory() && existsSync(join(businessRoot, 'skills', entry.name, 'SKILL.md')),
+    ).length,
+  };
+  const readmePath = join(businessRoot, 'README.md');
+  const counts = existsSync(readmePath)
+    ? readFileSync(readmePath, 'utf8').match(/<!-- rune:gen:counts -->([\s\S]*?)<!-- \/rune:gen:counts -->/)?.[1]
+    : undefined;
+  const claim = (re) => {
+    const m = counts?.match(re);
+    return m ? Number(m[1]) : undefined;
+  };
+  const expectedBusiness = {
+    packSkills: claim(/\*\*(\d+) department skills\*\*/),
+    references: claim(/\*\*(\d+) deep reference files\*\*/),
+    scripts: claim(/\*\*(\d+) automation scripts\*\*/),
+    orchestrators: claim(/\*\*(\d+) cross-domain orchestrators\*\*/),
   };
   for (const [key, expected] of Object.entries(expectedBusiness)) {
-    if (actualBusiness[key] === expected) pass(`Business ${key}: ${expected}`);
     // The sibling checkout is another repo at whatever commit it is on locally; its drift must never
     // block a Free release (the tarball does not contain it) — surface it, don't fail on it.
+    if (expected === undefined)
+      warn(`Business ${key}: no generated count in ../Business/README.md (run node scripts/business-gen.mjs there)`);
+    else if (actualBusiness[key] === expected) pass(`Business ${key}: ${expected}`);
     else
       warn(
-        `Business ${key}: expected ${expected}, found ${actualBusiness[key]} (sibling ../Business; update the expected counts here)`,
+        `Business ${key}: README claims ${expected}, found ${actualBusiness[key]} (sibling ../Business; run node scripts/business-gen.mjs there)`,
       );
   }
 }
