@@ -1,0 +1,14 @@
+{
+  "platform": "agents",
+  "files": {
+    ".agents/skills/rune-alpha/SKILL.md": "sha256:159527f1141e8be1ff4afcf7e94fe307419953878588839b35e023c832281bba",
+    ".agents/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".agents/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".agents/skills/rune-beta/SKILL.md": "sha256:726c4d51c313e4212af870fbaaf1a99a6004fd1adbb481aa565e9719c238052e",
+    ".agents/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".agents/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".agents/skills/rune-index.md": "sha256:78ca4e1150a7022fe7115aa6cc1614b7b3b1b124100ad37037de6bf107db5030",
+    ".agents/skills/rune-skill-router/SKILL.md": "sha256:b46c706c66ba7d14f83e3da69f7f5c1d923a1744abb0f643e84c04e90289e1bd",
+    ".agents/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2"
+  }
+}

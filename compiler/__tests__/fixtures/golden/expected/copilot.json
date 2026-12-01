@@ -1,0 +1,16 @@
+{
+  "platform": "copilot",
+  "files": {
+    ".github/copilot-instructions.md": "sha256:2130ba4802c898e1cd57c9cfad0a487c52adf917a1ec3ea53da776b6ab029acb",
+    ".github/skills/rune-alpha/SKILL.md": "sha256:c2648591c00a819e560c69eca9dfc86cce87b88cc4097133939b32ced6734b72",
+    ".github/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".github/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".github/skills/rune-beta/SKILL.md": "sha256:d5dbb88f9b29fc3174a3914b400830b2c750e04a7b364d7ce987db4b9a413937",
+    ".github/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".github/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".github/skills/rune-index.md": "sha256:254ce8951220c352bdba2e827c9e2c5cbcd7451295fff006cb2653e67862d300",
+    ".github/skills/rune-skill-router/SKILL.md": "sha256:6b16229d6cce869edd11d7b7ec1d891ba04f5ed0e0cf19ee685deaedb573e307",
+    ".github/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2",
+    "AGENTS.md": "sha256:1dafd37edd4018f1af9db9604fcd8ded0519f0679a28c004676b1a99a74baba7"
+  }
+}

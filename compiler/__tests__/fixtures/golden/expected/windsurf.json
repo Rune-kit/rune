@@ -1,0 +1,14 @@
+{
+  "platform": "windsurf",
+  "files": {
+    ".windsurf/skills/rune-alpha/SKILL.md": "sha256:65af8a324272fd631e9777fab1c5b19fd6a8db4439030c7bb4a2da12ae32381f",
+    ".windsurf/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".windsurf/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".windsurf/skills/rune-beta/SKILL.md": "sha256:886fe569b4503fcf118782b65fd3ee19cd29e8bdd970c06e973b62dad059f13b",
+    ".windsurf/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".windsurf/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".windsurf/skills/rune-index.md": "sha256:8738b7bb2dfeb914b929bce030668be8ce513c86450bfe0d7ccf0b24ca2c40a4",
+    ".windsurf/skills/rune-skill-router/SKILL.md": "sha256:8ce04368f3246e414577dfae8d7a1a5fe5c9879c82d0164af13a4f24e7691d58",
+    ".windsurf/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2"
+  }
+}

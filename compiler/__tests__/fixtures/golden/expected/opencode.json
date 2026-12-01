@@ -1,0 +1,14 @@
+{
+  "platform": "opencode",
+  "files": {
+    ".opencode/skills/rune-alpha/SKILL.md": "sha256:5705da5262678fb5e06327e329d6490a4b8a19702cf2978b50d865bbc35c8193",
+    ".opencode/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".opencode/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".opencode/skills/rune-beta/SKILL.md": "sha256:fc339521465128aa30af6523d933278937d21a4d605cdf8e9c85a11f64562810",
+    ".opencode/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".opencode/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".opencode/skills/rune-index.md": "sha256:d8afa1204ad03c76e179d6fcb81581bdb9c5f0c7501cc83d376c63a193e9fa51",
+    ".opencode/skills/rune-skill-router/SKILL.md": "sha256:60a92e4abfdf81b696876215a47f5e70642ef7e1e5c3e82af818c106b06f1fc9",
+    ".opencode/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2"
+  }
+}

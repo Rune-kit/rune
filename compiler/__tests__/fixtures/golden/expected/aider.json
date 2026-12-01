@@ -1,0 +1,15 @@
+{
+  "platform": "aider",
+  "files": {
+    ".aider.conf.yml": "sha256:6ba2be5219dbb5a23f68958030079f198222c16c06eb95ba71d7113ef7f7bff8",
+    "CONVENTIONS.md": "sha256:ffb2a4725913e2e0b05ece0693cf0c6475255e4dc71f52211fa2b6b338ad336f",
+    "aider/rules/rune-alpha-scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    "aider/rules/rune-alpha.md": "sha256:8a792ebe1c40a1be1e386eabe2976c47810a57041871adeb376a028850c3225b",
+    "aider/rules/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    "aider/rules/rune-beta.md": "sha256:079a04a0a8b77f2eb9214542fa4234d2128d9fe14556295c938032405b6cd13a",
+    "aider/rules/rune-ext-demo.md": "sha256:739d4d1a528d5283593bb3160ca305a987c2ecf9ff121124872b42480445bcd6",
+    "aider/rules/rune-index.md": "sha256:d4bfe98d283f0348964573ba699f90b43f8ef4b1f00aaba03eba72087fc00cdb",
+    "aider/rules/rune-skill-router.md": "sha256:0d238be939ed076eb3a2eb5d28009c5c617df8962ee469a453caf1cfb5f14a36",
+    "aider/rules/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2"
+  }
+}

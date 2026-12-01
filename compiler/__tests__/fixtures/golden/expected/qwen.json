@@ -1,0 +1,15 @@
+{
+  "platform": "qwen",
+  "files": {
+    ".qwen/skills/rune-alpha/SKILL.md": "sha256:531754f1d44fa6510c28c3ce2a9eeef2e77c835666203b57fc9f87e87094f685",
+    ".qwen/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".qwen/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".qwen/skills/rune-beta/SKILL.md": "sha256:f7ecddb9dd7ff8cda5f7446a33bca963c2e07ece556f90d700585eb979c558f9",
+    ".qwen/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".qwen/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".qwen/skills/rune-index.md": "sha256:f06ad3a6fbd3caf0f3da4dcb379947e9dfdd3d8fb1c3d95cc2e21c47d80bdbf8",
+    ".qwen/skills/rune-skill-router/SKILL.md": "sha256:8ac8ef82351134cf3de6c7dc5d88d1a0a3498dcbb538498afc15090318e890b1",
+    ".qwen/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2",
+    "QWEN.md": "sha256:22fd4e09f372913138e4945ee3364863f3eedd0f7a7fc947ae38a07b8abe5a99"
+  }
+}

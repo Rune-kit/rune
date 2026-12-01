@@ -1,0 +1,5 @@
+{
+  "name": "@rune-kit/rune-fixture",
+  "version": "0.0.0-fixture",
+  "description": "Golden-build fixture — pinned so compiled output stays byte-stable."
+}

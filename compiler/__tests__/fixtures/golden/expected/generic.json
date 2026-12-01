@@ -1,0 +1,13 @@
+{
+  "platform": "generic",
+  "files": {
+    ".ai/rules/rune-alpha-scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".ai/rules/rune-alpha.md": "sha256:2f77e0fdec880a86af486cf0f39499f22e879d9242deadc7646be39c4e4fa100",
+    ".ai/rules/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".ai/rules/rune-beta.md": "sha256:06475078c185c5a47a2bcec13a45e10f8e23b186e1ec746f749a234c4ce053c5",
+    ".ai/rules/rune-ext-demo.md": "sha256:2247f69f066a19924d05c4e8f77fd9b45f043ff334b108e58202522b75fdbea2",
+    ".ai/rules/rune-index.md": "sha256:def36adcd79fd96be81140f8795936f6995e5b61407e5ac423b372817eec86e0",
+    ".ai/rules/rune-skill-router.md": "sha256:5a5f48befa9a9f4aa5127d114b789bb6c959474c2f374d9eba15d97710db0f15",
+    ".ai/rules/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2"
+  }
+}

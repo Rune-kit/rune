@@ -1,0 +1,15 @@
+{
+  "platform": "gemini",
+  "files": {
+    ".gemini/skills/rune-alpha/SKILL.md": "sha256:e9ec3bb95266ba688ad506b4102b81f48fe8257d31cd8e2c808c0f07662098fc",
+    ".gemini/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".gemini/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".gemini/skills/rune-beta/SKILL.md": "sha256:9fdd4bebf011de1db8f4a5d0330a158eadae4067f6334daf92f94f760ede0b1b",
+    ".gemini/skills/rune-ext-demo/SKILL.md": "sha256:5b1e743ea7b8e505eefb31979d6fd032fb03ed449a157d47fe4ebe7077bd8712",
+    ".gemini/skills/rune-ext-demo/skills/demo-one.md": "sha256:f7dc1069c0db2e4bb3a2f6aa70adfb3d27d9c9086c90e37ce8d827fd6a0764cf",
+    ".gemini/skills/rune-index.md": "sha256:80db982186a79723d985fb25f001cf800158c1b84640bd0565eb14541ddf7220",
+    ".gemini/skills/rune-skill-router/SKILL.md": "sha256:265b1ec4a90bb2357f99dba5727cf165bca72c2da091b894afb3bed511636d2b",
+    ".gemini/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2",
+    "GEMINI.md": "sha256:58cdab16b1fbfd7d52f75a4e20c280376f9545b6ef4eba3300f036f3891fa4bc"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "platform": "openclaw",
+  "files": {
+    ".openclaw/rune/README.md": "sha256:dbc3bdf8f233687106693725c862941deab4a1ae0b4ef93648c435fc5333055e",
+    ".openclaw/rune/SKILL.md": "sha256:dbc3bdf8f233687106693725c862941deab4a1ae0b4ef93648c435fc5333055e",
+    ".openclaw/rune/openclaw.plugin.json": "sha256:2f04e59756ad7953161f0535c3756a96670cc447a5dcb82f011cbbf5e72dba02",
+    ".openclaw/rune/skills/rune-alpha-scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",
+    ".openclaw/rune/skills/rune-alpha.md": "sha256:6c44739485cc75d866a65ee60a0f6f5974d5e920a245681b74994c34a8ff5663",
+    ".openclaw/rune/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
+    ".openclaw/rune/skills/rune-beta.md": "sha256:0616e35ae4eed919f56d5ef58524970208a2dc8dbd0bb7e67b81bdcaa837c25f",
+    ".openclaw/rune/skills/rune-ext-demo.md": "sha256:ee31a7f2d8957202578a8c343f6f8e3af1bdfa7b009116f8caff661dc9ef4ce0",
+    ".openclaw/rune/skills/rune-index.md": "sha256:15da1b8707fd96331a73fa12e8ea60ac0421107a53591176fb7850ffb476e161",
+    ".openclaw/rune/skills/rune-skill-router.md": "sha256:1400b7f9f13d0966a7aa50fbb5a17ab8bdd8273d71c716877e5aa61aaf580c44",
+    ".openclaw/rune/skills/skill-index.json": "sha256:7ac82b867f76ae25ce6faee70f94a9d97817e26c01348e9c64ac1030d219e0e2",
+    ".openclaw/rune/src/index.ts": "sha256:0b873db092accd3887327343d698bb1199ea005a28957431a50b7d3d36160591"
+  }
+}
