@@ -87,7 +87,12 @@ export function buildUnit({ nodePath, runeBin, args = {}, env = process.env, use
 function resolveList(v) {
   return String(v)
     .split(',')
-    .map((p) => path.resolve(p.trim()))
+    .map((p) => {
+      const trimmed = p.trim();
+      // The unit targets a Linux host, so keep absolute POSIX paths exactly as
+      // written — path.resolve on Windows would rewrite /srv/pro to D:\srv\pro.
+      return (path.isAbsolute(trimmed) ? trimmed : path.resolve(trimmed)).replaceAll('\\', '/');
+    })
     .join(',');
 }
 
