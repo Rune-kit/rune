@@ -553,58 +553,54 @@ rune/
 
 ```jsonc
 {
-  // Schema version
+  // Schema version — bumped only when `rune config migrate` has a step to run
   "$schema": "https://rune-kit.github.io/rune/config-schema.json",
   "version": 1,
 
   // Target platform — determines which adapter is used
-  "platform": "cursor",  // "claude" | "cursor" | "windsurf" | "antigravity" | "generic"
+  "platform": "cursor",  // any of the 16 adapter ids; "claude" is a no-op
 
-  // Rune source location (default: node_modules/rune or global install)
-  "source": "node_modules/@rune-kit/rune",
+  // Rune source location (default: @rune-kit/rune = the installed package)
+  "source": "@rune-kit/rune",
 
   // Core skills configuration
   "skills": {
-    // All 49 enabled by default. Disable individual skills here.
-    "disabled": [],
-
-    // Per-skill overrides (rare — for advanced users)
-    "overrides": {
-      // Example: force a skill to always be included even in minimal builds
-      // "cook": { "alwaysApply": true }
-    }
+    // All core skills are enabled by default. Disable individual ones here.
+    "disabled": []
   },
 
   // Extension packs configuration
   "extensions": {
-    // Which L4 packs are active for this project
-    "enabled": [
-      "@rune/ui",
-      "@rune/backend",
-      "@rune/trading"
-    ]
-    // Packs not listed here are not compiled into output
+    // null = every discovered pack; [] = none; or an explicit list of names
+    "enabled": null
   },
 
   // Output configuration
   "output": {
-    // Override output directory (default: platform-specific)
-    "dir": null,
-
-    // Generate an index file listing all skills
+    // Emit skill-index.json for auto-trigger hooks
     "index": true,
 
-    // Include cost profile section in output (some teams strip this)
-    "includeCostProfile": true
+    // Write rune-manifest.json after each build (reproducibility fingerprint)
+    "manifest": true
+  },
+
+  // Optional paid tiers (paths may be absolute or project-relative)
+  "tiers": {
+    "pro": "../Pro/extensions",
+    "business": "../Business/extensions"
   }
 }
 ```
+
+**Resolution order** (highest wins): CLI flag → `RUNE_*` env var → `rune.config.json` → default. `rune config explain` prints each key with its winning source; `rune config check` flags unknown keys with a suggestion; `rune config migrate` upgrades the file when `version` changes.
 
 **Validation rules:**
 - `platform` is required, must be one of the known adapters or "generic"
 - `skills.disabled` entries must match actual skill names
 - `extensions.enabled` entries must match actual pack names
 - If `platform` is "claude", build is a no-op (log message, exit 0)
+
+**Build manifest.** `rune build` writes `rune-manifest.json` next to the output: Rune version, Node/OS, platform, tier versions, the config snapshot and a `sha256:` hash per file. It is timestamp-free and path-free, so it is safe to commit. `rune doctor --against <manifest>` detects drift on disk; `rune build --reproduce <manifest>` rebuilds in a temp dir to prove the compiler is deterministic. Files Rune merges into (Codex `AGENTS.md`) are hashed by their managed block only.
 
 ## 11. CI Pipeline
 

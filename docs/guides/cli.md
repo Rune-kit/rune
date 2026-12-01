@@ -95,6 +95,11 @@ npx @rune-kit/rune build
 | `--platform <name>` | Override config platform | `rune build --platform windsurf` |
 | `--output <dir>` | Override output directory | `rune build --output ../other-project` |
 | `--disable <skills>` | Disable specific skills | `rune build --disable trend-scout` |
+| `--manifest <path>` | Write the build manifest somewhere other than `<output>/rune-manifest.json` | `rune build --manifest ci/rune-manifest.json` |
+| `--no-manifest` | Skip the manifest for this run | `rune build --no-manifest` |
+| `--reproduce <manifest>` | Rebuild in a temp dir and compare hashes (never touches your output) | `rune build --reproduce rune-manifest.json` |
+
+Every build writes `rune-manifest.json` by default: the Rune version, Node/OS, platform, tier versions, the config snapshot and a `sha256:` hash for each emitted file. It contains no timestamp and no absolute path, so it is safe to commit. Two builds of the same source and Rune version produce the same bytes — `rune build --reproduce` proves it.
 
 > **Pro Tip**: Use `--output` to compile Rune into multiple projects from a single source.
 
@@ -115,6 +120,35 @@ Exits with code 0 if healthy, code 1 if issues found. Useful in CI pipelines.
 | Flag | Description |
 |------|-------------|
 | `--platform <name>` | Override config platform |
+| `--against <manifest>` | Hash the compiled output and diff it against a build manifest (fails on drift) |
+| `--strict` | Fail on warnings (for CI) |
+
+`--against` answers "did anything change since this manifest was written?" without rebuilding: it flags edited, missing and unexpected files, and a different config snapshot or tier version. Use `rune build --reproduce` when you want to prove the compiler itself still emits the same bytes.
+
+---
+
+### `rune config`
+
+Inspect the effective configuration and where each value came from. Values resolve in one order: **defaults → `rune.config.json` → `RUNE_*` env vars → CLI flags**.
+
+```bash
+rune config                 # same as `rune config explain`
+rune config explain         # table: every key, effective value, source
+rune config explain platform  # one key
+rune config get platform    # value only (scriptable)
+rune config path            # which file is in use
+rune config check           # unknown keys + version problems; exit 1 on problems
+rune config migrate         # show what an upgrade would change
+rune config migrate --write # apply it
+```
+
+`config check` catches typos the compiler would otherwise ignore, and suggests the intended key:
+
+```
+  ⚠ unknown config key "platfrom" — did you mean "platform"? (ignored)
+```
+
+Environment overrides (useful in CI): `RUNE_PLATFORM`, `RUNE_DISABLE_SKILLS`, `RUNE_EXTENSIONS`, `RUNE_OUTPUT_INDEX`. Lists are comma-separated; `none` means empty and `all` means every pack.
 
 ---
 
@@ -372,22 +406,24 @@ If no marker is found, Rune shows the available platforms and asks you to choose
     "enabled": null
   },
   "output": {
-    "index": true
+    "index": true,
+    "manifest": true
   }
 }
 ```
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `platform` | string | One of the 13 targets listed above |
+| `platform` | string | One of the 16 targets listed above |
 | `source` | string | Path to Rune installation (auto-set by init) |
 | `skills.disabled` | string[] | Skills to exclude from compilation |
 | `extensions.enabled` | string[] or null | Extension packs to include (`null` = all) |
-| `output.index` | boolean | Generate index file listing all compiled skills |
+| `output.index` | boolean | Generate `skill-index.json` for auto-trigger hooks |
+| `output.manifest` | boolean | Write `rune-manifest.json` after each build (default `true`) |
 | `tiers.pro` | string | Optional path to the Pro `extensions/` directory |
 | `tiers.business` | string | Optional path to the Business `extensions/` directory |
 
-Edit this file directly, then run `rune build` to recompile.
+Edit this file directly, then run `rune build` to recompile. Run `rune config explain` to see which source won for each key — it also catches typo'd keys that would otherwise be silently ignored.
 
 > **Pro Tip**: Commit `rune.config.json` to your repo so teammates get the same skill configuration.
 
