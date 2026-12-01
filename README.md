@@ -172,7 +172,8 @@ Agents can do the whole thing over SSH with `rune serve setup --yes --json --exp
 | **GitHub Copilot** (CLI / VS Code agent mode) | `--platform copilot` → `.github/skills/` | 67 | — | — |
 | **Cline** | `--platform cline` → `.cline/skills/` | 67 | — | — |
 | **Kiro · Amp · Goose · Factory · Junie · Trae · Roo** | `--platform agents` → `.agents/skills/` · or `npx skills add rune-kit/rune` | 67 | — | — |
-| **Windsurf · OpenCode · Qoder · Qwen Code** | `--platform <name>` | 67 | rules (Windsurf) | — |
+| **OpenCode** | `--platform opencode` → `.opencode/skills/` + `.opencode/agents/` + `/rune` + MCP config | 67 | ✓ native `.opencode/plugins/rune/` via `rune setup --platform opencode` | ✓ 66 `.opencode/agents/rune-*.md` |
+| **Windsurf · Qoder · Qwen Code** | `--platform <name>` | 67 | rules (Windsurf) | — |
 | **Aider · OpenClaw · any other** | `--platform aider` / `openclaw` / `generic` | 67 | inline constraints | — |
 | **Any Agent Plugins 1.0 client** | root [`plugin.json`](plugin.json) (skills) | 67 | — | — |
 

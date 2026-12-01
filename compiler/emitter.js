@@ -564,6 +564,7 @@ export async function buildAll({
   enabledPacks = null,
   tierSources = {},
   emitIndex = true,
+  opencodeVersion = null,
 }) {
   // Claude Code = passthrough, no build needed
   if (adapter.name === 'claude') {
@@ -953,6 +954,7 @@ export async function buildAll({
       runeRoot,
       outputRoot,
       outputDir,
+      opencodeVersion,
     });
     if (Array.isArray(extras)) {
       const outputRootResolved = path.resolve(outputRoot);

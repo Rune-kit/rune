@@ -30,7 +30,7 @@ import { whichSync } from './runner.js';
 import { findCloudflared } from './tunnel.js';
 
 export const EXPOSE_MODES = ['local', 'tunnel', 'domain', 'tailscale'];
-export const CLIENTS = ['grok-bot', 'claude', 'grok', 'codex', 'cursor', 'gemini', 'antigravity'];
+export const CLIENTS = ['grok-bot', 'claude', 'grok', 'codex', 'cursor', 'gemini', 'antigravity', 'opencode'];
 const KEY_PLACEHOLDER = '$RUNE_KEY';
 // PowerShell reads environment variables as $env:NAME ($RUNE_KEY would be an empty PS variable).
 const KEY_PLACEHOLDER_PS = '$env:RUNE_KEY';
@@ -407,6 +407,27 @@ export function connectInstructions(client, url, { platform = process.platform }
       name: 'Antigravity',
       needsPublic: false,
       text: `Settings → MCP servers → add remote server\n  URL:    ${url}\n  Header: Authorization: Bearer <your rune key>`,
+    },
+    opencode: {
+      name: 'OpenCode',
+      needsPublic: false,
+      text: `# opencode.json (project) or ~/.config/opencode/opencode.json — OpenCode 2 merges project + global config\n${JSON.stringify(
+        {
+          $schema: 'https://opencode.ai/config.json',
+          mcp: {
+            servers: {
+              rune: {
+                type: 'remote',
+                url,
+                oauth: false,
+                headers: { Authorization: 'Bearer {env:RUNE_KEY}' },
+              },
+            },
+          },
+        },
+        null,
+        2,
+      )}\n# ${win ? 'setx RUNE_KEY "rune_sk_…" then restart OpenCode' : 'export RUNE_KEY=rune_sk_… in the environment OpenCode starts from'}`,
     },
   };
   const c = map[client];

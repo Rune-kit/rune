@@ -1,5 +1,5 @@
 /**
- * `rune hook-dispatch <skill> [--gentle] [--format claude|cursor|gemini|antigravity] [--event <Event>]`
+ * `rune hook-dispatch <skill> [--gentle] [--format claude|cursor|gemini|antigravity|opencode] [--event <Event>]`
  *
  * Runtime dispatcher behind every hook that `rune hooks install` / `rune setup`
  * writes (Claude `.claude/settings.json`, Codex, Cursor, Grok Build, Gemini).
@@ -43,6 +43,9 @@
  *     payload carries no event name): PreToolUse answers
  *     `{"decision":"allow"|"deny","reason"}`, Stop `{"decision":"allow"}`,
  *     PostToolUse `{}`; advisories go to stderr.
+ *   - opencode (v2 plugin `.opencode/plugins/rune/index.ts`): the plugin sends
+ *     the Claude-shaped payload and treats exit 2 as "throw and block"; the
+ *     Claude envelope on stdout is only used for an advisory reason.
  *
  * Failure policy: a gate that crashes or times out fails OPEN (the call runs)
  * with a note on stderr — a broken hook must never wedge the agent.
@@ -63,7 +66,7 @@ import { runLintsForEvent } from '../lib/verify-lints.js';
 import { WIRED_SKILLS } from './hooks/presets.js';
 
 const ALLOWLIST = new Set(WIRED_SKILLS);
-export const FORMATS = Object.freeze(['claude', 'cursor', 'gemini', 'antigravity']);
+export const FORMATS = Object.freeze(['claude', 'cursor', 'gemini', 'antigravity', 'opencode']);
 
 const RUN_HOOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../hooks/run-hook.cjs');
 const GATE_TIMEOUT_MS = 20_000;

@@ -36,6 +36,7 @@ import { buildAll } from '../emitter.js';
 import { assembleGovernance } from '../governance-collector.js';
 import { createManifest, MANIFEST_FILE, writeManifest } from '../lib/build-manifest.js';
 import { formatConfigExplain, getPath, migrateConfig, resolveConfig } from '../lib/config.js';
+import { resolveOpenCodeVersion } from '../lib/opencode-version.js';
 import { reproduceBuild, verifyOutputAgainstManifest } from '../lib/reproduce.js';
 import { maybeShowWhatsNew, printWhatsNew } from '../lib/whats-new.js';
 import { collectStats, renderStatus, renderStatusJson } from '../status.js';
@@ -202,6 +203,8 @@ async function cmdInit(projectRoot, args) {
   // Auto-build
   const adapter = getAdapter(platform);
   const tierSources = resolveTierSources(config.tiers, projectRoot);
+  const opencodeVersion =
+    platform === 'opencode' ? resolveOpenCodeVersion({ flag: args['opencode-version'] }) : undefined;
   const stats = await buildAll({
     runeRoot: RUNE_ROOT,
     outputRoot: projectRoot,
@@ -209,6 +212,7 @@ async function cmdInit(projectRoot, args) {
     disabledSkills: config.skills.disabled,
     enabledPacks: config.extensions.enabled,
     tierSources,
+    opencodeVersion,
   });
 
   logStep('✓', `Built ${stats.skillCount} skills + ${stats.packCount} extensions to ${adapter.outputDir}/`);
@@ -222,6 +226,7 @@ async function cmdInit(projectRoot, args) {
     config,
     tiers: await tierVersions(tierSources),
     externalFiles: stats.externalFiles ?? [],
+    platformVersion: opencodeVersion,
   });
   await writeManifest(path.join(projectRoot, MANIFEST_FILE), manifest);
 
@@ -281,6 +286,8 @@ async function cmdBuild(projectRoot, args) {
   const outputRoot = typeof args.output === 'string' ? args.output : projectRoot;
   const disabledSkills = config.skills?.disabled || [];
   const enabledPacks = config.extensions?.enabled ?? null;
+  const opencodeVersion =
+    platform === 'opencode' ? resolveOpenCodeVersion({ flag: args['opencode-version'] }) : undefined;
 
   log('');
   log(`  [parse]     Discovering skills...`);
@@ -293,6 +300,7 @@ async function cmdBuild(projectRoot, args) {
     enabledPacks,
     tierSources,
     emitIndex: config.output?.index !== false,
+    opencodeVersion,
   });
 
   log(`  [transform] Platform: ${stats.platform}`);
@@ -334,6 +342,7 @@ async function cmdBuild(projectRoot, args) {
       config,
       tiers: await tierVersions(tierSources),
       externalFiles: stats.externalFiles ?? [],
+      platformVersion: opencodeVersion,
     });
     await writeManifest(manifestPath, manifest);
     const displayPath = path.relative(projectRoot, manifestPath).replaceAll('\\', '/');
@@ -883,7 +892,7 @@ async function cmdHooks(projectRoot, args, subcommand) {
       '    status [--platform <name>|all] [--tier pro|business]          Show active preset, wired skills, tier coverage',
     );
     log('');
-    log('  Platforms: claude, codex, cursor, windsurf, antigravity, grok, gemini (auto-detected if omitted)');
+    log('  Platforms: claude, codex, cursor, windsurf, antigravity, grok, gemini, opencode (auto-detected if omitted)');
     log('  Tiers: pro, business — requires $RUNE_PRO_ROOT / $RUNE_BUSINESS_ROOT env var or monorepo sibling.');
     log('  Options:');
     log('    --dry    Preview changes without writing');
@@ -1021,6 +1030,7 @@ const VALUE_REQUIRED_FLAGS = new Set([
   'against',
   'reproduce',
   'key',
+  'opencode-version',
 ]);
 
 function parseTierFlag(raw) {
@@ -1192,7 +1202,7 @@ async function main() {
       log('               [--days <n>]  Lookback window for gate counts (default: 30)');
       log('    hooks      Install/uninstall/status for multi-platform auto-discipline');
       log(
-        '               hooks install [--preset gentle|strict|off] [--platform claude|codex|cursor|windsurf|antigravity|grok|gemini|all] [--global]',
+        '               hooks install [--preset gentle|strict|off] [--platform claude|codex|cursor|windsurf|antigravity|grok|gemini|opencode|all] [--global]',
       );
       log('               hooks uninstall [--platform <name>|all]');
       log('               hooks status [--platform <name>|all]');

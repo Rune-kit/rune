@@ -24,6 +24,7 @@
  * tier to its configured provider model.
  */
 
+import { generateOpenCodeFiles } from '../lib/opencode-artifacts.js';
 import { BRANDING_FOOTER } from '../transforms/branding.js';
 import { SEMANTIC_TIER } from './model-tiers.js';
 
@@ -86,5 +87,19 @@ export default {
 
   postProcess(content) {
     return content.replace(/^context: fork\n/gm, '').replace(/^agent: general-purpose\n/gm, '');
+  },
+
+  // Native OpenCode v2 surfaces beyond skills: subagents, the /rune command,
+  // the hooks plugin and a managed AGENTS.md block. Version 1 uses the legacy
+  // singular directories + plugin API; `opencodeVersion` is resolved by
+  // `rune init` / `rune build` and recorded in the build manifest.
+  async generateExtraFiles({ stats, runeRoot, outputRoot, opencodeVersion }) {
+    return generateOpenCodeFiles({
+      runeRoot,
+      outputRoot,
+      stats,
+      version: opencodeVersion ?? 2,
+      preset: 'gentle',
+    });
   },
 };

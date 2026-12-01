@@ -179,6 +179,7 @@ export async function createManifest({
   tiers = {},
   externalFiles = [],
   pathBase = outputRoot,
+  platformVersion = null,
 }) {
   const pkg = await readJson(path.join(runeRoot, 'package.json'), {});
   const files = await snapshotOutput({ outputRoot, outputDir: adapter.outputDir, externalFiles, pathBase });
@@ -198,6 +199,7 @@ export async function createManifest({
     },
     build: {
       platform: adapter.name,
+      platformVersion: platformVersion == null ? null : Number(platformVersion),
       outputDir: adapter.outputDir,
       source: config.source ?? '@rune-kit/rune',
       config: snapshotConfig(config),
@@ -304,6 +306,13 @@ export function compareManifests(actual, expected) {
     diff(diffs, 'platform', SEVERITY.CRITICAL, {
       expected: expected?.build?.platform ?? null,
       actual: actual?.build?.platform ?? null,
+    });
+  }
+
+  if ((actual?.build?.platformVersion ?? null) !== (expected?.build?.platformVersion ?? null)) {
+    diff(diffs, 'platform-version', SEVERITY.HIGH, {
+      expected: expected?.build?.platformVersion ?? null,
+      actual: actual?.build?.platformVersion ?? null,
     });
   }
 

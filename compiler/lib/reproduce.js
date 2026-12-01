@@ -65,6 +65,7 @@ export async function verifyOutputAgainstManifest({
     runtime: expected.runtime,
     build: {
       platform: expected.build?.platform ?? adapter.name,
+      platformVersion: expected.build?.platformVersion ?? null,
       tiers: expected.build?.tiers ?? {},
       config: config ? snapshotConfig(config) : (expected.build?.config ?? null),
     },
@@ -123,6 +124,7 @@ export async function reproduceBuild({ runeRoot, manifestPath, getAdapter, tierS
       enabledPacks: snapshot.extensions?.enabled ?? null,
       emitIndex: snapshot.output?.index !== false,
       tierSources,
+      opencodeVersion: expected.build?.platformVersion ?? null,
     });
 
     const actual = await createManifest({
@@ -133,6 +135,7 @@ export async function reproduceBuild({ runeRoot, manifestPath, getAdapter, tierS
       config: { ...snapshot, platform },
       tiers,
       externalFiles: stats.externalFiles ?? [],
+      platformVersion: expected.build?.platformVersion ?? null,
     });
 
     const result = compareManifests(actual, expected);

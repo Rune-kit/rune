@@ -318,4 +318,26 @@ describe('dispatchHook', () => {
     });
     assert.strictEqual(r.code, 0);
   });
+
+  test('opencode format translates blocks to exit 2 and advisories to exit 0', () => {
+    const blocked = translate({
+      skill: 'preflight',
+      format: 'opencode',
+      gentle: false,
+      eventName: 'PreToolUse',
+      gate: { status: 2, stdout: '', stderr: 'secret found' },
+    });
+    assert.strictEqual(blocked.code, 2);
+    assert.match(blocked.stderr, /secret found/);
+
+    const gentle = translate({
+      skill: 'preflight',
+      format: 'opencode',
+      gentle: true,
+      eventName: 'PreToolUse',
+      gate: { status: 2, stdout: '', stderr: 'secret found' },
+    });
+    assert.strictEqual(gentle.code, 0);
+    assert.match(gentle.stderr, /would block/);
+  });
 });

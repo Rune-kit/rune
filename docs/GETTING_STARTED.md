@@ -34,7 +34,7 @@ This detects your AI assistant and writes the right config files:
 | Windsurf | `.windsurf/skills/rune-<name>/SKILL.md` |
 | Antigravity | `.agents/skills/rune-<name>/SKILL.md` |
 | Codex | `.agents/skills/rune-<name>/SKILL.md`, `.codex/agents/*.toml`, managed `AGENTS.md` |
-| OpenCode | `.opencode/skills/rune-<name>/SKILL.md` |
+| OpenCode | `.opencode/skills/rune-<name>/SKILL.md`, `.opencode/agents/rune-*.md`, `.opencode/commands/rune.md`, `.opencode/plugins/rune/`, `.opencode/opencode.json`, managed `AGENTS.md` |
 
 Verify install:
 

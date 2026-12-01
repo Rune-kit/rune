@@ -166,7 +166,7 @@ Rune compiles core skills + extension packs into 16 platform-native formats. Eac
 | **windsurf** | `.windsurf/skills/rune-<n>/SKILL.md` | dir-per-skill Cascade Skills | — | docs.devin.ai (Windsurf → Devin Desktop 2026-06-02; `.devin/skills` preferred, `.windsurf/` still read as fallback — emission kept for max compat) |
 | **antigravity** | `.agents/skills/rune-<n>/SKILL.md` | dir-per-skill, Gemini model map | — | antigravity.google/docs/skills |
 | **codex** | `.agents/skills/rune-<n>/SKILL.md` | dir-per-skill, OpenAI tier | `AGENTS.md`, `.codex/agents/*.toml`, `.codex/hooks.json` | developers.openai.com/codex/skills |
-| **opencode** | `.opencode/skills/rune-<n>/SKILL.md` | dir-per-skill, tier hints | — | opencode.ai/docs |
+| **opencode** | `.opencode/skills/rune-<n>/SKILL.md` | dir-per-skill, tier hints | `.opencode/agents/rune-*.md`, `.opencode/commands/rune.md`, `.opencode/plugins/rune/index.ts`, `.opencode/opencode.json`, `AGENTS.md` | opencode.ai/docs |
 | **openclaw** | `.openclaw/.../SKILL.md` | bundled with manifest + TS entry | `openclaw.plugin.json`, `src/index.ts` | OpenClaw |
 | **generic** | `.ai/rules/rune-<n>.md` | portable markdown | — | (fallback) |
 | **aider** | `aider/rules/rune-<n>.md` | flat markdown + tier inline | `.aider.conf.yml` (read[]), `CONVENTIONS.md` | aider.chat |

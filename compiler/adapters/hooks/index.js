@@ -19,6 +19,7 @@ import * as codex from './codex.js';
 import * as cursor from './cursor.js';
 import * as gemini from './gemini.js';
 import * as grok from './grok.js';
+import * as opencode from './opencode.js';
 import * as windsurf from './windsurf.js';
 
 export const ADAPTERS = Object.freeze({
@@ -29,6 +30,7 @@ export const ADAPTERS = Object.freeze({
   antigravity,
   grok,
   gemini,
+  opencode,
 });
 
 export const PLATFORM_KEYS = Object.freeze(Object.keys(ADAPTERS));
@@ -112,5 +114,14 @@ export const CAPABILITIES = Object.freeze({
     stop: true,
     notes:
       'Native hooks merged into `.gemini/settings.json` (BeforeTool / AfterTool / AfterAgent); Gemini asks to trust new project hooks. Tier entries not mapped yet.',
+  },
+  opencode: {
+    maturity: 'beta',
+    preToolEdit: true,
+    preToolBash: true,
+    postToolEdit: true,
+    stop: true,
+    notes:
+      'Native hooks via the `.opencode/plugins/rune/` runtime plugin (v2 `Plugin.define`; v1 async plugin on OpenCode 1). Local plugins load automatically; restart OpenCode after install.',
   },
 });

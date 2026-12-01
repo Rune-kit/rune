@@ -14,7 +14,8 @@
 | Windsurf / Devin Desktop | `.devin/rules/` (`.windsurf/rules/` fallback) | `.devin/skills/` (`.windsurf/skills/`) | `rune hooks install --platform windsurf` → workflows + rules | Workflows fire on user command, not tool use |
 | Antigravity | `AGENTS.md` (+ `CLAUDE.md` fallback) | `.agents/skills/` | `rune hooks install --platform antigravity` → rule injection | No tool-level hooks |
 | GitHub Copilot | `AGENTS.md`, `.github/copilot-instructions.md` | `.github/skills/` | — | Copilot reads both; keep one canonical and point the other at it |
-| OpenCode, Amp, Cline, Qoder, Qwen | `AGENTS.md` | per `rune build --platform <name>` | — | |
+| OpenCode | `AGENTS.md` (managed block) | `.opencode/skills/`, `.opencode/agents/`, `.opencode/commands/` | `rune hooks install --platform opencode` → `.opencode/plugins/rune/` runtime plugin (v2 `Plugin.define`; v1 async plugin) + `.opencode/opencode.json` MCP entry | Local plugins load automatically; restart OpenCode (or `opencode reload`) after install |
+| Amp, Cline, Qoder, Qwen | `AGENTS.md` | per `rune build --platform <name>` | — | |
 
 ## Procedure (Step 4.5)
 
@@ -24,7 +25,7 @@
    - When both are needed, keep the content in `AGENTS.md` and make `CLAUDE.md` a short file whose first line is `@AGENTS.md` (Claude Code imports it) plus any Claude-only notes. Grok, Codex, Cursor, Antigravity and Copilot read `AGENTS.md` directly.
    - Gemini CLI: add `AGENTS.md` to `context.fileName` in `.gemini/settings.json` rather than copying the content into `GEMINI.md`. If a hand-written `GEMINI.md` already exists, keep it and add a pointer line to `AGENTS.md`.
    - Merge rules from Step 4 apply to every file: preserve `<!-- manual -->` sections, update only auto-detected sections.
-3. **Hooks.** For each detected runtime that has a Rune hooks target (claude, codex, grok, gemini, cursor, windsurf, antigravity), propose one command and run it only after the user agrees:
+3. **Hooks.** For each detected runtime that has a Rune hooks target (claude, codex, grok, gemini, cursor, windsurf, antigravity, opencode), propose one command and run it only after the user agrees:
    `npx @rune-kit/rune hooks install --platform <runtime> --preset gentle`
    (`gentle` = advisory; `strict` blocks on a BLOCK verdict). For Claude Code + Grok in the same repo, install for one of them only (Grok reads `.claude/settings.json`). Then remind the user of the trust step for Codex (`/hooks`) and Grok (`/hooks-trust`).
 4. **Compiled skills (optional).** If the user wants vendored skills instead of a plugin or extension, suggest `npx @rune-kit/rune build --platform <runtime>` per runtime; the output folders are in the table above.
