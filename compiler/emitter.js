@@ -553,6 +553,7 @@ function outputFileName(skillName, adapter) {
  * @param {string[]} [options.disabledSkills] - skills to skip
  * @param {string[]} [options.enabledPacks] - extension packs to include (null = all)
  * @param {Object<string, string>} [options.tierSources] - tier extension dirs { pro: "path", business: "path" }
+ * @param {boolean} [options.emitIndex] - write skill-index.json (config `output.index`)
  * @returns {Promise<object>} build result stats
  */
 export async function buildAll({
@@ -562,6 +563,7 @@ export async function buildAll({
   disabledSkills = [],
   enabledPacks = null,
   tierSources = {},
+  emitIndex = true,
 }) {
   // Claude Code = passthrough, no build needed
   if (adapter.name === 'claude') {
@@ -571,6 +573,7 @@ export async function buildAll({
       skillCount: 0,
       packCount: 0,
       files: [],
+      externalFiles: [],
     };
   }
 
@@ -610,6 +613,9 @@ export async function buildAll({
     templateCount: 0,
     injectionsApplied: 0,
     files: [],
+    // Absolute paths written outside adapter.outputDir (AGENTS.md, index files,
+    // openclaw manifest…). The build manifest hashes these too.
+    externalFiles: [],
     skipped: [],
     errors: [],
     tierOverrides: [],
@@ -926,10 +932,13 @@ export async function buildAll({
   await writeFile(path.join(outputDir, indexFileName), indexContent, 'utf-8');
   stats.files.push(indexFileName);
 
-  // Generate skill-index.json — compiled intent mesh for auto-trigger hooks
-  const skillIndex = generateSkillIndex(parsedSkills);
-  await writeFile(path.join(outputDir, 'skill-index.json'), `${JSON.stringify(skillIndex, null, 2)}\n`, 'utf-8');
-  stats.files.push('skill-index.json');
+  // Generate skill-index.json — compiled intent mesh for auto-trigger hooks.
+  // `output.index: false` opts out (the file is large and some platforms never read it).
+  if (emitIndex) {
+    const skillIndex = generateSkillIndex(parsedSkills);
+    await writeFile(path.join(outputDir, 'skill-index.json'), `${JSON.stringify(skillIndex, null, 2)}\n`, 'utf-8');
+    stats.files.push('skill-index.json');
+  }
 
   // Generic extra-files hook: any adapter can emit additional index/bundle files
   // alongside per-skill files (e.g. aider's .aider.conf.yml, qwen's QWEN.md, gemini's GEMINI.md bundle).
@@ -967,6 +976,7 @@ export async function buildAll({
         await mkdir(path.dirname(fullPath), { recursive: true });
         await writeFile(fullPath, extra.content, 'utf-8');
         stats.files.push(path.relative(outputRoot, fullPath).replaceAll('\\', '/'));
+        stats.externalFiles.push(fullPath);
       }
     }
   }
@@ -989,24 +999,32 @@ export async function buildAll({
     // Write openclaw.plugin.json to parent of skills dir (.openclaw/rune/)
     const openclawRoot = path.resolve(outputDir, '..');
     const manifest = adapter.generateManifest(parsedSkills, pluginJson);
-    await writeFile(path.join(openclawRoot, 'openclaw.plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
+    const manifestPath = path.join(openclawRoot, 'openclaw.plugin.json');
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
     stats.files.push('openclaw.plugin.json');
+    stats.externalFiles.push(manifestPath);
 
     // Write src/index.ts entry point
     const srcDir = path.join(openclawRoot, 'src');
     await mkdir(srcDir, { recursive: true });
     const entryPoint = adapter.generateEntryPoint(parsedSkills, routerContent);
-    await writeFile(path.join(srcDir, 'index.ts'), entryPoint, 'utf-8');
+    const entryPointPath = path.join(srcDir, 'index.ts');
+    await writeFile(entryPointPath, entryPoint, 'utf-8');
     stats.files.push('src/index.ts');
+    stats.externalFiles.push(entryPointPath);
 
     // Write README.md + SKILL.md for ClawHub listing page
     if (adapter.generateReadme) {
       const readme = adapter.generateReadme(parsedSkills, pluginJson);
-      await writeFile(path.join(openclawRoot, 'README.md'), readme, 'utf-8');
+      const readmePath = path.join(openclawRoot, 'README.md');
+      await writeFile(readmePath, readme, 'utf-8');
       stats.files.push('README.md');
+      stats.externalFiles.push(readmePath);
       // SKILL.md required by clawhub publish
-      await writeFile(path.join(openclawRoot, 'SKILL.md'), readme, 'utf-8');
+      const skillListingPath = path.join(openclawRoot, 'SKILL.md');
+      await writeFile(skillListingPath, readme, 'utf-8');
       stats.files.push('SKILL.md');
+      stats.externalFiles.push(skillListingPath);
     }
   }
 
@@ -1124,7 +1142,9 @@ export function generateSkillIndex(parsedSkills) {
 
   return {
     version: 2,
-    generated: new Date().toISOString(),
+    // No `generated` timestamp: this file is a compiled artifact and every build
+    // must be byte-identical, otherwise manifests and committed indexes churn on
+    // every run. Provenance lives in rune-manifest.json instead.
     skillCount: parsedSkills.length,
     skills,
     graph,

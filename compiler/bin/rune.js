@@ -34,6 +34,9 @@ import { generateDashboardHTML } from '../dashboard.js';
 import { checkMeshIntegrity, formatDoctorResults, formatMeshResults, runDoctor } from '../doctor.js';
 import { buildAll } from '../emitter.js';
 import { assembleGovernance } from '../governance-collector.js';
+import { createManifest, MANIFEST_FILE, writeManifest } from '../lib/build-manifest.js';
+import { formatConfigExplain, getPath, migrateConfig, resolveConfig } from '../lib/config.js';
+import { reproduceBuild, verifyOutputAgainstManifest } from '../lib/reproduce.js';
 import { maybeShowWhatsNew, printWhatsNew } from '../lib/whats-new.js';
 import { collectStats, renderStatus, renderStatusJson } from '../status.js';
 import { collectGraphData, generateMeshHTML } from '../visualizer.js';
@@ -57,6 +60,38 @@ async function readConfig(projectRoot) {
   const configPath = path.join(projectRoot, CONFIG_FILE);
   if (!existsSync(configPath)) return null;
   return JSON.parse(await readFile(configPath, 'utf-8'));
+}
+
+/**
+ * Resolve config from every source (file → env → CLI) and print any warnings
+ * once. Commands that build or validate use this; `readConfig` stays for paths
+ * that only need the raw file.
+ */
+async function loadProjectConfig(projectRoot, args = {}) {
+  return resolveConfig({ projectRoot, args });
+}
+
+/** Version of the package in `dir`, or null when there is no package.json. */
+async function readPackageVersion(dir) {
+  try {
+    const pkg = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf-8'));
+    return typeof pkg.version === 'string' ? pkg.version : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Tier versions for the manifest. Tier sources point at `<tier>/extensions`, so
+ * the package.json sits one level up; fall back to the directory itself.
+ */
+async function tierVersions(tierSources) {
+  const versions = {};
+  for (const [tier, dir] of Object.entries(tierSources)) {
+    const version = (await readPackageVersion(path.dirname(dir))) ?? (await readPackageVersion(dir));
+    versions[tier] = { version };
+  }
+  return versions;
 }
 
 async function writeConfig(projectRoot, config) {
@@ -157,6 +192,7 @@ async function cmdInit(projectRoot, args) {
     },
     output: {
       index: true,
+      manifest: true,
     },
   };
 
@@ -177,6 +213,18 @@ async function cmdInit(projectRoot, args) {
 
   logStep('✓', `Built ${stats.skillCount} skills + ${stats.packCount} extensions to ${adapter.outputDir}/`);
 
+  // First build is also the first fingerprint.
+  const manifest = await createManifest({
+    runeRoot: RUNE_ROOT,
+    outputRoot: projectRoot,
+    adapter,
+    stats,
+    config,
+    tiers: await tierVersions(tierSources),
+    externalFiles: stats.externalFiles ?? [],
+  });
+  await writeManifest(path.join(projectRoot, MANIFEST_FILE), manifest);
+
   if (stats.errors.length > 0) {
     for (const err of stats.errors) {
       logStep('✗', `Error: ${err.file} — ${err.error}`);
@@ -192,9 +240,33 @@ async function cmdInit(projectRoot, args) {
 }
 
 async function cmdBuild(projectRoot, args) {
-  const config = await readConfig(projectRoot);
+  const loaded = await loadProjectConfig(projectRoot, args);
+  const config = loaded.config;
+  for (const warning of loaded.warnings) logStep('!', warning);
 
-  const platform = args.platform || config?.platform;
+  const runeRoot = config.source === '@rune-kit/rune' ? RUNE_ROOT : config.source || RUNE_ROOT;
+  const tierSources = resolveTierSources(config.tiers, projectRoot);
+
+  // --reproduce verifies a manifest by rebuilding in a temp dir; it never
+  // touches the project's own output and does not need a configured platform
+  // (the manifest records the one it was built with).
+  if (typeof args.reproduce === 'string') {
+    log('');
+    log(`  [reproduce] Rebuilding from ${args.reproduce}...`);
+    const { code, report } = await reproduceBuild({
+      runeRoot,
+      manifestPath: path.resolve(projectRoot, args.reproduce),
+      getAdapter,
+      tierSources,
+      tiers: await tierVersions(tierSources),
+    });
+    log(report);
+    log('');
+    if (code) process.exit(code);
+    return;
+  }
+
+  const platform = config.platform;
   if (!platform) {
     log('  ✗ No platform configured. Run `rune init` first.');
     process.exit(1);
@@ -206,11 +278,9 @@ async function cmdBuild(projectRoot, args) {
   }
 
   const adapter = getAdapter(platform);
-  const runeRoot = config?.source === '@rune-kit/rune' ? RUNE_ROOT : config?.source || RUNE_ROOT;
   const outputRoot = typeof args.output === 'string' ? args.output : projectRoot;
-  const disabledSkills = config?.skills?.disabled || [];
-  const enabledPacks = config?.extensions?.enabled || null;
-  const tierSources = resolveTierSources(config?.tiers, projectRoot);
+  const disabledSkills = config.skills?.disabled || [];
+  const enabledPacks = config.extensions?.enabled ?? null;
 
   log('');
   log(`  [parse]     Discovering skills...`);
@@ -222,6 +292,7 @@ async function cmdBuild(projectRoot, args) {
     disabledSkills,
     enabledPacks,
     tierSources,
+    emitIndex: config.output?.index !== false,
   });
 
   log(`  [transform] Platform: ${stats.platform}`);
@@ -246,13 +317,39 @@ async function cmdBuild(projectRoot, args) {
     }
   }
 
+  // Build manifest — the fingerprint every later check compares against.
+  const manifestOff = args['no-manifest'] === true || args.manifest === false || config.output?.manifest === false;
+  if (manifestOff) {
+    log('  [manifest]  skipped (--no-manifest)');
+  } else {
+    const manifestPath =
+      typeof args.manifest === 'string'
+        ? path.resolve(projectRoot, args.manifest)
+        : path.join(outputRoot, MANIFEST_FILE);
+    const manifest = await createManifest({
+      runeRoot,
+      outputRoot,
+      adapter,
+      stats,
+      config,
+      tiers: await tierVersions(tierSources),
+      externalFiles: stats.externalFiles ?? [],
+    });
+    await writeManifest(manifestPath, manifest);
+    const displayPath = path.relative(projectRoot, manifestPath).replaceAll('\\', '/');
+    log(
+      `  [manifest]  ${displayPath} — ${Object.keys(manifest.files).length} files hashed, rune v${manifest.rune.version}`,
+    );
+  }
+
   log('');
   log(`  ✓ Built ${stats.files.length} files to ${adapter.outputDir}/`);
   log('');
 }
 
 async function cmdDoctor(projectRoot, args) {
-  const config = await readConfig(projectRoot);
+  const loaded = await loadProjectConfig(projectRoot, args);
+  const config = loaded.config;
 
   // --hooks flag: run hook drift report only (reporter, exit 0 always)
   if (args.hooks) {
@@ -273,7 +370,7 @@ async function cmdDoctor(projectRoot, args) {
     return;
   }
 
-  if (!config) {
+  if (!loaded.exists) {
     // No config = CI or fresh clone. Run source-only checks (split packs).
     log('');
     log('  ℹ No rune.config.json found — running source-only checks.');
@@ -294,7 +391,7 @@ async function cmdDoctor(projectRoot, args) {
     return;
   }
 
-  const platform = args.platform || config.platform;
+  const platform = config.platform;
   const adapter = getAdapter(platform);
   const runeRoot = config.source === '@rune-kit/rune' ? RUNE_ROOT : config.source || RUNE_ROOT;
 
@@ -305,6 +402,24 @@ async function cmdDoctor(projectRoot, args) {
     runeRoot,
   });
 
+  // Config provenance check — unknown keys are silently ignored by the
+  // compiler, which is exactly why they need to be reported here.
+  const configIssues = [...loaded.warnings];
+  if (loaded.exists) {
+    const migration = migrateConfig(loaded.raw);
+    if (migration.error) configIssues.push(migration.error);
+    else if (migration.changes.length > 0) {
+      configIssues.push(`config format is behind — run \`rune config migrate --write\``);
+    }
+  }
+
+  if (configIssues.length > 0) {
+    results.checks.push({ name: 'Config keys', status: 'warn', detail: `${configIssues.length} issue(s)` });
+    results.warnings.push(...configIssues);
+  } else {
+    results.checks.push({ name: 'Config keys', status: 'pass' });
+  }
+
   log(formatDoctorResults(results));
 
   // Also run mesh check
@@ -312,7 +427,100 @@ async function cmdDoctor(projectRoot, args) {
   const meshResults = await checkMeshIntegrity(runeRoot);
   log(formatMeshResults(meshResults));
 
+  if (typeof args.against === 'string') {
+    log('');
+    const { code, report } = await verifyOutputAgainstManifest({
+      outputRoot: projectRoot,
+      adapter,
+      manifestPath: path.resolve(projectRoot, args.against),
+      config,
+      pathBase: projectRoot,
+    });
+    log(report);
+    if (code) process.exit(code);
+  }
+
   if (!results.healthy) process.exit(1);
+}
+
+async function cmdConfig(projectRoot, args, subcommand, positional = []) {
+  const loaded = await loadProjectConfig(projectRoot, args);
+
+  switch (subcommand ?? 'explain') {
+    case 'explain': {
+      log('');
+      log(formatConfigExplain(loaded, args.key ?? positional[2]));
+      log('');
+      break;
+    }
+    case 'get': {
+      const key = args.key ?? positional[2];
+      if (!key) {
+        log('  ✗ Usage: rune config get <key>   (e.g. rune config get platform)');
+        process.exit(1);
+      }
+      const value = getPath(loaded.config, key);
+      if (value === undefined) {
+        log(`  ✗ Unknown config key: ${key}`);
+        process.exit(1);
+      }
+      log(typeof value === 'object' ? JSON.stringify(value) : String(value));
+      break;
+    }
+    case 'path': {
+      log(loaded.exists ? loaded.filePath : `${loaded.filePath} (not found — defaults only)`);
+      break;
+    }
+    case 'check': {
+      const migration = migrateConfig(loaded.raw);
+      const problems = [...loaded.warnings];
+      if (migration.error) problems.push(migration.error);
+
+      log('');
+      if (problems.length === 0) {
+        log(`  ✓ Config OK — ${loaded.exists ? loaded.filePath : 'defaults only'}`);
+      } else {
+        for (const problem of problems) log(`  ⚠ ${problem}`);
+        log('');
+        log(`  ! ${problems.length} config issue(s)`);
+      }
+      log('');
+      if (problems.length > 0) process.exit(1);
+      break;
+    }
+    case 'migrate': {
+      log('');
+      if (!loaded.exists) {
+        log('  ℹ No rune.config.json — nothing to migrate. Run `rune init` first.');
+        log('');
+        break;
+      }
+      const migration = migrateConfig(loaded.raw);
+      if (migration.error) {
+        log(`  ✗ ${migration.error}`);
+        log('');
+        process.exit(1);
+      }
+      if (migration.changes.length === 0) {
+        log(`  ✓ Config is already at version ${migration.toVersion}`);
+        log('');
+        break;
+      }
+      for (const change of migration.changes) log(`  → ${change}`);
+      if (args.write) {
+        await writeConfig(projectRoot, migration.config);
+        log(`  ✓ Wrote ${CONFIG_FILE}`);
+      } else {
+        log('');
+        log('  Re-run with --write to apply.');
+      }
+      log('');
+      break;
+    }
+    default:
+      log(`  ✗ Unknown config command: ${subcommand}. Use explain | get | path | check | migrate.`);
+      process.exit(1);
+  }
 }
 
 async function cmdSetup(projectRoot, args) {
@@ -809,6 +1017,10 @@ const VALUE_REQUIRED_FLAGS = new Set([
   'corpus',
   'baseline',
   'findings',
+  'manifest',
+  'against',
+  'reproduce',
+  'key',
 ]);
 
 function parseTierFlag(raw) {
@@ -889,6 +1101,10 @@ async function main() {
     case 'doctor':
       await cmdDoctor(projectRoot, args);
       break;
+    case 'config': {
+      await cmdConfig(projectRoot, args, subcommand, positional);
+      break;
+    }
     case 'setup':
       await cmdSetup(projectRoot, args);
       break;
@@ -953,10 +1169,20 @@ async function main() {
       log('             [--no-pull] [--preset gentle|strict] [--tier pro,business] [--dry]');
       log('    init     Interactive setup for build pipeline (auto-detects platform)');
       log('    build    Compile skills for configured platform');
+      log('             --manifest <path>        Write a build manifest (default: rune-manifest.json)');
+      log('             --no-manifest            Skip the manifest');
+      log('             --reproduce <manifest>   Rebuild in a temp dir and verify it matches');
       log('    doctor   Validate compiled output + mesh integrity');
       log('             --mesh   Mesh integrity only (reciprocals, versions, sections)');
       log('             --hooks  Hook drift report — compare installed vs canonical preset (reporter, exit 0)');
+      log('             --against <manifest>  Hash the output and diff it against a build manifest');
       log('             --strict Fail on warnings (for CI)');
+      log('    config   Inspect and fix project configuration (defaults → file → env → CLI)');
+      log('             config explain [key]   Effective values and where each came from');
+      log('             config get <key>       Print one value (scriptable)');
+      log('             config path            Path of the config file in use');
+      log('             config check           Unknown keys + version issues (exit 1 on problems)');
+      log('             config migrate [--write]  Upgrade the file to the current format');
       log('    status   Project dashboard (skills, signals, packs, health)');
       log('    visualize  Interactive mesh graph (opens in browser)');
       log('    analytics  Usage analytics dashboard (Business tier)');

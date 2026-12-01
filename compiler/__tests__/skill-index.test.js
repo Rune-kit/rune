@@ -34,7 +34,9 @@ describe('skill-index.json generation', () => {
 
       // Structure checks
       assert.strictEqual(index.version, 2);
-      assert.ok(index.generated, 'missing generated timestamp');
+      // Compiled output must be byte-stable: provenance lives in rune-manifest.json,
+      // not in a per-build timestamp.
+      assert.ok(!('generated' in index), 'skill-index.json must not embed a timestamp');
       assert.ok(index.skillCount >= 50, `too few skills: ${index.skillCount}`);
       assert.ok(typeof index.skills === 'object', 'missing skills object');
       assert.ok(typeof index.graph === 'object', 'missing graph object');
@@ -68,6 +70,25 @@ describe('skill-index.json generation', () => {
       // sentinel intent
       assert.ok(index.intents.sentinel, 'missing sentinel intent');
       assert.ok(index.intents.sentinel.keywords.includes('security'), 'sentinel missing "security" keyword');
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test('emitIndex: false skips skill-index.json but keeps the index file', async () => {
+    const tmp = path.join(tmpdir(), `rune-idx-test-${Date.now()}`);
+    try {
+      const adapter = getAdapter('cursor');
+      await buildAll({ runeRoot: RUNE_ROOT, outputRoot: tmp, adapter, emitIndex: false });
+
+      assert.ok(
+        !existsSync(path.join(tmp, adapter.outputDir, 'skill-index.json')),
+        'skill-index.json should be skipped',
+      );
+      assert.ok(
+        existsSync(path.join(tmp, adapter.outputDir, `rune-index${adapter.fileExtension}`)),
+        'index file still emitted',
+      );
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }
