@@ -141,9 +141,22 @@ describe('grok CLI live check', { skip: !hasGrok && 'grok CLI not installed' }, 
     await installHooks(tmpRoot, { preset: 'strict', platform: ['cursor', 'grok'] });
     const home = await mkdtemp(path.join(tmpdir(), 'rune-grok-home-'));
     try {
+      // Grok also reads the user's ~/.claude/settings.json, which is outside
+      // this test's control (and may contain hooks Grok does not support).
+      // Point every home-ish variable at the temp dir so the check is about
+      // Rune's .cursor/hooks.json and nothing else.
       const out = execFileSync('grok', ['inspect', '--json'], {
         cwd: tmpRoot,
-        env: { ...process.env, GROK_HOME: home, GROK_FOLDER_TRUST: '0' },
+        env: {
+          ...process.env,
+          GROK_HOME: home,
+          GROK_FOLDER_TRUST: '0',
+          HOME: home,
+          USERPROFILE: home,
+          XDG_CONFIG_HOME: path.join(home, '.config'),
+          APPDATA: path.join(home, 'AppData', 'Roaming'),
+          LOCALAPPDATA: path.join(home, 'AppData', 'Local'),
+        },
         encoding: 'utf8',
       });
       const d = JSON.parse(out);

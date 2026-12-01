@@ -217,7 +217,8 @@ describe('serve: roots', () => {
       r.map((x) => [x.tier, x.root]),
       [
         ['free', '/rune'],
-        ['pro', path.resolve('/opt/pro')],
+        // Detected tier paths are passed through (dirname twice), not re-resolved.
+        ['pro', '/opt/pro'],
       ],
     );
     const r2 = resolveServeRoots({

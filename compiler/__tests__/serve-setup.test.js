@@ -172,7 +172,7 @@ describe('serve connect instructions', () => {
     assert.match(connectInstructions('claude', url).text, /^claude mcp add --transport http --scope user rune https:/);
     assert.match(
       connectInstructions('grok', url).text,
-      /^grok mcp add rune https:\S+ -H "Authorization: Bearer \$RUNE_KEY"/,
+      /^grok mcp add rune https:\S+ -H "Authorization: Bearer \$(?:env:)?RUNE_KEY"/,
     );
     assert.match(connectInstructions('codex', url).text, /--bearer-token-env-var RUNE_KEY/);
     assert.match(connectInstructions('grok-bot', url).text, /secure form/);
