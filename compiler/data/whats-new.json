@@ -1,11 +1,11 @@
 {
-  "version": "2.35.0",
-  "date": "2026-11-28",
-  "summary": "Catch junk tests, read what's new after every upgrade, and zoom the skill mesh until the names are readable",
+  "version": "2.36.0",
+  "date": "2026-12-04",
+  "summary": "Rune Business gets a management console (rune console, rune serve --console, a public sample page), OpenCode…",
   "highlights": [
-    "Junk-match pass",
-    "rune verify --oracle <cmd|url|fixtures-dir>",
-    "Reflect / generated lints"
+    "Native OpenCode 2 support",
+    "Build manifests + reproducibility checks",
+    "rune config explain | get | path | check | migrate"
   ],
-  "url": "https://rune-kit.github.io/rune/changelog.html#v2-35-0"
+  "url": "https://rune-kit.github.io/rune/changelog.html#v2-36-0"
 }

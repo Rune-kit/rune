@@ -194,7 +194,9 @@ Every route ships all 67 core skills and the 14 free extension packs. Where a ru
 
 Outside Claude Code, pick a skill from your agent's skill or slash-command menu (compiled skills are named `rune-<skill>`, e.g. `$rune-cook` in Codex), or just describe the task — each skill's description tells the agent when to use it.
 
-## What's New (v2.35.0 — Serve)
+## What's New (v2.36.0 — Serve)
+
+> **v2.36.0 (2026-12-04):** "Console" — Rune Business gets a management console (`rune console`, `rune serve --console`, a public sample page), OpenCode 2 is compiled natively, builds are reproducible (manifests, config explain, golden tests), and `rune serve` is hardened (proxy rate limits, flaky-tunnel retries).
 
 > **v2.35.0 (2026-11-28):** "Proof" — Catch junk tests, read what's new after every upgrade, and zoom the skill mesh until the names are readable. `rune serve` is tested end-to-end through a real public tunnel (including a macOS DNS fix), with no VPS required.
 
@@ -244,7 +246,7 @@ A glitch-proof real %, a burn-rate ETA (*"~4m until auto-compaction"*), and what
 
 **Pro packs.** Product (PRDs, roadmaps, KPI dashboards) · Sales (account research, call prep, outreach) · Data Science (SQL → viz → stats → ML eval) · Support (triage, KB, escalations) · Growth (SEO, landing pages, CRO, 74 marketing models) · Media (raster image generation across 5 providers with safety gates) · Personal Brand (identity → strategy → content engine → monetization) · E-commerce (dropshipping pipeline, BE-ROAS pricing gate) · Vietnam (Zalo/TikTok Shop/Shopee, COD logistics, Tết calendar).
 
-**Business packs** are jurisdiction-aware (VN · US · EU · SG): finance forecasts from the sales pipeline, legal audits product specs, enterprise search indexes the support KB — 40 cross-domain signals, 28 pack skills, 141 reference files, 16 calculators, 4 cross-department orchestrators. Includes everything in Pro.
+**Business packs** are jurisdiction-aware (VN · US · EU · SG): finance forecasts from the sales pipeline, legal audits product specs, enterprise search indexes the support KB — 40 cross-domain signals, 28 pack skills, 143 reference files, 16 calculators, 4 cross-department orchestrators. Includes everything in Pro.
 
 </details>
 
