@@ -48,13 +48,15 @@ async function loadPlugin({ version = 2, preset = 'gentle' } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'rune-oc-plugin-'));
   await writeFile(path.join(dir, 'stub-plugin.mjs'), PLUGIN_STUB);
   await writeFile(path.join(dir, 'stub-child.mjs'), CHILD_STUB);
+  // A real file the plugin can stat when RUNE_BIN is set.
+  await writeFile(path.join(dir, 'rune-bin.js'), '// local checkout stub\n');
   const source = renderPlugin({ version, preset, runeVersion: '9.9.9' })
     .replace('from "@opencode/plugin"', 'from "./stub-plugin.mjs"')
     .replace('from "node:child_process"', 'from "./stub-child.mjs"');
   await writeFile(path.join(dir, 'plugin.mjs'), source);
   const mod = await import(pathToFileURL(path.join(dir, 'plugin.mjs')).href);
   const child = await import(pathToFileURL(path.join(dir, 'stub-child.mjs')).href);
-  return { plugin: mod.default, child, dir };
+  return { plugin: mod.default, child, dir, runeBin: path.join(dir, 'rune-bin.js') };
 }
 
 describe('opencode hooks adapter', () => {
@@ -151,11 +153,13 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
 
   async function setupPlugin(options = {}) {
     const { runeBin, runeNode, ...pluginOptions } = options;
-    if (runeBin === undefined) delete process.env.RUNE_BIN;
-    else process.env.RUNE_BIN = runeBin;
+    const { plugin, child, runeBin: fixture, dir } = await loadPlugin(pluginOptions);
+    // `runeBin: true` means "the temp file this test just created".
+    const bin = runeBin === true ? fixture : runeBin;
+    if (bin === undefined) delete process.env.RUNE_BIN;
+    else process.env.RUNE_BIN = bin;
     if (runeNode === undefined) delete process.env.RUNE_NODE;
     else process.env.RUNE_NODE = runeNode;
-    const { plugin, child } = await loadPlugin(pluginOptions);
     const registered = [];
     const subscribed = [];
     const ctx = {
@@ -172,7 +176,7 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
       },
     };
     const cleanup = await plugin.setup(ctx);
-    return { plugin, child, registered, subscribed, cleanup };
+    return { plugin, child, registered, subscribed, cleanup, dir };
   }
 
   test('registers the documented v2 hooks and idle subscription', async () => {
@@ -222,26 +226,36 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
   });
 
   test('RUNE_BIN swaps npx for the local binary without a shell', async () => {
-    const { child, registered } = await setupPlugin({
-      runeBin: 'D:/rune/compiler/bin/rune.js',
-    });
+    const { child, registered, dir } = await setupPlugin({ runeBin: true });
     child.responses.push({ status: 0, stdout: '', stderr: '' });
     await registered[0].callback({ tool: 'read', input: { path: 'README.md' } });
     const call = child.calls[0];
     // process.execPath inside OpenCode is the OpenCode binary, not Node.
     assert.strictEqual(call.command, 'node');
-    assert.strictEqual(call.args[0], 'D:/rune/compiler/bin/rune.js');
+    assert.strictEqual(call.args[0], path.join(dir, 'rune-bin.js'));
     assert.strictEqual(call.opts.shell, false);
   });
 
   test('RUNE_NODE overrides the interpreter used with RUNE_BIN', async () => {
     const { child, registered } = await setupPlugin({
-      runeBin: 'D:/rune/compiler/bin/rune.js',
+      runeBin: true,
       runeNode: 'C:/Program Files/nodejs/node.exe',
     });
     child.responses.push({ status: 0, stdout: '', stderr: '' });
     await registered[0].callback({ tool: 'read', input: { path: 'README.md' } });
     assert.strictEqual(child.calls[0].command, 'C:/Program Files/nodejs/node.exe');
+  });
+
+  test('a deleted local checkout falls back to the published package once', async () => {
+    const { child, registered } = await setupPlugin({ runeBin: path.join(tmpdir(), 'rune-missing-bin.js') });
+    child.responses.push({ status: 0, stdout: '', stderr: '' }, { status: 0, stdout: '', stderr: '' });
+    await registered[0].callback({ tool: 'read', input: { path: 'README.md' } });
+    await registered[0].callback({ tool: 'read', input: { path: 'CHANGELOG.md' } });
+    for (const call of child.calls) {
+      assert.strictEqual(call.command, 'npx');
+      assert.strictEqual(call.args[0], '--yes');
+      assert.strictEqual(call.args[1], '@rune-kit/rune@9.9.9');
+    }
   });
 
   test('cleanup aborts the idle subscription signal', async () => {

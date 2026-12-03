@@ -187,6 +187,23 @@ describe('opencode file generation', () => {
       const config = JSON.parse(first.find((f) => f.path === '.opencode/opencode.json').content);
       assert.ok(config.mcp.servers['companion-agent']);
       assert.strictEqual(config.mcp.servers.rune.url, 'http://127.0.0.1:8787/mcp');
+
+      // Real `rune build` runs write to disk; the merge must stay byte-identical
+      // across rebuilds instead of growing a blank line per run.
+      for (const file of first) {
+        await mkdir(path.dirname(path.join(output, file.path)), { recursive: true });
+        await writeFile(path.join(output, file.path), file.content);
+      }
+      let previous = await readFile(path.join(output, 'AGENTS.md'), 'utf-8');
+      for (let run = 0; run < 3; run += 1) {
+        for (const file of await generateOpenCodeFiles({ runeRoot: tmpRoot, outputRoot: output })) {
+          await mkdir(path.dirname(path.join(output, file.path)), { recursive: true });
+          await writeFile(path.join(output, file.path), file.content);
+        }
+        const current = await readFile(path.join(output, 'AGENTS.md'), 'utf-8');
+        assert.strictEqual(current, previous, 'AGENTS.md must not change between builds');
+        previous = current;
+      }
     } finally {
       await rm(output, { recursive: true, force: true });
     }
