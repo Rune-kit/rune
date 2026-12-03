@@ -782,9 +782,7 @@ export async function runSetup({
   const opencodeVersion = resolveOpenCodeVersion({ flag: args['opencode-version'] });
   report.opencodeVersion = opencodeVersion;
   report.connectUrl = url;
-  report.connect = Object.fromEntries(
-    CLIENTS.map((c) => [c, connectInstructions(c, url, { opencodeVersion })]),
-  );
+  report.connect = Object.fromEntries(CLIENTS.map((c) => [c, connectInstructions(c, url, { opencodeVersion })]));
   report.ok = !profile.start || Boolean(report.health?.local?.reachable);
   return report;
 }
