@@ -9,7 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { ensureKey, extractKey, hashKey, readServeConfig, rotateKey, verifyKey } from '../serve/auth.js';
 import { createCatalog, normalizeSkillName, resolveInside } from '../serve/catalog.js';
-import { createRateLimiter } from '../serve/http.js';
+import { clientIp, createRateLimiter } from '../serve/http.js';
 import { resolveServeRoots, startServe } from '../serve/index.js';
 
 const RUNE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -206,6 +206,23 @@ describe('serve: rate limiter', () => {
     assert.ok(rl.hit('b').ok);
     t = 1000;
     assert.ok(rl.hit('a').ok);
+  });
+
+  test('trust-proxy uses CF-Connecting-IP, else the last forwarded hop', () => {
+    const socket = { remoteAddress: '127.0.0.1' };
+    assert.strictEqual(clientIp({ headers: {}, socket }, false), '127.0.0.1');
+    assert.strictEqual(clientIp({ headers: { 'x-forwarded-for': '1.1.1.1' }, socket }, false), '127.0.0.1');
+    assert.strictEqual(
+      clientIp({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket }, true),
+      '2.2.2.2',
+    );
+    assert.strictEqual(
+      clientIp(
+        { headers: { 'x-forwarded-for': '1.1.1.1', 'cf-connecting-ip': '9.9.9.9' }, socket },
+        true,
+      ),
+      '9.9.9.9',
+    );
   });
 });
 

@@ -135,6 +135,20 @@ describe('serve setup: building blocks', () => {
     const off = await resolveProfile({ ...base, args: { expose: 'tunnel' } });
     assert.strictEqual(off.allowQueryKey, false);
     assert.strictEqual('allow-query-key' in serveArgsFromProfile(off), false, 'header-only by default');
+    const kept = await resolveProfile({
+      ...base,
+      args: { expose: 'tunnel' },
+      previous: { allowQueryKey: true },
+    });
+    assert.strictEqual(kept.allowQueryKey, true, 'a later setup keeps a saved ?key= opt-in');
+    assert.strictEqual(serveArgsFromProfile(kept)['allow-query-key'], true);
+    const cleared = await resolveProfile({
+      ...base,
+      args: { expose: 'tunnel', 'no-allow-query-key': true },
+      previous: { allowQueryKey: true },
+    });
+    assert.strictEqual(cleared.allowQueryKey, false);
+    assert.strictEqual('allow-query-key' in serveArgsFromProfile(cleared), false);
   });
 
   test('profile validation: domain, tailscale, unknown mode', async () => {
@@ -179,6 +193,24 @@ describe('serve connect instructions', () => {
     const cursor = JSON.parse(connectInstructions('cursor', url).text.split('\n').slice(1).join('\n'));
     assert.match(cursor.mcpServers.rune.headers.Authorization, /^Bearer \$\{env:RUNE_KEY\}$/);
     assert.throws(() => connectInstructions('nope', url), /Unknown client/);
+    const v2 = JSON.parse(
+      connectInstructions('opencode', url, { opencodeVersion: 2 })
+        .text.split('\n')
+        .filter((line) => !line.startsWith('#'))
+        .join('\n'),
+    );
+    assert.strictEqual(v2.mcp.servers.rune.url, url);
+    assert.strictEqual(v2.mcp.servers.rune.oauth, false);
+    assert.strictEqual(v2.mcp.rune, undefined);
+    const v1 = JSON.parse(
+      connectInstructions('opencode', url, { opencodeVersion: 1 })
+        .text.split('\n')
+        .filter((line) => !line.startsWith('#'))
+        .join('\n'),
+    );
+    assert.strictEqual(v1.mcp.rune.url, url);
+    assert.strictEqual(v1.mcp.rune.enabled, true);
+    assert.strictEqual(v1.mcp.servers, undefined);
   });
 
   test('Grok Bot is told it cannot reach a localhost URL', () => {

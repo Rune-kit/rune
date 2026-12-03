@@ -77,14 +77,31 @@ function readBody(req, limit) {
   });
 }
 
-function clientIp(req, trustProxy) {
+function headerValue(value) {
+  if (Array.isArray(value)) return headerValue(value[0]);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * Client address for the rate limit.
+ * With `--trust-proxy`, prefer `CF-Connecting-IP` (Cloudflare sets it and strips
+ * the inbound copy). Otherwise use the last `X-Forwarded-For` hop — the address
+ * the trusted proxy appended. The leftmost hop is caller-controlled.
+ */
+export function clientIp(req, trustProxy) {
   if (trustProxy) {
-    const xff = req.headers['x-forwarded-for'];
-    if (typeof xff === 'string' && xff) return xff.split(',')[0].trim();
-    const cf = req.headers['cf-connecting-ip'];
-    if (typeof cf === 'string' && cf) return cf;
+    const cf = headerValue(req.headers['cf-connecting-ip']);
+    if (cf) return cf.split(',')[0].trim();
+    const xff = headerValue(req.headers['x-forwarded-for']);
+    if (xff) {
+      const parts = xff
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (parts.length) return parts[parts.length - 1];
+    }
   }
-  return req.socket.remoteAddress || 'unknown';
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 /**

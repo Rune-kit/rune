@@ -1,6 +1,6 @@
 # Deploying a Rune skill server (`rune serve`) for the user
 
-Use when the user asks you to "set up rune serve", "put Rune on my VPS", or "connect Grok Bot / my agents to Rune". Everything is non-interactive; run it over SSH. Full docs: `docs/SERVE.md`. Step-by-step runbook with checks, Caddy/tunnel paths, firewall and client config: `docs/VPS-SETUP.md`.
+Use when the user asks you to "set up rune serve", "put Rune on my VPS", or "connect Grok Bot / my agents to Rune". Everything is non-interactive; run it over SSH. This file is the runbook `rune serve` can return. The long human guides are not inside a skill folder, so fetch them by URL: https://github.com/rune-kit/rune/blob/master/docs/SERVE.md and https://github.com/rune-kit/rune/blob/master/docs/VPS-SETUP.md (also shipped as `docs/*.md` inside the npm package).
 
 ## 1. Install and set up (on the server)
 
@@ -27,7 +27,7 @@ If the user explicitly wants you to wire clients up for them, read it once and p
 ## 3. Connect the user's agents
 
 ```bash
-ssh <user>@<host> 'rune serve connect all'          # or: grok-bot | claude | grok | codex | cursor | gemini | antigravity
+ssh <user>@<host> 'rune serve connect all'          # or: grok-bot | claude | grok | codex | cursor | gemini | antigravity | opencode
 ```
 
 The output never contains the key (it uses `$RUNE_KEY`). Grok Bot needs the public https URL; the key goes into Grok Bot's secure form, never into chat.
@@ -49,3 +49,5 @@ Quick-tunnel URLs change on every restart: after one, run `rune serve connect gr
 - Bind `--host 0.0.0.0` without HTTPS in front.
 - Put the key in a URL, a commit, a log, or a chat message.
 - Re-run `setup --rotate-key` unless the user asked — it breaks every connected client.
+- Pass `--no-allow-query-key` unless the user wants `?key=` turned off. A later `rune serve setup` keeps a saved `--allow-query-key`.
+- Hand-write an OpenCode MCP block. `rune serve connect opencode` prints `mcp.servers.rune` or flat `mcp.rune` for the OpenCode installed on that machine.

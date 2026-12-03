@@ -60,7 +60,9 @@
     "hooks/",
     ".codex-plugin/",
     "references/",
-    "skill-index.json"
+    "skill-index.json",
+    "llms.txt",
+    "docs/**/*.md"
   ],
   "homepage": "https://rune-kit.github.io/rune",
   "bugs": {

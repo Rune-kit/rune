@@ -31,7 +31,8 @@ rune/
 ├── skills/             # Core skills — SINGLE SOURCE OF TRUTH
 ├── extensions/         # L4 extension packs (one dir per pack)
 ├── compiler/           # Multi-platform compiler
-│   ├── bin/rune.js     # CLI (init, build, doctor)
+│   ├── bin/rune.js     # CLI (init, build, doctor, serve)
+│   ├── serve/          # `rune serve` Streamable HTTP MCP server
 │   ├── parser.js       # SKILL.md → IR
 │   ├── transformer.js  # Transform pipeline
 │   ├── emitter.js      # IR → platform files
@@ -94,6 +95,7 @@ When the user's intent matches a skill, invoke it BEFORE writing any code or ana
 - Build for Codex: `node compiler/bin/rune.js build --platform codex --output <project-dir>`
 - Build for OpenCode: `node compiler/bin/rune.js build --platform opencode --output <project-dir>`
 - Validate build: `node compiler/bin/rune.js doctor`
+- MCP server: `node compiler/bin/rune.js serve --help`
 - Hook drift report: `node compiler/bin/rune.js doctor --hooks` (compares installed vs canonical preset)
 - Project dashboard: `node compiler/bin/rune.js status` (tiered neofetch)
 - Comprehension dashboard: `node compiler/bin/rune.js dashboard` (self-contained HTML — Verdict/Govern/Measure/Understand/Improve tabs; tier-aware: Pro = My Lens, Business = full Govern)

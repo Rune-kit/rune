@@ -257,7 +257,7 @@ The mesh ships as a **library** (invoke via slash commands) and as a **runtime**
 
 ### Hook adapter registry
 
-`compiler/adapters/hooks/{claude,codex,cursor,windsurf,antigravity}.js` — one adapter per runtime target. Each accepts:
+`compiler/adapters/hooks/{claude,codex,cursor,windsurf,antigravity,grok,gemini,opencode}.js` — one adapter per runtime target. Each accepts:
 
 - `preset` — `strict` | `gentle` | `off`
 - `tierManifests` — loaded declarative hook specs from Pro/Business

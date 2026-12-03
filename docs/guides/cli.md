@@ -207,12 +207,14 @@ Host this machine's Rune skills (Free + any Pro/Business tier it has) as an MCP 
 
 ```bash
 rune serve                          # Streamable HTTP at http://127.0.0.1:8787/mcp, bearer key printed once
+rune serve setup                    # key, HTTPS, service, health check, connect steps
+rune serve connect opencode         # also: grok-bot claude grok codex cursor gemini antigravity | all
 rune serve --host 0.0.0.0 --port 8787 --trust-proxy
 rune serve --stdio                  # stdin/stdout (local, or `ssh my-vps rune serve --stdio`)
 rune serve key rotate               # new key; the running server picks it up
 ```
 
-Setup, HTTPS, per-agent connection and limits: [`docs/SERVE.md`](../SERVE.md).
+`rune serve connect opencode` prints the MCP block for the OpenCode major on that machine (`mcp.servers.rune` on 2, flat `mcp.rune` on 1). Setup, HTTPS, per-agent connection and limits: [`docs/SERVE.md`](../SERVE.md). Agent runbook: [`docs/VPS-SETUP.md`](../VPS-SETUP.md).
 
 ### `rune help`
 
@@ -235,7 +237,7 @@ Rune compiles to 16 platforms. Each gets skills in its native format.
 | Windsurf | `.windsurf/skills/` | SKILL.md (dir-per-skill) | `.windsurf/` |
 | Antigravity | `.agents/skills/` | SKILL.md (dir-per-skill) | `.agents/` |
 | Codex | `.agents/skills/` | SKILL.md + managed `AGENTS.md` + `.codex/agents/*.toml` + `.codex/hooks.json` | `.codex/` |
-| OpenCode | `.opencode/skills/` | SKILL.md (dir-per-skill) | `.opencode/` |
+| OpenCode | `.opencode/skills/` + `.opencode/agents/` + `.opencode/commands/rune.md` + `.opencode/plugins/rune/` + `.opencode/opencode.json` + managed `AGENTS.md` | SKILL.md, subagents, `/rune`, hooks plugin, MCP config (v1 or v2) | `.opencode/` |
 | Generic | `.ai/rules/` | `.md` | _(fallback)_ |
 | OpenClaw | `.openclaw/rune/` | `.md` + manifest + TS entry | `.openclaw/` |
 | Aider | `aider/rules/` | `.md` + `.aider.conf.yml` (read array) | `.aider.conf.yml` |
@@ -514,7 +516,7 @@ npx @rune-kit/rune@latest update
 - Run `rune init` first to create `rune.config.json`.
 
 **"Unknown platform"** during init:
-- Check available platforms: `cursor`, `windsurf`, `antigravity`, `generic`.
+- Platform ids: `claude`, `codex`, `cursor`, `windsurf`, `antigravity`, `opencode`, `openclaw`, `generic`, `aider`, `copilot`, `gemini`, `qoder`, `qwen`, `grok`, `cline`, `agents`.
 - Claude Code users don't need the CLI -- install as a plugin instead.
 
 **Skills not loading in Cursor**:
@@ -523,8 +525,8 @@ npx @rune-kit/rune@latest update
 - Restart Cursor to pick up new rule files.
 
 **Skills not loading in Windsurf / Antigravity**:
-- Verify files exist in the correct rules directory.
-- Check that your editor version supports the rules feature.
+- Windsurf reads `.windsurf/skills/`. Antigravity reads `.agents/skills/`.
+- Check that your editor version supports Agent Skills.
 
 **"No rune.config.json found"** when running `rune doctor`:
 - Run `rune init` to generate the config file.

@@ -425,7 +425,7 @@ npx @rune-kit/rune hooks install --platform antigravity</code></pre>
         <div>
           <span class="sv-eyebrow-pill">New in 2.34 · Free core</span>
           <h2 id="sv-heading">One Rune.<br><span>Every agent, every machine.</span></h2>
-          <p class="sv-lead"><code>rune serve</code> puts your skills on one server. Grok Bot on your phone, Claude Code on your laptop, Grok Build, Cursor, Codex and Gemini all connect over MCP — Free, Pro and Business, with nothing installed on each device.</p>
+          <p class="sv-lead"><code>rune serve</code> puts your skills on one server. Grok Bot on your phone, Claude Code on your laptop, Grok Build, Cursor, Codex, Gemini and OpenCode all connect over MCP — Free, Pro and Business, with nothing installed on each device.</p>
         </div>
         <ul class="sv-facts">
           <li><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-key"/></svg><div><strong>Key shown once</strong><span>Only its SHA-256 hash is stored, 0600.</span></div></li>
@@ -442,7 +442,7 @@ npx @rune-kit/rune hooks install --platform antigravity</code></pre>
         <div class="sv-canvas">
           <svg class="sv-svg sv-svg-wide" viewBox="0 0 1056 448" role="img" aria-labelledby="sv-d-title sv-d-desc" xmlns="http://www.w3.org/2000/svg">
             <title id="sv-d-title">diagram: how rune serve connects your agents</title>
-            <desc id="sv-d-desc">Four kinds of agents on your devices — Grok Bot, Claude Code, Grok Build and Cursor, Codex Gemini and Antigravity — connect over one secure channel (HTTPS plus a bearer key, through a Cloudflare tunnel, your own domain or Tailscale) to rune serve on your server, which serves a stack of Free, Pro and Business skills.</desc>
+            <desc id="sv-d-desc">Agents on your devices — Grok Bot, Claude Code, Grok Build, Cursor, Codex, Gemini, Antigravity and OpenCode — connect over one secure channel (HTTPS plus a bearer key, through a Cloudflare tunnel, your own domain or Tailscale) to rune serve on your server, which serves a stack of Free, Pro and Business skills.</desc>
             <defs>
               <marker id="sv-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon class="sv-arrowhead" points="0,0 8,4 0,8"/></marker>
               <marker id="sv-arrow-accent" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon class="sv-arrowhead-accent" points="0,0 8,4 0,8"/></marker>
@@ -673,6 +673,7 @@ npx @rune-kit/rune hooks install --platform antigravity</code></pre>
               <button type="button" class="sv-tab" role="tab" id="sv-tab-codex" aria-controls="sv-panel-codex" aria-selected="false" tabindex="-1" data-sv="codex"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-plugs"/></svg><span>Codex</span></button>
               <button type="button" class="sv-tab" role="tab" id="sv-tab-cursor" aria-controls="sv-panel-cursor" aria-selected="false" tabindex="-1" data-sv="cursor"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-code"/></svg><span>Cursor</span></button>
               <button type="button" class="sv-tab" role="tab" id="sv-tab-gemini" aria-controls="sv-panel-gemini" aria-selected="false" tabindex="-1" data-sv="gemini"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-plugs"/></svg><span>Gemini</span></button>
+              <button type="button" class="sv-tab" role="tab" id="sv-tab-opencode" aria-controls="sv-panel-opencode" aria-selected="false" tabindex="-1" data-sv="opencode"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-plugs"/></svg><span>OpenCode</span></button>
           </div>
           <div class="sv-panels">
             <div class="sv-panel" role="tabpanel" id="sv-panel-grok-bot" aria-labelledby="sv-tab-grok-bot" tabindex="0">
@@ -717,6 +718,27 @@ codex mcp add rune \
   https://quiet-river-1234.trycloudflare.com/mcp \
   -H "Authorization: Bearer $RUNE_KEY"
 <span class="sv-c"># Antigravity: Settings → MCP servers → same URL + header</span></code></pre><button type="button" class="sv-copy" data-copy aria-label="Copy Gemini CLI commands"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-copy"/></svg><span class="sv-copy-t">Copy</span></button></div>
+            </div>
+            <div class="sv-panel" role="tabpanel" id="sv-panel-opencode" aria-labelledby="sv-tab-opencode" tabindex="0" hidden>
+                <p class="sv-panel-lead"><code>rune serve connect opencode</code> prints this block for OpenCode 2. When OpenCode 1 is installed it prints the flat <code>mcp.rune</code> shape instead. Force either with <code>--opencode-version 1</code> or <code>2</code>.</p>
+                <div class="sv-code "><pre><code><span class="sv-c">// opencode.json — RUNE_KEY must be set where OpenCode starts</span>
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "rune": {
+        "type": "remote",
+        "url": "https://quiet-river-1234.trycloudflare.com/mcp",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:RUNE_KEY}" }
+      }
+    }
+  },
+  "permissions": [
+    { "action": "skill", "resource": "rune-*", "effect": "allow" },
+    { "action": "subagent", "resource": "rune-*", "effect": "allow" }
+  ]
+}</code></pre><button type="button" class="sv-copy" data-copy aria-label="Copy OpenCode config"><svg class="sv-i" aria-hidden="true" focusable="false"><use href="#ph-copy"/></svg><span class="sv-copy-t">Copy</span></button></div>
             </div>
           </div>
         </div>

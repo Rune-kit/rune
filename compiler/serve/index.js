@@ -336,7 +336,8 @@ export const USAGE = `
              [--pro-root <dir>] [--business-root <dir>] [--no-tiers]
              [--rate-limit 120]                   requests / minute / IP
              [--max-bytes 262144]                 max bytes returned per file
-             [--trust-proxy]                      rate-limit by X-Forwarded-For
+             [--trust-proxy]                      rate-limit by CF-Connecting-IP, else the last
+                                                  X-Forwarded-For hop (not the caller-supplied first hop)
              [--allow-query-key]                  accept ?key= (clients without headers)
              [--runner claude|codex|grok]         EXPERIMENTAL: run_skill mode "execute" runs the
                                                   skill on this server via that CLI
@@ -348,18 +349,20 @@ export const USAGE = `
              [--yes] [--json]                     no questions (agents / scripts), JSON report
              [--expose local|tunnel|domain|tailscale] [--domain <host>]
              [--service|--no-service] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
-             [--allow-query-key]                  also accept ?key= (saved; kept by \`rune serve start\`)
-                                                  no terminal (agent/CI/pipe)? --yes is required, and a new
-                                                  key goes to ~/.rune/serve.key (0600), never to stdout
+             [--allow-query-key]                  also accept ?key= (saved; a later setup keeps it)
+             [--no-allow-query-key]               turn ?key= back off and save that
+                                                  No terminal (agent/CI/pipe)? --yes is required, and a new
+                                                  key goes to ~/.rune/serve.key (0600), never to stdout.
   rune serve start | stop                         start (background or service) / stop with the saved setup
   rune serve status | doctor [--json]             running? URLs, skills; doctor also probes local + public
   rune serve connect [client|all] [--url <url>]   copy-paste connect steps: grok-bot claude grok codex
-                                                  cursor gemini antigravity (never prints the key)
+                                                  cursor gemini antigravity opencode (never prints the key)
+             [--opencode-version 1|2]             OpenCode snippet shape (default: detect, else 2)
   rune serve install [--print] [serve flags]      EXPERIMENTAL: systemd unit (user unit, or --print)
   rune serve key rotate [--key-out <file>]        mint a new key, print it once (to a 0600 file when
                                                   stdout is not a terminal)
   rune serve key path                             where the key hash lives
 
   Every subcommand accepts --help / -h (prints this, does nothing else).
-  Docs: docs/SERVE.md
+  Docs: https://github.com/rune-kit/rune/blob/master/docs/SERVE.md
 `;

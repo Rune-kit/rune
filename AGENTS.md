@@ -21,6 +21,7 @@ Node.js ≥ 18, no build step for the source. Install dev deps with `npm install
 | Regenerate `skill-index.json` | `node scripts/build-skill-index.js` |
 | Compile for a platform | `node compiler/bin/rune.js build --platform <id> --output <dir>` |
 | Validate a compiled output | `node compiler/bin/rune.js doctor --output <dir>` |
+| MCP server help | `node compiler/bin/rune.js serve --help` |
 | Validate the Claude plugin | `claude plugin validate .` |
 | Validate the Gemini extension | `gemini extensions validate .` |
 | Bump version everywhere | `node scripts/bump-version.js <x.y.z> --title "<wave name>"` |
@@ -36,6 +37,7 @@ skills/<name>/SKILL.md     core skills — the single source of truth (+ referen
 extensions/<pack>/PACK.md  L4 free packs
 agents/  commands/  hooks/ Claude-format subagents, slash commands, runtime hooks
 compiler/                  SKILL.md → IR → platform output (adapters/, transforms/, bin/rune.js)
+compiler/serve/            `rune serve` Streamable HTTP MCP server (key, catalog, connect)
 scripts/                   CI checks, version tooling, hook helpers (+ __tests__/)
 docs/                      architecture, guides, GitHub Pages site (docs/index.html)
 plugin.json                Agent Plugins 1.0 manifest

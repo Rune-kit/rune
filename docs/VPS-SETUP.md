@@ -16,7 +16,7 @@ The agent may ask whether you have a domain and which apps to connect. When it f
 
 1. **Never show the key.** Don't `cat`, `echo` or print `~/.rune/serve.key`, and never put the key in chat, a commit, a log, an issue or a URL. You may load it into a variable inside a command, e.g. `RUNE_KEY="$(cat ~/.rune/serve.key)" rune serve doctor`; that prints nothing. The `rune_sk_xxxx…` *hint* in reports is only a prefix and is safe to show.
 2. **Run every command on the VPS.** If you are not on the VPS, wrap each one: `ssh me@host '<command>'`. Commands under "Client config" run on the user's machine.
-3. **Steps are idempotent.** Re-running a step is safe. Re-running `rune serve setup` keeps the existing key, but it restarts the server, and a quick-tunnel URL changes when that happens. Never add `--rotate-key` unless the user asks for it, because it disconnects every client.
+3. **Steps are idempotent.** Re-running a step is safe. Re-running `rune serve setup` keeps the existing key and a saved `--allow-query-key`. It restarts the server, and a quick-tunnel URL changes when that happens. Never add `--rotate-key` unless the user asks for it, because it disconnects every client. Turn `?key=` back off with `--no-allow-query-key`.
 4. **Ask before anything outside this runbook.** Get a yes from the user before changing SSH config, before disabling a firewall, and when you would need someone's credentials. Use the user's own git credentials for private repos, and never paste tokens into commands.
 5. **Check after every step.** Each step has a "Check" line. If it fails, see [Troubleshooting](#troubleshooting). Don't move on until it passes.
 
@@ -159,7 +159,7 @@ Check: `exit=0`, and both the `local` and `public` lines show `health ✓ · aut
 | **Grok via the xAI API** | Remote MCP tool in the Responses API or the xAI SDK. This is [documented by xAI](https://docs.x.ai/docs/guides/tools/remote-mcp-tools) but not yet tested against Rune. See the snippet below. |
 | **Grok app (grok.com)** | Unverified: we don't know whether it lets you add your own MCP servers. Use the API or another client. |
 | **Grok Bot** | Say: *"Add an MCP connector named rune: URL https://HOST/mcp, header Authorization: Bearer <my rune key>. Ask me for the key with a secure form."* |
-| **Grok Build, Codex, Cursor, Gemini, Antigravity** | Use the lines from `rune serve connect all` (also in [SERVE.md](SERVE.md#quick-start--3-steps)). |
+| **Grok Build, Codex, Cursor, Gemini, Antigravity, OpenCode** | Use the lines from `rune serve connect all` (also in [SERVE.md](SERVE.md#quick-start--3-steps)). OpenCode's snippet follows the installed major: `mcp.servers.rune` on OpenCode 2, flat `mcp.rune` on OpenCode 1. `rune serve connect opencode` detects `opencode --version`; `--opencode-version 1` forces the v1 shape. |
 | **Any other MCP client** | Streamable HTTP transport, URL `https://HOST/mcp`, header `Authorization: Bearer <key>` (or `X-Rune-Key: <key>`). The server is stateless and has 4 tools: `list_skills`, `get_skill`, `get_reference`, `run_skill`. |
 
 **Claude Desktop fallback: local bridge.** The key stays in a file on the user's machine. In `claude_desktop_config.json`:
@@ -172,7 +172,7 @@ Check: `exit=0`, and both the `local` and `public` lines show `health ✓ · aut
 } } }
 ```
 
-**claude.ai fallback: key in the URL.** This needs Rune 2.35.0 or newer (`rune --version`). On the VPS, re-run your Step 4 setup command with `--allow-query-key` added (it is saved and kept by `rune serve start`). Then use the connector URL `https://HOST/mcp?key=<key>` with **No sign in**. URLs end up in logs, so treat that URL like a password and prefer the header whenever you can.
+**claude.ai fallback: key in the URL.** This needs Rune 2.35.0 or newer (`rune --version`). On the VPS, re-run your Step 4 setup command with `--allow-query-key` added. The flag is saved: a later `rune serve setup` or `rune serve start` keeps it, and `--no-allow-query-key` turns it off. Then use the connector URL `https://HOST/mcp?key=<key>` with **No sign in**. URLs end up in logs, so treat that URL like a password and prefer the header whenever you can.
 
 **Grok (xAI Responses API):**
 

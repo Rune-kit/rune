@@ -24,6 +24,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { detectTiers } from '../commands/setup.js';
+import { mergeOpencodeConfig } from '../lib/opencode-artifacts.js';
+import { resolveOpenCodeVersion } from '../lib/opencode-version.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey, writeServeConfig } from './auth.js';
 import { installService } from './install.js';
 import { whichSync } from './runner.js';
@@ -356,7 +358,17 @@ function initParams() {
 /**
  * @returns {{ id: string, name: string, needsPublic: boolean, text: string }}
  */
-export function connectInstructions(client, url, { platform = process.platform } = {}) {
+function opencodeConnectText(url, version) {
+  const major = Number(version) === 1 ? 1 : 2;
+  const cfg = mergeOpencodeConfig({}, major, url);
+  const note =
+    major === 1
+      ? '# OpenCode 1 — flat mcp.rune. Force this shape with RUNE_OPENCODE_VERSION=1 or --opencode-version 1.'
+      : '# OpenCode 2 — mcp.servers.rune. Printed when OpenCode 2 is installed, or when no opencode binary is found.';
+  return [note, JSON.stringify(cfg, null, 2)].join('\n');
+}
+
+export function connectInstructions(client, url, { platform = process.platform, opencodeVersion = 2 } = {}) {
   const win = platform === 'win32';
   const k = win ? KEY_PLACEHOLDER_PS : KEY_PLACEHOLDER;
   const map = {
@@ -411,23 +423,11 @@ export function connectInstructions(client, url, { platform = process.platform }
     opencode: {
       name: 'OpenCode',
       needsPublic: false,
-      text: `# opencode.json (project) or ~/.config/opencode/opencode.json — OpenCode 2 merges project + global config\n${JSON.stringify(
-        {
-          $schema: 'https://opencode.ai/config.json',
-          mcp: {
-            servers: {
-              rune: {
-                type: 'remote',
-                url,
-                oauth: false,
-                headers: { Authorization: 'Bearer {env:RUNE_KEY}' },
-              },
-            },
-          },
-        },
-        null,
-        2,
-      )}\n# ${win ? 'setx RUNE_KEY "rune_sk_…" then restart OpenCode' : 'export RUNE_KEY=rune_sk_… in the environment OpenCode starts from'}`,
+      text: `${opencodeConnectText(url, opencodeVersion)}\n# ${
+        win
+          ? 'setx RUNE_KEY "rune_sk_…" then restart OpenCode. Project opencode.json and ~/.config/opencode/opencode.json are merged.'
+          : 'export RUNE_KEY=rune_sk_… in the environment OpenCode starts from. Project opencode.json and ~/.config/opencode/opencode.json are merged.'
+      }`,
     },
   };
   const c = map[client];
@@ -439,14 +439,14 @@ export function isPublicUrl(url) {
   return /^https:\/\//.test(url || '') && !/\/\/(127\.|localhost|\[::1\])/.test(url);
 }
 
-export function formatConnect(url, clients = CLIENTS, { platform = process.platform } = {}) {
+export function formatConnect(url, clients = CLIENTS, { platform = process.platform, opencodeVersion = 2 } = {}) {
   const lines = [
     'Your key is the rune_sk_… value from setup (password manager). Lost it? `rune serve key rotate`',
     `then update each client. ${keyEnvHint(platform)}`,
     '',
   ];
   for (const id of clients) {
-    const c = connectInstructions(id, url, { platform });
+    const c = connectInstructions(id, url, { platform, opencodeVersion });
     lines.push(`── ${c.name} ${'─'.repeat(Math.max(2, 50 - c.name.length))}`);
     if (c.needsPublic && !isPublicUrl(url)) {
       lines.push(`  ⚠ ${c.name} runs in the cloud and cannot reach ${url}.`);
@@ -596,7 +596,11 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
     domain: typeof args.domain === 'string' ? args.domain : previous.domain || null,
     service: args.service === true ? true : args['no-service'] ? false : null,
     start: !args['no-start'],
-    allowQueryKey: Boolean(args['allow-query-key']),
+    allowQueryKey: args['no-allow-query-key']
+      ? false
+      : args['allow-query-key']
+        ? true
+        : Boolean(previous.allowQueryKey),
   };
   if (!Number.isInteger(p.port) || p.port < 1 || p.port > 65535) throw new Error(`Invalid --port ${args.port}`);
   if (args.tailscale === true && !p.expose) p.expose = 'tailscale';
@@ -774,8 +778,12 @@ export async function runSetup({
   }
 
   const url = exposure.publicUrl || exposure.localUrl;
+  const opencodeVersion = resolveOpenCodeVersion({ flag: args['opencode-version'] });
+  report.opencodeVersion = opencodeVersion;
   report.connectUrl = url;
-  report.connect = Object.fromEntries(CLIENTS.map((c) => [c, connectInstructions(c, url)]));
+  report.connect = Object.fromEntries(
+    CLIENTS.map((c) => [c, connectInstructions(c, url, { opencodeVersion })]),
+  );
   report.ok = !profile.start || Boolean(report.health?.local?.reachable);
   return report;
 }
@@ -855,7 +863,9 @@ function printStatus(st, out, { doctor }) {
   for (const p of st.problems) out(`  ✗ ${p}`);
   if (doctor) for (const h of st.hints) out(`  · ${h}`);
   if (!st.problems.length && st.running)
-    out('  Connect a client: rune serve connect <client>   (grok-bot, claude, grok, codex, cursor, …)');
+    out(
+      '  Connect a client: rune serve connect <client>   (grok-bot, claude, grok, codex, cursor, gemini, antigravity, opencode)',
+    );
   out('');
 }
 
@@ -907,11 +917,15 @@ export async function cmdServeSetup({
       process.exitCode = 1;
       return;
     }
+    const opencodeVersion = resolveOpenCodeVersion({ flag: args['opencode-version'] });
     if (json)
       write(
-        `${JSON.stringify({ url, clients: clients.map((c) => connectInstructions(c, url, { platform })) }, null, 2)}\n`,
+        `${JSON.stringify({ url, opencodeVersion, clients: clients.map((c) => connectInstructions(c, url, { platform, opencodeVersion })) }, null, 2)}\n`,
       );
-    else out(`\n  Rune MCP URL: ${url}\n\n${formatConnect(url, clients, { platform }).replace(/^(?=.)/gm, '  ')}`);
+    else
+      out(
+        `\n  Rune MCP URL: ${url}\n\n${formatConnect(url, clients, { platform, opencodeVersion }).replace(/^(?=.)/gm, '  ')}`,
+      );
     return;
   }
 
@@ -969,7 +983,7 @@ export async function cmdServeSetup({
   if (!report.ok) process.exitCode = 1;
 }
 
-function printReport(r, out, { platform = process.platform } = {}) {
+function printReport(r, out, { platform = process.platform, opencodeVersion = r.opencodeVersion ?? 2 } = {}) {
   const e = r.exposure;
   out('');
   out(
@@ -995,7 +1009,7 @@ function printReport(r, out, { platform = process.platform } = {}) {
   if (e.caddyfile) out(`\n  Caddyfile:\n${e.caddyfile.replace(/^(?=.)/gm, '    ')}`);
   for (const w of r.warnings) out(`\n  ⚠ ${w}`);
   out('\n  Connect your agents:\n');
-  out(formatConnect(r.connectUrl, CLIENTS, { platform }).replace(/^(?=.)/gm, '  '));
+  out(formatConnect(r.connectUrl, CLIENTS, { platform, opencodeVersion }).replace(/^(?=.)/gm, '  '));
   if (r.next.length) {
     out('  Next:');
     for (const n of r.next) out(`    ${n}`);

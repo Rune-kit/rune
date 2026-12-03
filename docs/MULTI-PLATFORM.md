@@ -2,13 +2,14 @@
 
 > Version: 0.1.0 | Status: Design (historical) | Target: 2-week build
 >
-> **Note (2026-07):** Output paths in this document reflect the original design.
-> Skill emission has since migrated to each platform's native Agent Skills dirs
-> (`.cursor/skills/`, `.windsurf/skills/`, `.agents/skills/` for Codex/Antigravity,
-> `.github/skills/`, `.gemini/skills/`, `.qwen/skills/`, `.qoder/skills/`, `.grok/skills/`,
-> `.cline/skills/` — all
-> dir-per-skill SKILL.md). See `docs/ARCHITECTURE.md` → Cross-Platform Adapter
-> Coverage for the current table.
+> **Note (2026-07, corrected 2026-12):** §3–§14 are the original design, including
+> output paths, the TypeScript adapter sketch, and a `rune sync` command that
+> was never added to `compiler/bin/rune.js`. What shipped:
+> skill dirs (`.cursor/skills/`, `.windsurf/skills/`, `.agents/skills/` for Codex/Antigravity,
+> `.opencode/skills/`, `.github/skills/`, `.gemini/skills/`, `.qwen/skills/`, `.qoder/skills/`,
+> `.grok/skills/`, `.cline/skills/` — dir-per-skill SKILL.md), hook adapters for Claude,
+> Codex, Cursor, Windsurf, Antigravity, Grok, Gemini and OpenCode, and the commands in
+> [`docs/guides/cli.md`](guides/cli.md). The matrix in §2 and the limits in §15 match that build.
 
 ## 1. Principles
 
@@ -20,15 +21,26 @@
 
 ## 2. Platform Target Matrix
 
-| Platform | Output Dir | File Format | Cross-Ref Mechanism | Subagent Support | Hook Support |
-|----------|-----------|-------------|---------------------|-----------------|--------------|
-| Claude Code | passthrough (no compile) | SKILL.md | `Skill("rune:<name>")` | `context: fork`, `agent:` | hooks.json (JS) |
-| Cursor | `.cursor/rules/` | `rune-<name>.mdc` | `@file:rune-<name>.mdc` | None | None (inline MUST) |
-| Windsurf | `.windsurf/rules/` | `rune-<name>.md` | Prose: "Follow rune-<name> rule" | None | None (inline MUST) |
-| Antigravity | `.agent/rules/` | `rune-<name>.md` | File reference | None | None (inline MUST) |
-| Generic | `.ai/rules/` | `rune-<name>.md` | Prose reference | None | None (inline MUST) |
+Current `rune build` output and hook auto-fire. Detection markers and per-platform examples are in [`docs/guides/cli.md`](guides/cli.md). Hook maturity is `compiler/adapters/hooks/` `CAPABILITIES`: Claude and Codex are stable; Cursor, Windsurf, Antigravity, Grok, Gemini and OpenCode are beta. Windsurf workflows fire on a user command, not on tool use, and have no post-tool or stop handler.
+
+| Platform | Output | Hook support |
+|----------|--------|--------------|
+| Claude Code | native plugin (no compile) | `.claude/settings.json` — stable, full events |
+| Cursor | `.cursor/skills/` dir-per-skill SKILL.md | `.cursor/hooks.json` — beta, full events |
+| Windsurf | `.windsurf/skills/` | workflow + rule — beta; no post-tool or stop |
+| Antigravity | `.agents/skills/` | `.agents/hooks.json` — beta, full events |
+| Codex | `.agents/skills/` + managed `AGENTS.md` + `.codex/agents/` | `.codex/hooks.json` — stable |
+| OpenCode | `.opencode/skills/`, agents, `commands/rune.md`, `plugins/rune/`, `opencode.json` (v2 `mcp.servers.rune`, v1 flat `mcp.rune`) | `.opencode/plugins/rune/` — beta, full events |
+| Grok Build | `.grok/skills/` | `.grok/hooks/rune.json` — beta, full events |
+| Gemini CLI | `.gemini/skills/` | `.gemini/settings.json` — beta, full events |
+| GitHub Copilot | `.github/skills/` | none |
+| Qoder / Qwen / Cline | `.qoder/skills/`, `.qwen/skills/`, `.cline/skills/` | none |
+| OpenClaw / Aider / generic | `.openclaw/rune/`, `aider/rules/`, `.ai/rules/` | none |
+| Any Agent Skills runtime | `.agents/skills/` (skills only) | none |
 
 ## 3. Compiler Architecture
+
+> **Original design note.** This section through §14 (the pipeline sketch, the TypeScript adapter interface, the CLI examples including `rune sync`, the config schema, and the week plan) describe the first compiler sketch. They lose to `compiler/adapters/` and to [`docs/guides/cli.md`](guides/cli.md). There is no `rune sync` command; rebuild with `rune build`. Config inspection that shipped is `rune config`.
 
 ### 3.1 Three-Stage Pipeline
 
@@ -481,6 +493,8 @@ $ npx rune build
 
 ### 8.3 `rune sync`
 
+> **Not a command.** `rune sync` is in this design and is not registered in `compiler/bin/rune.js`. Rebuild with `rune build`.
+
 Watch source skills and rebuild on change. For development/contribution.
 
 ```
@@ -784,11 +798,13 @@ When a skill is disabled:
 
 ## 15. What This Design Explicitly Does NOT Do
 
-1. **No runtime on other platforms** — compiled output is static markdown. No hooks, no metrics, no adaptive routing. These are Claude Code exclusives.
+Items 1 and 3 were true of the sketch above. The compiler that shipped does both.
+
+1. **Runtime hooks are not Claude-only.** `compiler/adapters/hooks/` installs auto-fire hooks for Claude Code and Codex (stable) and for Cursor, Windsurf, Antigravity, Grok Build, Gemini CLI and OpenCode (beta). Windsurf is workflow-only: no post-tool or stop handler. Copilot, Qoder, Qwen, Cline, Aider, OpenClaw, generic and `agents` still get static skills or rules only.
 2. **No skill content reduction** — every HARD-GATE, Sharp Edge, Mesh Gate, constraint ships verbatim.
-3. **No multi-platform hooks system** — hooks become inline instructions. Building a hook runtime for Cursor/Windsurf is out of scope and unnecessary.
+3. **Hooks are not only inlined instructions.** Where a runtime has a hook adapter, `rune hooks install` writes that runtime's hook file. Inline instructions remain the fallback for tier entries a runtime cannot host.
 4. **No platform-specific skill variants** — one source, compiled output. No `cook-cursor.md` vs `cook-windsurf.md` maintained separately.
-5. **No skill execution engine** — the AI agent reads the rules and follows them. Rune does not execute skills; it provides the instructions.
+5. **No skill execution engine** — the agent reads the skills and follows them. Rune provides the instructions. `rune serve` returns that same skill text over MCP; the calling agent does the work.
 
 ## 16. Migration Path
 

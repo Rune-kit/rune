@@ -140,11 +140,11 @@ npx @rune-kit/rune init --platform <name>   # grok · cline · copilot · windsu
 
 ### One Rune for all your agents — `rune serve`
 
-New in 2.34.0. Install Rune **once** on a VPS (or your PC) and connect any MCP client to it — Grok Bot, Claude Code, Grok Build, Cursor, Codex, Gemini / Antigravity, your own Telegram bot. Nothing to install on each machine, one update for all of them, Pro/Business included if they are on the server.
+New in 2.34.0. Install Rune **once** on a VPS (or your PC) and connect any MCP client to it — Grok Bot, Claude Code, Grok Build, Cursor, Codex, Gemini / Antigravity, OpenCode, your own Telegram bot. Nothing to install on each machine, one update for all of them, Pro/Business included if they are on the server.
 
 ```mermaid
 flowchart LR
-  A["Grok Bot · Claude Code · Grok Build<br/>Cursor · Codex · Gemini"] -- "HTTPS + key" --> T(("Cloudflare tunnel<br/>/ domain / Tailscale"))
+  A["Grok Bot · Claude Code · Grok Build<br/>Cursor · Codex · Gemini · OpenCode"] -- "HTTPS + key" --> T(("Cloudflare tunnel<br/>/ domain / Tailscale"))
   T --> S["rune serve on your VPS"]
   S --> K["Free + Pro + Business skills"]
 ```
@@ -152,7 +152,7 @@ flowchart LR
 ```bash
 npm i -g @rune-kit/rune
 rune serve setup              # wizard: key → public HTTPS → service → health check → connect steps
-rune serve connect grok-bot   # copy-paste steps for grok-bot, claude, grok, codex, cursor, gemini, antigravity
+rune serve connect grok-bot   # copy-paste steps for grok-bot, claude, grok, codex, cursor, gemini, antigravity, opencode
 ```
 
 Agents can do the whole thing over SSH with `rune serve setup --yes --json --expose tunnel --key-out ~/.rune/serve.key`. Then "use the Rune video skill …" or `/rune cook …` in any connected agent. Step-by-step guide, diagrams and limits (hooks stay local; repo edits still run on your machine): [`docs/SERVE.md`](docs/SERVE.md).

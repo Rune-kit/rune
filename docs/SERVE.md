@@ -26,7 +26,7 @@ flowchart LR
   T --> RS
 ```
 
-> **Status:** new in 2.34.0. Until that is on npm, run it from a git checkout: `node compiler/bin/rune.js serve setup`.
+> **Status:** shipped in 2.34.0, on npm as `@rune-kit/rune@2.35.0` and newer. Install with `npm i -g @rune-kit/rune`, then run `rune serve setup`. The markdown guides (`docs/SERVE.md`, `docs/VPS-SETUP.md`, and the other `docs/**/*.md` files) ship inside that package.
 
 ## Quick start — 3 steps
 
@@ -92,6 +92,7 @@ The output ends like this:
 | **Cursor** | `~/.cursor/mcp.json`: `{"mcpServers":{"rune":{"url":"https://…/mcp","headers":{"Authorization":"Bearer ${env:RUNE_KEY}"}}}}` |
 | **Gemini CLI** | `gemini mcp add --transport http --scope user rune https://…/mcp -H "Authorization: Bearer $RUNE_KEY"` |
 | **Antigravity** | Settings → MCP servers → remote server, same URL and `Authorization` header |
+| **OpenCode** | `rune serve connect opencode` prints `opencode.json`. OpenCode 2 uses `mcp.servers.rune`; OpenCode 1 uses a flat `mcp.rune`. The command detects `opencode --version` (override with `--opencode-version 1` or `RUNE_OPENCODE_VERSION=1`). The header value is `{env:RUNE_KEY}`. |
 
 (`export RUNE_KEY=rune_sk_…` first, in the shell you run those commands from. **Windows PowerShell:** `$env:RUNE_KEY = "rune_sk_…"` for this window, `setx RUNE_KEY "rune_sk_…"` for new ones — and use `"Bearer $env:RUNE_KEY"` in the headers. `rune serve connect` prints the PowerShell form automatically on Windows.)
 
@@ -125,7 +126,7 @@ The JSON report has `ok`, `exposure.publicUrl`, `health.local` / `health.public`
 ```bash
 rune serve status            # running? pid, version, skills, local + public URL
 rune serve doctor            # status + probes local and public endpoints (set RUNE_KEY for a full MCP handshake); exit 1 on problems
-rune serve connect grok-bot  # reprint connect steps: grok-bot claude grok codex cursor gemini antigravity | all
+rune serve connect grok-bot  # reprint connect steps: grok-bot claude grok codex cursor gemini antigravity opencode | all
 rune serve start             # start again with the saved setup (after a reboot without a service)
 rune serve stop
 rune serve key rotate        # lost the key? mint a new one (old one stops working) — then update each client
@@ -141,7 +142,7 @@ rune serve setup [--yes] [--json]
                  [--port 8787] [--pro-root <dir>] [--business-root <dir>] [--no-tiers] [--skills-dir a,b]
                  [--service | --no-service] [--no-start]
                  [--rotate-key] [--key-out <file>] [--no-download] [--config <file>]
-                 [--allow-query-key]
+                 [--allow-query-key] [--no-allow-query-key]
 ```
 
 | Exposure | Good for | Notes |
@@ -209,7 +210,7 @@ WantedBy=multi-user.target
 **Other clients**
 
 - **Telegram / custom bots** — any MCP client SDK (TypeScript, Python, Go) with the Streamable HTTP transport and the `Authorization` header; call `run_skill` with the user's message.
-- **Clients without custom headers** — start the server with `--allow-query-key` (or add it to `rune serve setup`, which saves it for the service) and use `https://…/mcp?key=…`. URLs end up in proxy and client logs, so prefer the header whenever the client supports one.
+- **Clients without custom headers** — start the server with `--allow-query-key` (or `rune serve setup --allow-query-key`, which saves it). A later `rune serve setup` keeps that choice; `rune serve setup --no-allow-query-key` turns it off. Use `https://…/mcp?key=…`. URLs end up in proxy and client logs, so prefer the header whenever the client supports one.
 - **No HTTP at all (stdio over SSH)** — `rune serve --stdio` speaks MCP on stdin/stdout with no key (SSH is the auth): `claude mcp add rune -- ssh my-vps rune serve --stdio`.
 
 ## What runs where
@@ -243,7 +244,7 @@ rune serve --runner claude      # or codex | grok — the CLI must be installed 
 
 - Bearer key on every `/mcp` request (constant-time compare against the stored hash); `X-Rune-Key` is accepted too.
 - `/health` is public and returns only name, version and skill count.
-- Rate limit: 120 requests / minute / IP (`--rate-limit`), plus 10 failed-auth attempts / minute / IP.
+- Rate limit: 120 requests / minute / client (`--rate-limit`), plus 10 failed-auth attempts / minute / client. On loopback the client is the socket address. With `--trust-proxy` (set automatically for tunnel, domain and tailscale) the client is `CF-Connecting-IP` when that header is present, otherwise the last `X-Forwarded-For` hop — the address the trusted proxy appended. The leftmost forwarded value is ignored, because the caller can set it.
 - Request bodies over 1 MB are refused; file reads are capped at 256 KB (`--max-bytes`).
 - Reads are confined to the skill's own folder: absolute paths, `..` and symlinks that leave the folder are rejected, and only text files are served.
 - The MCP server never runs shell commands. (The experimental `--runner` below is the one opt-in exception.)
@@ -263,10 +264,12 @@ It uses a temp `HOME` (your real `~/.rune` is untouched), never prints the key, 
 ```text
 rune serve setup [--yes] [--json] [--expose local|tunnel|domain|tailscale] [--domain <host>]
                  [--service|--no-service] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
-                 [--allow-query-key]
+                 [--allow-query-key] [--no-allow-query-key]
 rune serve start | stop                         start with the saved setup / stop it
 rune serve status | doctor [--json]             state; doctor also probes local + public (RUNE_KEY → full handshake)
-rune serve connect [client|all] [--url <url>]   connect steps, never the key
+rune serve connect [client|all] [--url <url>] [--opencode-version 1|2]
+                                                connect steps, never the key. Clients: grok-bot claude grok
+                                                codex cursor gemini antigravity opencode
 rune serve [--port 8787] [--host 127.0.0.1]     run in the foreground: Streamable HTTP at /mcp (bearer key)
            [--skills-dir <dir>[,<dir>]]         extra skill folders (tier "custom")
            [--pro-root <dir>] [--business-root <dir>] [--no-tiers]

@@ -13,6 +13,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`rune console`** launches the Rune Business Console when Rune Business is installed. It finds Business the same way `rune setup` does: `$RUNE_BUSINESS_ROOT`, a sibling `../Business`, well-known paths, or `--business-root <dir>`. All other arguments pass through (`build`, `json`, `--demo`, `--project`, `--port`, `--no-open`). The console is one local read-only page that shows deadlines, contracts and NDAs with risk scores, compliance gaps, and the rules and sources behind every number. Without Business, the command explains what the console is and where to get it.
 
 ### Fixed
+- `rune serve` behind `--trust-proxy` rate-limits by `CF-Connecting-IP` when Cloudflare sends it, otherwise by the last `X-Forwarded-For` hop (the address the proxy appended). A caller can no longer pick a different bucket by putting a fake address first. Without `--trust-proxy`, the socket address is used and a forwarded header is ignored.
+- `rune serve setup` keeps a saved `--allow-query-key` on the next setup. `--no-allow-query-key` turns `?key=` off and saves that. `rune serve start` still restores the saved choice.
+- `rune serve connect opencode` prints the MCP config for the OpenCode major on that machine: `mcp.servers.rune` on 2, flat `mcp.rune` on 1 (the same generator as `rune init`). `--opencode-version 1` or `2` forces the shape.
+- Guides name OpenCode as a `rune serve` client. `llms.txt` points at serve, config, reproduce and the current compiler mapping. `MULTI-PLATFORM.md` no longer describes Cursor `.mdc` rules, Claude-only hooks, or a `rune sync` command as what shipped. The npm package includes `llms.txt` and `docs/**/*.md`.
 - `skill-index.json` no longer embeds a `generated` timestamp, so repeated builds are byte-identical and committed indexes stop churning. Provenance now lives in `rune-manifest.json`.
 - `output.index: false` now actually skips `skill-index.json`; it was documented but ignored.
 - `rune analytics` showed the wrong Business price ($169). Both commands now read the price from one constant ($149 lifetime, as on the landing page).
