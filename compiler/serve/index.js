@@ -17,6 +17,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { detectTiers } from '../commands/setup.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey } from './auth.js';
 import { createCatalog, DEFAULT_MAX_BYTES } from './catalog.js';
+import { createConsoleMount } from './console-mount.js';
 import { createHttpHandler, listen } from './http.js';
 import { installService } from './install.js';
 import { createRuneMcpServer } from './mcp.js';
@@ -117,6 +118,21 @@ export async function startServe({
   const host = typeof args.host === 'string' ? args.host : '127.0.0.1';
   const port = intFlag(args.port, 8787, { min: 0, max: 65535 });
 
+  let consoleMount = null;
+  if (args.console) {
+    const biz = roots.find((r) => r.tier === 'business');
+    if (!biz) throw new Error('rune serve --console needs Rune Business (set --business-root or RUNE_BUSINESS_ROOT)');
+    const projectDir =
+      typeof args['console-project'] === 'string'
+        ? path.resolve(projectRoot, args['console-project'])
+        : path.resolve(projectRoot);
+    consoleMount = await createConsoleMount({
+      businessRoot: biz.root,
+      projectDir,
+      keyHash: currentKeyHash,
+      log: (l) => out(`rune serve: ${l}`),
+    });
+  }
   const handler = createHttpHandler({
     createServer: makeServer,
     keyHash: currentKeyHash,
@@ -125,6 +141,7 @@ export async function startServe({
     allowQueryKey: Boolean(args['allow-query-key']),
     trustProxy: Boolean(args['trust-proxy']),
     log: (l) => out(`rune serve: ${l}`),
+    pre: consoleMount ? (req, res, url) => consoleMount.handle(req, res, url) : undefined,
   });
   const bound = await listen(handler, { port, host });
   const shownHost = host.includes(':') ? `[${host}]` : host;
@@ -149,6 +166,8 @@ export async function startServe({
   out(`  Rune skill server — ${catalog.size} skills (${fmtCounts(catalog.counts())})`);
   for (const r of roots) out(`    · ${r.tier.padEnd(8)} ${r.root}  (${r.source})`);
   out(`  MCP endpoint: ${url}`);
+  if (consoleMount)
+    out(`  Business Console: http://${shownHost}:${bound.port}/console/  (serve key form, key never in the URL)`);
   if (tunnel)
     out(`  Public HTTPS (Cloudflare quick tunnel, EXPERIMENTAL — changes each start): ${tunnel.publicUrl}/mcp`);
   if (keyInfo.created) {
@@ -177,6 +196,7 @@ export async function startServe({
 
   const close = async () => {
     tunnel?.stop();
+    consoleMount?.close();
     await bound.close();
   };
   return {
@@ -342,6 +362,8 @@ export const USAGE = `
              [--trust-proxy]                      rate-limit by CF-Connecting-IP, else the last
                                                   X-Forwarded-For hop (not the caller-supplied first hop)
              [--allow-query-key]                  accept ?key= (clients without headers)
+             [--console]                          mount Business Console at /console (serve key form)
+             [--console-project <dir>]            project dir for /console (default: cwd)
              [--runner claude|codex|grok]         EXPERIMENTAL: run_skill mode "execute" runs the
                                                   skill on this server via that CLI
              [--runner-timeout 600] [--runner-concurrency 2]

@@ -114,6 +114,7 @@ export function clientIp(req, trustProxy) {
  *   allowQueryKey?: boolean,
  *   trustProxy?: boolean,
  *   log?: (line: string) => void,
+ *   pre?: (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, url: URL) => (boolean|Promise<boolean>),
  * }} opts
  */
 export function createHttpHandler({
@@ -125,6 +126,7 @@ export function createHttpHandler({
   allowQueryKey = false,
   trustProxy = false,
   log = () => {},
+  pre,
 }) {
   const limiter = createRateLimiter({ limit: rateLimit });
   const authFailLimiter = createRateLimiter({ limit: 10 });
@@ -136,6 +138,7 @@ export function createHttpHandler({
     if (url.pathname === '/health' && req.method === 'GET') {
       return sendJson(res, 200, { ok: true, ...info() });
     }
+    if (pre && (await pre(req, res, url))) return;
     if (url.pathname !== '/mcp') {
       return sendJson(res, 404, { error: 'Not found. The MCP endpoint is /mcp' });
     }
