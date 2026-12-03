@@ -15,6 +15,7 @@ import { detectTiers } from './setup.js';
 /** Single source for the Business price shown by the CLI (README/landing say the same). */
 export const BUSINESS_PRICE = '$149 lifetime';
 export const BUSINESS_URL = 'https://rune-kit.github.io/rune#pricing';
+export const CONSOLE_DEMO_URL = 'https://rune-kit.github.io/rune/business-console.html';
 
 /** Strip `--business-root <dir>` from argv; everything else goes to the console untouched. */
 export function splitConsoleArgs(argv) {
@@ -59,8 +60,9 @@ export function upsellLines() {
     '',
     '  One local page for what your agents produced for the company: deadlines (contract notices, NDA',
     '  expiries, filing dates), contracts and NDAs with risk scores, compliance gaps, and the rules and',
-    '  sources behind every number. Read-only, loopback only, no network requests.',
+    '  sources behind every number. Loopback only on your machine; a live server can mark deadlines and run a what-if.',
     '',
+    `  Sample data (fictional company): ${CONSOLE_DEMO_URL}`,
     `  Requires Rune Business (${BUSINESS_PRICE}), which includes Pro. ${BUSINESS_URL}`,
     '  Already have it? Point Rune at it: RUNE_BUSINESS_ROOT=<path> or rune console --business-root <path>',
     '',

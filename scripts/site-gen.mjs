@@ -16,6 +16,7 @@
  *   docs/assets/mesh-diagram.html             mesh diagram (layout from skill-index.json)
  *   docs/assets/mesh-view.js                  interaction runtime (copy of scripts/lib/mesh-view.mjs)
  *   compiler/data/whats-new.json              data for the CLI "what's new" notice
+ *   docs/business-console.html                SAMPLE DATA Business Console (when Business is available)
  *   marker regions <!-- rune:gen:NAME --> … <!-- /rune:gen:NAME --> in:
  *     docs/index.html        whats-new chip
  *     docs/guides/index.html whats-new chip, layer table body
@@ -23,7 +24,8 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectStats } from '../compiler/status.js';
 import {
@@ -304,6 +306,28 @@ export function renderSkillsStats(stats) {
   ].join('\n')}\n    `;
 }
 
+
+/** Business repo that can build the public SAMPLE DATA console page, if present. */
+export function findBusinessRoot(root = ROOT) {
+  const env = process.env.RUNE_BUSINESS_ROOT;
+  if (env) return resolve(root, env);
+  for (const rel of ['../Business', '../rune-business', '../rune-biz-console']) {
+    const p = resolve(root, rel);
+    if (existsSync(join(p, 'scripts/build-public-demo.mjs')) && existsSync(join(p, 'console/cli.mjs'))) return p;
+  }
+  return null;
+}
+
+function buildConsoleDemoHtml(root = ROOT) {
+  const biz = findBusinessRoot(root);
+  if (!biz) return null;
+  const r = spawnSync('node', [join(biz, 'scripts/build-public-demo.mjs')], { encoding: 'utf8', cwd: biz, timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`build-public-demo failed: ${(r.stderr || r.stdout || '').trim()}`);
+  const html = r.stdout;
+  if (!html.includes('SAMPLE DATA')) throw new Error('public console demo is missing the SAMPLE DATA label');
+  return html;
+}
+
 // ─── build ───
 
 export async function buildOutputs(root = ROOT) {
@@ -334,6 +358,8 @@ export async function buildOutputs(root = ROOT) {
   skills = replaceRegion(skills, 'version', `v${pkg.version}`, 'docs/skills/index.html');
   skills = replaceRegion(skills, 'stats', renderSkillsStats(stats), 'docs/skills/index.html');
   out['docs/skills/index.html'] = skills;
+  const demo = buildConsoleDemoHtml(root);
+  if (demo) out['docs/business-console.html'] = demo;
   return out;
 }
 

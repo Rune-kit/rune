@@ -240,6 +240,12 @@ rune serve --runner claude      # or codex | grok — the CLI must be installed 
 - User-invoked-only skills (`launch`, `deploy`, `incident`) are never executed server-side.
 - Output is capped at 1 MB; at most `--runner-concurrency` runs at once (others get a "busy" answer).
 
+## Business Console (`--console`)
+
+`rune serve --console` mounts the Rune Business Console at `/console` on the same server, useful when agents also run on the VPS (otherwise the page is empty). Sign-in is the existing serve key: a form sets an HttpOnly, SameSite=Strict cookie; the key is never put in the URL or in logs. `--console-project <dir>` is the project whose `.rune/` tree the console reads (default: the current directory). Requires Rune Business (`--business-root` or `RUNE_BUSINESS_ROOT`).
+
+A public SAMPLE DATA preview (a fictional company, not yours) lives on the Free site at [`docs/business-console.html`](business-console.html).
+
 ## Security
 
 - Bearer key on every `/mcp` request (constant-time compare against the stored hash); `X-Rune-Key` is accepted too.
@@ -277,6 +283,7 @@ rune serve [--port 8787] [--host 127.0.0.1]     run in the foreground: Streamabl
            [--pro-root <dir>] [--business-root <dir>] [--no-tiers]
            [--rate-limit 120] [--max-bytes 262144] [--trust-proxy]
            [--allow-query-key] [--config <file>] [--name rune]
+           [--console] [--console-project <dir>]
            [--runner claude|codex|grok] [--runner-timeout 600] [--runner-concurrency 2]   (experimental)
            [--tunnel]                                                                    (cloudflared quick tunnel)
 rune serve install [--print] [serve flags]      systemd unit (experimental)
