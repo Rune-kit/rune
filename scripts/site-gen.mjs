@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * site-gen.mjs — regenerate every site/CLI artifact that is derived from
  * CHANGELOG.md, skill-index.json and the live mesh stats. Hand-edit the
@@ -23,8 +24,8 @@
  *     docs/skills/index.html version badge, stats bar
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectStats } from '../compiler/status.js';
@@ -306,7 +307,6 @@ export function renderSkillsStats(stats) {
   ].join('\n')}\n    `;
 }
 
-
 /** Business repo that can build the public SAMPLE DATA console page, if present. */
 export function findBusinessRoot(root = ROOT) {
   const env = process.env.RUNE_BUSINESS_ROOT;
@@ -321,7 +321,12 @@ export function findBusinessRoot(root = ROOT) {
 function buildConsoleDemoHtml(root = ROOT) {
   const biz = findBusinessRoot(root);
   if (!biz) return null;
-  const r = spawnSync('node', [join(biz, 'scripts/build-public-demo.mjs')], { encoding: 'utf8', cwd: biz, timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+  const r = spawnSync('node', [join(biz, 'scripts/build-public-demo.mjs')], {
+    encoding: 'utf8',
+    cwd: biz,
+    timeout: 30_000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
   if (r.status !== 0) throw new Error(`build-public-demo failed: ${(r.stderr || r.stdout || '').trim()}`);
   const html = r.stdout;
   if (!html.includes('SAMPLE DATA')) throw new Error('public console demo is missing the SAMPLE DATA label');

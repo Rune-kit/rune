@@ -1,9 +1,9 @@
-import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
 import { generateKey, hashKey } from '../serve/auth.js';
 import { createConsoleMount } from '../serve/console-mount.js';
 
@@ -11,11 +11,14 @@ const BUSINESS = process.env.RUNE_BUSINESS_ROOT || '/workspace/rune-biz-console'
 
 function req(port, p, { method = 'GET', headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
-    const r = http.request({ host: '127.0.0.1', port, path: p, method, headers: { host: `127.0.0.1:${port}`, ...headers } }, (res) => {
-      let data = '';
-      res.on('data', (c) => (data += c));
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: data }));
-    });
+    const r = http.request(
+      { host: '127.0.0.1', port, path: p, method, headers: { host: `127.0.0.1:${port}`, ...headers } },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: data }));
+      },
+    );
     r.on('error', reject);
     if (body) r.write(body);
     r.end();
@@ -27,7 +30,10 @@ describe('rune serve --console', () => {
   before(async () => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'rune-serve-console-'));
     mkdirSync(path.join(dir, '.rune', 'business'), { recursive: true });
-    writeFileSync(path.join(dir, '.rune', 'business', 'context.md'), '---\ncompany: "Test Co"\njurisdiction: VN\n---\n');
+    writeFileSync(
+      path.join(dir, '.rune', 'business', 'context.md'),
+      '---\ncompany: "Test Co"\njurisdiction: VN\n---\n',
+    );
     key = generateKey();
     mount = await createConsoleMount({ businessRoot: BUSINESS, projectDir: dir, keyHash: hashKey(key) });
     server = http.createServer((req, res) => {

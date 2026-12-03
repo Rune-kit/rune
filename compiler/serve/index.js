@@ -17,13 +17,13 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { detectTiers } from '../commands/setup.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey } from './auth.js';
 import { createCatalog, DEFAULT_MAX_BYTES } from './catalog.js';
+import { createConsoleMount } from './console-mount.js';
 import { createHttpHandler, listen } from './http.js';
 import { installService } from './install.js';
 import { createRuneMcpServer } from './mcp.js';
 import { createRunner } from './runner.js';
 import { clearState, cmdServeSetup, defaultKeyOutPath, statePathFor, writeKeyFile, writeState } from './setup.js';
 import { startTunnel } from './tunnel.js';
-import { createConsoleMount } from './console-mount.js';
 
 /**
  * Work out which roots to serve.
@@ -122,7 +122,10 @@ export async function startServe({
   if (args.console) {
     const biz = roots.find((r) => r.tier === 'business');
     if (!biz) throw new Error('rune serve --console needs Rune Business (set --business-root or RUNE_BUSINESS_ROOT)');
-    const projectDir = typeof args['console-project'] === 'string' ? path.resolve(projectRoot, args['console-project']) : path.resolve(projectRoot);
+    const projectDir =
+      typeof args['console-project'] === 'string'
+        ? path.resolve(projectRoot, args['console-project'])
+        : path.resolve(projectRoot);
     consoleMount = await createConsoleMount({
       businessRoot: biz.root,
       projectDir,
@@ -163,7 +166,8 @@ export async function startServe({
   out(`  Rune skill server — ${catalog.size} skills (${fmtCounts(catalog.counts())})`);
   for (const r of roots) out(`    · ${r.tier.padEnd(8)} ${r.root}  (${r.source})`);
   out(`  MCP endpoint: ${url}`);
-  if (consoleMount) out(`  Business Console: http://${shownHost}:${bound.port}/console/  (serve key form, key never in the URL)`);
+  if (consoleMount)
+    out(`  Business Console: http://${shownHost}:${bound.port}/console/  (serve key form, key never in the URL)`);
   if (tunnel)
     out(`  Public HTTPS (Cloudflare quick tunnel, EXPERIMENTAL — changes each start): ${tunnel.publicUrl}/mcp`);
   if (keyInfo.created) {

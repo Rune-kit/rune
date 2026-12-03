@@ -3,9 +3,10 @@
  * Auth is the existing serve key: a login form sets an HttpOnly cookie; the key
  * never appears in a URL or in logs. The page itself is the Business Console.
  */
-import { pathToFileURL } from 'node:url';
-import path from 'node:path';
+
 import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { verifyKey } from './auth.js';
 
 const COOKIE = 'rune_serve_console';
@@ -17,7 +18,12 @@ function cookieVal(req) {
 }
 
 function send(res, code, body, headers = {}) {
-  res.writeHead(code, { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers });
+  res.writeHead(code, {
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    ...headers,
+  });
   res.end(body);
 }
 
@@ -71,13 +77,7 @@ async function readForm(req, limit = 8 * 1024) {
  *   log?: (line: string) => void,
  * }} opts
  */
-export async function createConsoleMount({
-  businessRoot,
-  projectDir,
-  keyHash,
-  prefix = PREFIX,
-  log = () => {},
-}) {
+export async function createConsoleMount({ businessRoot, projectDir, keyHash, prefix = PREFIX, log = () => {} }) {
   const entry = path.join(businessRoot, 'console', 'lib', 'server.mjs');
   const cli = path.join(businessRoot, 'console', 'cli.mjs');
   const collectPath = path.join(businessRoot, 'console', 'lib', 'collect.mjs');
