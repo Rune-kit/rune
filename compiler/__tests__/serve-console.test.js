@@ -7,8 +7,6 @@ import { after, before, describe, test } from 'node:test';
 import { generateKey, hashKey } from '../serve/auth.js';
 import { createConsoleMount } from '../serve/console-mount.js';
 
-const BUSINESS = process.env.RUNE_BUSINESS_ROOT || '/workspace/rune-biz-console';
-
 function req(port, p, { method = 'GET', headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     const r = http.request(
@@ -25,17 +23,43 @@ function req(port, p, { method = 'GET', headers = {}, body } = {}) {
   });
 }
 
+/**
+ * Free CI has no Business checkout. Stub the three modules the mount imports so
+ * the login/cookie tests run everywhere; they still exercise the real auth path.
+ */
+function writeStubBusiness(root) {
+  const lib = path.join(root, 'console', 'lib');
+  mkdirSync(lib, { recursive: true });
+  writeFileSync(path.join(root, 'console', 'cli.mjs'), 'export async function main() {}\n');
+  writeFileSync(path.join(lib, 'collect.mjs'), 'export function collect() { return { company: "Test Co" }; }\n');
+  writeFileSync(
+    path.join(lib, 'render.mjs'),
+    'export function renderHtml() { return `<!DOCTYPE html><title>Rune Business Console</title>Test Co`; }\n',
+  );
+  writeFileSync(
+    path.join(lib, 'server.mjs'),
+    `export function treeSignature() { return '1'; }
+export function handleConsoleRequest(req, res, { html }) {
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(html);
+}
+`,
+  );
+}
+
 describe('rune serve --console', () => {
-  let dir, mount, server, port, key;
+  let dir, biz, mount, server, port, key;
   before(async () => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'rune-serve-console-'));
+    biz = mkdtempSync(path.join(os.tmpdir(), 'rune-serve-console-biz-'));
+    writeStubBusiness(biz);
     mkdirSync(path.join(dir, '.rune', 'business'), { recursive: true });
     writeFileSync(
       path.join(dir, '.rune', 'business', 'context.md'),
       '---\ncompany: "Test Co"\njurisdiction: VN\n---\n',
     );
     key = generateKey();
-    mount = await createConsoleMount({ businessRoot: BUSINESS, projectDir: dir, keyHash: hashKey(key) });
+    mount = await createConsoleMount({ businessRoot: biz, projectDir: dir, keyHash: hashKey(key) });
     server = http.createServer((req, res) => {
       const url = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
       mount.handle(req, res, url).then((ok) => {
@@ -49,8 +73,9 @@ describe('rune serve --console', () => {
   });
   after(async () => {
     mount?.close();
-    await new Promise((r) => server?.close(() => r()));
+    if (server) await new Promise((r) => server.close(() => r()));
     if (dir) rmSync(dir, { recursive: true, force: true });
+    if (biz) rmSync(biz, { recursive: true, force: true });
   });
 
   test('GET /console is a key form, not a query-string login, and does not echo a key', async () => {
