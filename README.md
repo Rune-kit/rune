@@ -244,7 +244,7 @@ A glitch-proof real %, a burn-rate ETA (*"~4m until auto-compaction"*), and what
 
 **Pro packs.** Product (PRDs, roadmaps, KPI dashboards) · Sales (account research, call prep, outreach) · Data Science (SQL → viz → stats → ML eval) · Support (triage, KB, escalations) · Growth (SEO, landing pages, CRO, 74 marketing models) · Media (raster image generation across 5 providers with safety gates) · Personal Brand (identity → strategy → content engine → monetization) · E-commerce (dropshipping pipeline, BE-ROAS pricing gate) · Vietnam (Zalo/TikTok Shop/Shopee, COD logistics, Tết calendar).
 
-**Business packs** are jurisdiction-aware (VN · US · EU · SG): finance forecasts from the sales pipeline, legal audits product specs, enterprise search indexes the support KB — 40 cross-domain signals, 28 pack skills, 141 reference files, 16 calculators, 4 cross-department orchestrators. Includes everything in Pro.
+**Business packs** are jurisdiction-aware (VN · US · EU · SG): finance forecasts from the sales pipeline, legal audits product specs, enterprise search indexes the support KB — 40 cross-domain signals, 28 pack skills, 143 reference files, 16 calculators, 4 cross-department orchestrators. Includes everything in Pro.
 
 </details>
 
