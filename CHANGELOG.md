@@ -12,6 +12,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Golden build tests.** A frozen 2-skill + split-pack fixture is compiled through all 15 non-Claude adapters; committed SHA-256 fingerprints fail the suite when compiled output changes, and a second test asserts two builds are byte-identical. Refresh intentionally with `RUNE_UPDATE_GOLDEN=1` and review the diff.
 - **`rune console`** launches the Rune Business Console when Rune Business is installed. It finds Business the same way `rune setup` does: `$RUNE_BUSINESS_ROOT`, a sibling `../Business`, well-known paths, or `--business-root <dir>`. All other arguments pass through (`build`, `json`, `--demo`, `--project`, `--port`, `--no-open`). The console is one local read-only page that shows deadlines, contracts and NDAs with risk scores, compliance gaps, and the rules and sources behind every number. Without Business, the command explains what the console is and where to get it.
 
+### Changed
+- Business marketing counts on the README and landing page: 141 reference files and 16 calculators (was 124 / 12), and "jurisdiction-aware (VN · US · EU · SG)".
+
 ### Fixed
 - `rune serve` behind `--trust-proxy` rate-limits by `CF-Connecting-IP` when Cloudflare sends it, otherwise by the last `X-Forwarded-For` hop (the address the proxy appended). A caller can no longer pick a different bucket by putting a fake address first. Without `--trust-proxy`, the socket address is used and a forwarded header is ignored.
 - `rune serve setup` keeps a saved `--allow-query-key` on the next setup. `--no-allow-query-key` turns `?key=` off and saves that. `rune serve start` still restores the saved choice.
