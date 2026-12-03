@@ -135,7 +135,10 @@ export async function startServe({
   if (args.tunnel) {
     const target = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : shownHost}:${bound.port}`;
     try {
-      tunnel = await (opts.startTunnel || startTunnel)({ target });
+      tunnel = await (opts.startTunnel || startTunnel)({
+        target,
+        log: (m) => out(`  ⚠ --tunnel: ${m}`),
+      });
     } catch (err) {
       tunnelError = err.message;
       out(`  ⚠ --tunnel: ${err.message}`);

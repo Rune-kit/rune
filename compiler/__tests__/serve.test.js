@@ -212,15 +212,9 @@ describe('serve: rate limiter', () => {
     const socket = { remoteAddress: '127.0.0.1' };
     assert.strictEqual(clientIp({ headers: {}, socket }, false), '127.0.0.1');
     assert.strictEqual(clientIp({ headers: { 'x-forwarded-for': '1.1.1.1' }, socket }, false), '127.0.0.1');
+    assert.strictEqual(clientIp({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket }, true), '2.2.2.2');
     assert.strictEqual(
-      clientIp({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket }, true),
-      '2.2.2.2',
-    );
-    assert.strictEqual(
-      clientIp(
-        { headers: { 'x-forwarded-for': '1.1.1.1', 'cf-connecting-ip': '9.9.9.9' }, socket },
-        true,
-      ),
+      clientIp({ headers: { 'x-forwarded-for': '1.1.1.1', 'cf-connecting-ip': '9.9.9.9' }, socket }, true),
       '9.9.9.9',
     );
   });

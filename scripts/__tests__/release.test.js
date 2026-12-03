@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import { describe, test } from 'node:test';
 import {
   currentTitle,
+  gitIdentityArgs,
   npmWarnings,
   promoteChangelog,
   releaseNotes,
@@ -66,6 +67,29 @@ describe('release.mjs helpers', () => {
       'npm WARN old',
     ]);
     assert.deepStrictEqual(npmWarnings('npm notice Tarball Contents\n+ @rune-kit/rune@2.34.1'), []);
+  });
+
+  test('gitIdentityArgs uses repo config, then GitHub, and fails clearly when neither exists', () => {
+    const fromGit = gitIdentityArgs({ name: 'Nam', email: 'nam@example.com' });
+    assert.deepStrictEqual(fromGit.args, []);
+    assert.strictEqual(fromGit.source, 'git');
+
+    const fromGh = gitIdentityArgs({
+      github: { login: 'nhadaututtheky', name: 'Nam', id: 12345, email: null },
+    });
+    assert.strictEqual(fromGh.source, 'github');
+    assert.deepStrictEqual(fromGh.args, [
+      '-c',
+      'user.name=Nam',
+      '-c',
+      'user.email=12345+nhadaututtheky@users.noreply.github.com',
+    ]);
+
+    const loginOnly = gitIdentityArgs({ github: { login: 'someone' } });
+    assert.strictEqual(loginOnly.name, 'someone');
+    assert.strictEqual(loginOnly.email, 'someone@users.noreply.github.com');
+
+    assert.throws(() => gitIdentityArgs({}), /user.name and user.email are not set.*git tag -a/);
   });
 });
 

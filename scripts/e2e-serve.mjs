@@ -17,7 +17,17 @@
  * auth failures → `key rotate` → `stop` / `start` → `doctor` / `status` / `connect` → cleanup.
  * The key is only ever kept in files / memory and scrubbed from every line this script prints.
  *
- * Exit code 0 = every check passed. Pass --json for a machine-readable summary on stdout.
+ * A missing public URL never crashes the harness (no `url.replace` on null). Cloudflare
+ * quick-tunnel provision failures (cloudflared exited early, rate limits, 1xxx) are labelled
+ * as a provider outage, distinct from product bugs; the tunnel half is retried once. After
+ * stop/start or a systemd crash-restart, the harness waits for the *new* process's URL and
+ * keeps polling through HTTP 530 / Error 1033 ("tunnel unreachable") until the edge registers
+ * the new tunnel. On the weekly scheduled workflow those provider outages are a warning when
+ * the local server is healthy; they stay fatal on release, workflow_dispatch, and PRs that
+ * touch serve. Product failures always fail the job.
+ *
+ * Exit code 0 = every check passed (or only a scheduled provider-outage warning). Pass --json
+ * for a machine-readable summary on stdout.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -25,6 +35,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } fr
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { waitForDns } from '../compiler/serve/setup.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -95,6 +106,70 @@ async function until(fn, { timeoutMs = 30_000, everyMs = 1000, what = 'condition
       throw new Error(`timed out after ${timeoutMs / 1000}s waiting for ${what}${last ? ` (${last.message})` : ''}`);
     await sleep(everyMs);
   }
+}
+
+const GH_EVENT = process.env.GITHUB_EVENT_NAME || '';
+// Weekly cron only: a Cloudflare quick-tunnel outage is a warning if local serve is healthy.
+// Release, manual workflow_dispatch, and PRs that touch serve still fail on the same error.
+const PROVIDER_OUTAGE_NONFATAL = GH_EVENT === 'schedule';
+let localServeHealthy = false;
+let providerOutage = false;
+
+function serveLogText() {
+  const f = path.join(HOME, '.rune', 'serve.log');
+  return existsSync(f) ? readFileSync(f, 'utf-8') : '';
+}
+
+/** Cloudflare could not provision or register a quick tunnel — not a Rune product bug. */
+function isProviderOutage({ message = '', report, serveLog = '' } = {}) {
+  const blob = [message, serveLog, ...(report?.warnings || []), report?.exposure?.tunnelError]
+    .filter(Boolean)
+    .join('\n');
+  if (/cloudflared` not found|not installed and --no-download|No cloudflared build/i.test(blob)) return false;
+  return /cloudflared exited|did not report a tunnel URL|never connected|Error 1\d{3}|HTTP 530|rate limit|too many requests|failed to request quick Tunnel|Unable to provision|Argo Tunnel|tunnel unreachable|no URL in the report|Tunnel did not come up/i.test(
+    blob,
+  );
+}
+
+async function waitForPublicHealth(url, { timeoutMs = 180_000, what = 'tunnel /health' } = {}) {
+  if (!url) throw new Error(`no URL while waiting for ${what}`);
+  let base;
+  try {
+    base = url.replace(/\/mcp$/, '');
+    await waitForDns(new URL(base).hostname, { timeoutMs: Math.min(45_000, timeoutMs) });
+  } catch (err) {
+    throw new Error(`invalid URL while waiting for ${what}: ${url} (${err.message})`);
+  }
+  return until(
+    async () => {
+      const r = await http('GET', `${base}/health`);
+      if (r.status === 200) return 'reachable';
+      const hint = /1033|tunnel unreachable/i.test(r.text) ? ' (Error 1033 / tunnel unreachable)' : '';
+      throw new Error(`GET ${base}/health: HTTP ${r.status}${hint}`);
+    },
+    { timeoutMs, everyMs: 2000, what },
+  ).catch(async (err) => {
+    throw new Error(`${err.message}\n${await diagnose(base)}`);
+  });
+}
+
+function readServeStatus() {
+  return status();
+}
+
+/** Wait until status has a usable URL for this expose mode. Fail fast once the server is ready but the tunnel already failed. */
+async function waitForServeUrl({ expectPid = null, timeoutMs = 180_000, what = 'status URL' } = {}) {
+  return until(
+    () => {
+      const s = readServeStatus();
+      if (expectPid != null && Number(s.pid) !== Number(expectPid)) return false;
+      if (!s.running) return false;
+      const url = EXPOSE === 'tunnel' ? s.publicUrl : s.localUrl;
+      if (EXPOSE === 'tunnel' && !url && s.tunnelError) throw new Error(`tunnel did not come up: ${s.tunnelError}`);
+      return url || false;
+    },
+    { timeoutMs, everyMs: 2000, what },
+  );
 }
 
 // ─── sandbox + install ───
@@ -238,6 +313,7 @@ async function mcpSuite(k, url, label) {
 }
 
 async function authSuite(k, url, label) {
+  if (!url) throw new Error('no URL to probe (tunnel did not come up)');
   const base = url.replace(/\/mcp$/, '');
   await check(`${label}: /health is public and reports skills`, async () => {
     const r = await http('GET', `${base}/health`);
@@ -272,7 +348,13 @@ async function authSuite(k, url, label) {
 }
 
 async function diagnose(url) {
-  const host = new URL(url).hostname;
+  if (!url) return 'diagnostics: no URL';
+  let host;
+  try {
+    host = new URL(url).hostname;
+  } catch (e) {
+    return `diagnostics: invalid URL ${url} (${e.message})`;
+  }
   const lines = [`diagnostics for ${host}:`];
   try {
     const dns = await import('node:dns/promises');
@@ -322,10 +404,6 @@ const jsonOf = (r, what) => {
 function status() {
   return jsonOf(run(['serve', 'status', '--json']), 'status --json');
 }
-const activeUrl = () => {
-  const s = status();
-  return EXPOSE === 'tunnel' ? s.publicUrl : s.localUrl;
-};
 const systemctl = (...a) => sh('systemctl', ['--user', ...a]);
 
 // ─── the run ───
@@ -411,6 +489,15 @@ async function main() {
     key = readKey(keyFile);
     assert(!r.stdout.includes(key) && !r.stderr.includes(key), 'KEY LEAKED to stdout/stderr');
     mcpUrl = EXPOSE === 'tunnel' ? report.exposure.publicUrl : report.exposure.localUrl;
+    if (EXPOSE === 'tunnel' && !mcpUrl) {
+      const why =
+        report.exposure?.tunnelError ||
+        (report.warnings || []).find((w) => /[Tt]unnel/.test(w)) ||
+        'no URL in the report';
+      // Local setup succeeded; the tunnel half is retried once below. Do not fail this check
+      // or a recovered 429/1xxx would fail the run after every later check already passed.
+      return `local ${report.exposure.localUrl} (tunnel pending: ${why})`;
+    }
     assert(mcpUrl, 'no URL in the report');
     assert(
       EXPOSE !== 'tunnel' || /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/mcp$/.test(mcpUrl),
@@ -420,6 +507,50 @@ async function main() {
     return `${mcpUrl} (${report.service?.mode}, pid ${report.service?.pid})`;
   });
   if (!key) return;
+
+  // Local server came up even if the tunnel did not — used to tell provider outages from product bugs.
+  await check('local server answers /health', async () => {
+    const r = await http('GET', `http://127.0.0.1:${PORT}/health`);
+    assert(r.status === 200, `HTTP ${r.status}`);
+    localServeHealthy = true;
+    const j = JSON.parse(r.text);
+    return `v${j.version}, ${j.skills} skills`;
+  });
+
+  if (EXPOSE === 'tunnel' && !mcpUrl) {
+    log('  ⚠ no public URL after setup; retrying the tunnel once (stop + start)…');
+    run(['serve', 'stop'], { timeoutMs: 30_000 });
+    const retry = run(['serve', 'start'], { timeoutMs: 240_000 });
+    if (retry.code === 0) {
+      await check('tunnel retry produced a public URL', async () => {
+        try {
+          mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL after tunnel retry' });
+        } catch (err) {
+          providerOutage = isProviderOutage({ message: err.message, report, serveLog: serveLogText() });
+          throw err;
+        }
+        baseUrl = mcpUrl.replace(/\/mcp$/, '');
+        return mcpUrl;
+      });
+    } else {
+      providerOutage = isProviderOutage({
+        message: `${retry.stderr}${retry.stdout}`,
+        report,
+        serveLog: serveLogText(),
+      });
+      await check('tunnel retry (serve start) succeeded', () => {
+        throw new Error(`exit ${retry.code}\n${(retry.stderr || retry.stdout).slice(-800)}`);
+      });
+    }
+  }
+
+  if (EXPOSE === 'tunnel' && !mcpUrl) {
+    providerOutage =
+      providerOutage || isProviderOutage({ message: 'no URL in the report', report, serveLog: serveLogText() });
+    log('\n  Stopping: no public URL to probe. Remaining tunnel checks are skipped.');
+    return;
+  }
+
   await check('key file is 0600 and the key is NOT stored in serve.json (hash only)', () => {
     if (!IS_WIN) {
       assert(modeBits(keyFile) === 0o600, `key file mode ${modeBits(keyFile).toString(8)}`);
@@ -448,17 +579,14 @@ async function main() {
     });
   }
   if (EXPOSE === 'tunnel') {
-    await check('public URL becomes reachable (DNS + edge propagation)', () =>
-      until(async () => (await http('GET', `${baseUrl}/health`)).status === 200, {
-        timeoutMs: 90_000,
-        what: 'tunnel /health',
-      }).then(
-        () => 'reachable',
-        async (err) => {
-          throw new Error(`${err.message}\n${await diagnose(baseUrl)}`);
-        },
-      ),
-    );
+    await check('public URL becomes reachable (DNS + edge propagation, including HTTP 530 / 1033)', async () => {
+      try {
+        return await waitForPublicHealth(mcpUrl, { timeoutMs: 180_000, what: 'tunnel /health' });
+      } catch (err) {
+        providerOutage = providerOutage || isProviderOutage({ message: err.message, serveLog: serveLogText() });
+        throw err;
+      }
+    });
   }
 
   section(`4. Real MCP client against ${EXPOSE === 'tunnel' ? 'the PUBLIC URL' : 'localhost'}`);
@@ -547,15 +675,37 @@ async function main() {
       assert(systemctl('is-active', 'rune-serve').stdout.trim() !== 'active', 'unit still active after stop');
   });
   await check('start: back up with the same (rotated) key', async () => {
-    const r = run(['serve', 'start'], { timeoutMs: 180_000 });
-    assert(r.code === 0, `exit ${r.code}\n${r.stderr.slice(-500)}`);
-    mcpUrl = await until(() => activeUrl(), { timeoutMs: 60_000, what: 'status URL' });
+    // A restart allocates a NEW quick tunnel, so it can hit the same Cloudflare 429 / 1xxx as setup.
+    // Retry that half once (stop, pause, start) before treating the provider outage as the result.
+    const attempts = EXPOSE === 'tunnel' ? 2 : 1;
+    const outageBefore = providerOutage;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      const r = run(['serve', 'start'], { timeoutMs: 240_000 });
+      assert(r.code === 0, `exit ${r.code}\n${r.stderr.slice(-500)}`);
+      try {
+        mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL' });
+        providerOutage = outageBefore; // recovered on retry: not a failure
+        break;
+      } catch (err) {
+        const outage = isProviderOutage({ message: err.message, serveLog: serveLogText() });
+        providerOutage = providerOutage || outage;
+        if (!outage || attempt === attempts) throw err;
+        log(
+          `  ⚠ restart attempt ${attempt}/${attempts}: tunnel provider unavailable (${err.message.slice(0, 160)}); retrying after a pause`,
+        );
+        run(['serve', 'stop']);
+        await sleep(45_000);
+      }
+    }
     baseUrl = mcpUrl.replace(/\/mcp$/, '');
-    if (EXPOSE === 'tunnel')
-      await until(async () => (await http('GET', `${baseUrl}/health`)).status === 200, {
-        timeoutMs: 90_000,
-        what: 'tunnel /health after restart',
-      });
+    if (EXPOSE === 'tunnel') {
+      try {
+        await waitForPublicHealth(mcpUrl, { timeoutMs: 180_000, what: 'tunnel /health after restart' });
+      } catch (err) {
+        providerOutage = providerOutage || isProviderOutage({ message: err.message, serveLog: serveLogText() });
+        throw err;
+      }
+    }
     await withClient(key2, mcpUrl, (c) => c.listTools());
     const old = await http('POST', mcpUrl, { headers: mcpHeaders(key), body: initBody });
     assert(old.status === 401, 'old key works after restart');
@@ -574,15 +724,23 @@ async function main() {
           const p = Number(systemctl('show', '-p', 'MainPID', '--value', 'rune-serve').stdout.trim());
           return p > 1 && p !== pid1 && systemctl('is-active', 'rune-serve').stdout.trim() === 'active' ? p : 0;
         },
-        { timeoutMs: 60_000, what: 'systemd restart' },
+        { timeoutMs: 90_000, what: 'systemd restart (new MainPID)' },
       );
-      mcpUrl = await until(() => activeUrl(), { timeoutMs: 60_000, what: 'status URL after crash' });
+      try {
+        mcpUrl = await waitForServeUrl({ expectPid: pid2, timeoutMs: 180_000, what: 'status URL after crash' });
+      } catch (err) {
+        providerOutage = providerOutage || isProviderOutage({ message: err.message, serveLog: serveLogText() });
+        throw err;
+      }
       baseUrl = mcpUrl.replace(/\/mcp$/, '');
-      if (EXPOSE === 'tunnel')
-        await until(async () => (await http('GET', `${baseUrl}/health`)).status === 200, {
-          timeoutMs: 90_000,
-          what: 'tunnel after crash',
-        });
+      if (EXPOSE === 'tunnel') {
+        try {
+          await waitForPublicHealth(mcpUrl, { timeoutMs: 180_000, what: 'tunnel after crash' });
+        } catch (err) {
+          providerOutage = providerOutage || isProviderOutage({ message: err.message, serveLog: serveLogText() });
+          throw err;
+        }
+      }
       await withClient(key2, mcpUrl, (c) => c.listTools());
       return `pid ${pid1} → ${pid2}`;
     });
@@ -649,15 +807,31 @@ if (!results.every((r) => r.pass) && existsSync(path.join(HOME, '.rune', 'serve.
 await cleanup();
 
 const failed = results.filter((r) => !r.pass);
+const failedAreProvider =
+  failed.length > 0 &&
+  localServeHealthy &&
+  (providerOutage || failed.every((r) => isProviderOutage({ message: r.detail, serveLog: serveLogText() })));
+const warnOnly = PROVIDER_OUTAGE_NONFATAL && failedAreProvider;
+if (warnOnly) {
+  log('\n⚠ Cloudflare quick tunnel unavailable after retries; local serve is healthy.');
+  log('  Scheduled runs treat this as a warning (release, workflow_dispatch, and PRs that touch serve still fail).');
+}
 log(
-  `\n${failed.length === 0 ? '✓ PASS' : '✗ FAIL'} — ${results.length - failed.length}/${results.length} checks passed`,
+  `\n${failed.length === 0 ? '✓ PASS' : warnOnly ? '⚠ PASS with provider-outage warning' : '✗ FAIL'} — ${results.length - failed.length}/${results.length} checks passed`,
 );
 if (JSON_OUT)
   console.log(
     JSON.stringify(
-      { ok: failed.length === 0, expose: EXPOSE, service: SERVICE, platform: process.platform, results },
+      {
+        ok: failed.length === 0 || warnOnly,
+        providerOutage: Boolean(failedAreProvider),
+        expose: EXPOSE,
+        service: SERVICE,
+        platform: process.platform,
+        results,
+      },
       null,
       2,
     ),
   );
-process.exit(failed.length === 0 ? 0 : 1);
+process.exit(failed.length === 0 || warnOnly ? 0 : 1);
