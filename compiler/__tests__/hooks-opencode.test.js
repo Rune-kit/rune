@@ -140,16 +140,21 @@ describe('opencode hooks adapter', () => {
 
 describe('generated plugin behaviour (v2 runtime contract)', () => {
   const savedBin = process.env.RUNE_BIN;
+  const savedNode = process.env.RUNE_NODE;
 
   afterEach(() => {
     if (savedBin === undefined) delete process.env.RUNE_BIN;
     else process.env.RUNE_BIN = savedBin;
+    if (savedNode === undefined) delete process.env.RUNE_NODE;
+    else process.env.RUNE_NODE = savedNode;
   });
 
   async function setupPlugin(options = {}) {
-    const { runeBin, ...pluginOptions } = options;
+    const { runeBin, runeNode, ...pluginOptions } = options;
     if (runeBin === undefined) delete process.env.RUNE_BIN;
     else process.env.RUNE_BIN = runeBin;
+    if (runeNode === undefined) delete process.env.RUNE_NODE;
+    else process.env.RUNE_NODE = runeNode;
     const { plugin, child } = await loadPlugin(pluginOptions);
     const registered = [];
     const subscribed = [];
@@ -223,9 +228,20 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
     child.responses.push({ status: 0, stdout: '', stderr: '' });
     await registered[0].callback({ tool: 'read', input: { path: 'README.md' } });
     const call = child.calls[0];
-    assert.strictEqual(call.command, process.execPath);
+    // process.execPath inside OpenCode is the OpenCode binary, not Node.
+    assert.strictEqual(call.command, 'node');
     assert.strictEqual(call.args[0], 'D:/rune/compiler/bin/rune.js');
     assert.strictEqual(call.opts.shell, false);
+  });
+
+  test('RUNE_NODE overrides the interpreter used with RUNE_BIN', async () => {
+    const { child, registered } = await setupPlugin({
+      runeBin: 'D:/rune/compiler/bin/rune.js',
+      runeNode: 'C:/Program Files/nodejs/node.exe',
+    });
+    child.responses.push({ status: 0, stdout: '', stderr: '' });
+    await registered[0].callback({ tool: 'read', input: { path: 'README.md' } });
+    assert.strictEqual(child.calls[0].command, 'C:/Program Files/nodejs/node.exe');
   });
 
   test('cleanup aborts the idle subscription signal', async () => {

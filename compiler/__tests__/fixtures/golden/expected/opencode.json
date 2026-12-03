@@ -2,7 +2,7 @@
   "platform": "opencode",
   "files": {
     ".opencode/opencode.json": "sha256:88ca2f7901f6361302409703eba686aefecf3a2d3543a0cd88964a8e108817de",
-    ".opencode/plugins/rune/index.ts": "sha256:39892a1ea2110e09c3612bb474e819fc272e0fc09751eba4aed809ca005bb43a",
+    ".opencode/plugins/rune/index.ts": "sha256:1f2220f7d73874862f84e5c5a93c92397f19566d907ef827dd27d23b4252c0d6",
     ".opencode/skills/rune-alpha/SKILL.md": "sha256:5705da5262678fb5e06327e329d6490a4b8a19702cf2978b50d865bbc35c8193",
     ".opencode/skills/rune-alpha/references/details.md": "sha256:34d79b27fd9ba0917796a20a2fd71c64db33e1220fcfce34de7b14c5aaf9c86c",
     ".opencode/skills/rune-alpha/scripts/check.sh": "sha256:03ce577dd973f1ac15db501c2747a52ec8500153366a95f19b428cf728b64021",

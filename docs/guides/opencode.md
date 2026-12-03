@@ -87,6 +87,19 @@ npx @rune-kit/rune hooks uninstall --platform opencode
 Local plugins load automatically. Restart OpenCode (or `opencode reload`) after
 install because plugin setup runs at startup.
 
+Testing a local Rune checkout instead of the published package? Point the
+plugin at it (both must be in the environment OpenCode's **server** starts
+from, which is why `opencode service set env` exists):
+
+```bash
+opencode service set env RUNE_BIN  /path/to/rune/compiler/bin/rune.js
+opencode service set env RUNE_NODE /path/to/node   # optional; defaults to "node"
+```
+
+Inside OpenCode `process.execPath` is the OpenCode binary, so the plugin never
+reuses it as a Node interpreter.
+
+
 ## MCP
 
 `.opencode/opencode.json` gets one Rune-owned entry:
