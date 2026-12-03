@@ -675,13 +675,27 @@ async function main() {
       assert(systemctl('is-active', 'rune-serve').stdout.trim() !== 'active', 'unit still active after stop');
   });
   await check('start: back up with the same (rotated) key', async () => {
-    const r = run(['serve', 'start'], { timeoutMs: 240_000 });
-    assert(r.code === 0, `exit ${r.code}\n${r.stderr.slice(-500)}`);
-    try {
-      mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL' });
-    } catch (err) {
-      providerOutage = providerOutage || isProviderOutage({ message: err.message, serveLog: serveLogText() });
-      throw err;
+    // A restart allocates a NEW quick tunnel, so it can hit the same Cloudflare 429 / 1xxx as setup.
+    // Retry that half once (stop, pause, start) before treating the provider outage as the result.
+    const attempts = EXPOSE === 'tunnel' ? 2 : 1;
+    const outageBefore = providerOutage;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      const r = run(['serve', 'start'], { timeoutMs: 240_000 });
+      assert(r.code === 0, `exit ${r.code}\n${r.stderr.slice(-500)}`);
+      try {
+        mcpUrl = await waitForServeUrl({ timeoutMs: 180_000, what: 'status URL' });
+        providerOutage = outageBefore; // recovered on retry: not a failure
+        break;
+      } catch (err) {
+        const outage = isProviderOutage({ message: err.message, serveLog: serveLogText() });
+        providerOutage = providerOutage || outage;
+        if (!outage || attempt === attempts) throw err;
+        log(
+          `  ⚠ restart attempt ${attempt}/${attempts}: tunnel provider unavailable (${err.message.slice(0, 160)}); retrying after a pause`,
+        );
+        run(['serve', 'stop']);
+        await sleep(45_000);
+      }
     }
     baseUrl = mcpUrl.replace(/\/mcp$/, '');
     if (EXPOSE === 'tunnel') {
