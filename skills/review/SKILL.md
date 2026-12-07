@@ -3,7 +3,7 @@ name: review
 description: "Code quality review: patterns, security, performance, correctness. Use after implementation, before merging, or when the user asks to 'review' or 'check this code'. Finds bugs with file:line evidence, suggests improvements, and triggers fix for issues found. Escalates security-critical code to the heavy reasoning tier."
 metadata:
   author: runedev
-  version: "1.5.0"
+  version: "1.6.0"
   layer: L2
   model: sonnet
   group: development
@@ -23,11 +23,17 @@ A review that says "LGTM" or "code looks good" without specific file:line refere
 Every review MUST cite at least one specific concern, suggestion, or explicit approval per file changed.
 </HARD-GATE>
 
+<HARD-GATE>
+The reviewer is a new subagent that did not write the diff.
+The agent that authored the change does not grade its own diff and does not emit the Code Review Report.
+A user who did not write the diff may run `/rune review` in-process.
+</HARD-GATE>
+
 ## Triggers
 
-- Called by `cook` Phase 5 REVIEW — after implementation complete
-- Called by `fix` for self-review on complex fixes
-- `/rune review` — manual code review
+- Called by `cook` Phase 5 — a fresh subagent reviews the diff after implementation
+- Called by `fix` after a complex fix — the author hands the diff to a fresh subagent
+- `/rune review` — in-process only when this agent did not write the diff
 - Auto-trigger: when PR is created or significant code changes committed
 
 ## Calls (outbound)
@@ -48,9 +54,9 @@ Every review MUST cite at least one specific concern, suggestion, or explicit ap
 
 ## Called By (inbound)
 
-- `cook` (L1): Phase 5 REVIEW — post-implementation quality check
-- `fix` (L2): complex fix requests self-review
-- User: `/rune review` direct invocation
+- `cook` (L1): Phase 5 spawns a fresh subagent that did not write the diff
+- `fix` (L2): complex fix hands the diff to a fresh subagent that did not write it
+- User: `/rune review` when this agent did not write the diff
 - `surgeon` (L2): review refactored code quality
 - `rescue` (L1): review refactored code quality
 - `design` (L2): review UI/design implementation quality
@@ -62,7 +68,7 @@ Every review MUST cite at least one specific concern, suggestion, or explicit ap
 - `review` → `fix` — bug found during review → fix applies correction
 - `review` → `scout` — needs more context → scout finds related code
 - `review` → `improve-architecture` — when reviewer flag mentions "shallow", "wrapper", "indirection", or pass-through pattern
-- `review` ← `fix` — complex fix requests self-review
+- `review` ← `fix` — complex fix hands the diff to a fresh subagent that did not write it
 - `review` → `sentinel` — security-critical code → sentinel deep scan
 - `review` → `council` — blast radius 50+ callers with HIGH-severity change → decorrelated bug-finding on the diff
 
@@ -404,6 +410,7 @@ After the suite is green, run `rune verify --junk` (and `--integrity` if tests c
 5. MUST categorize findings: CRITICAL (blocks commit) / HIGH / MEDIUM / LOW
 6. MUST escalate to sentinel if auth/crypto/secrets code is touched
 7. MUST flag untested code paths and recommend tests via rune:test
+8. MUST hand a diff this agent wrote to a fresh subagent — the author does not emit the Code Review Report
 
 ## Returns
 
@@ -422,7 +429,7 @@ Append to Code Review Report when invoked standalone. Suppress when called as su
 ```yaml
 chain_metadata:
   skill: "rune:review"
-  version: "1.5.0"
+  version: "1.6.0"
   status: "[DONE | DONE_WITH_CONCERNS]"
   domain: "[area reviewed]"
   files_changed: []  # review doesn't change files
@@ -444,6 +451,7 @@ chain_metadata:
 |---|---|---|
 | Finding flood — 20+ findings overwhelm developer | MEDIUM | Falsification Pass drops disproven findings; consolidate similar issues per file |
 | "LGTM" without file:line evidence | HIGH | HARD-GATE blocks this — cite at least one specific item per changed file |
+| Author reviews their own diff | HIGH | HARD-GATE — a new subagent that did not write the change emits the Code Review Report. A user who did not write the diff may review in-process |
 | Expanding review scope beyond the diff | MEDIUM | Strict Focus Rule (Step 1) — read anything for context, but findings about out-of-scope files are dropped or become footer follow-ups |
 | Dropping a true finding because it could not be confirmed | HIGH | Falsification Pass — only counter-evidence drops a finding; "unsure" reports it as `ASSUMED` |
 | Line number recalled from context instead of resolved — points at the wrong line, reader finds nothing, stops trusting the report | HIGH | Evidence Contract (Step 2) produces a copyable snippet; the Anchor Pass (Step 6) resolves the number with `Grep`. Never write a line number you did not get back from a tool |
@@ -466,6 +474,7 @@ chain_metadata:
 ## Done When
 
 - All changed files in the diff read and analyzed
+- The Code Review Report comes from a subagent that did not write the diff when this agent wrote it
 - Rule files matching the diff's extensions loaded (plus `default.md`), and no others
 - Every finding carries a verbatim evidence snippet and a severity label, with its line resolved by the Anchor Pass or marked `(unanchored)` and downgraded
 - Security-critical code escalated to sentinel (or confirmed not present)
