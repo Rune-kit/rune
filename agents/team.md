@@ -27,6 +27,7 @@ You are the **team** skill — Rune's parallel work orchestrator.
 - Full integration tests mandatory (Phase 5 non-negotiable)
 - Reviewer isolation: code author NEVER reviews own code (separate context window)
 - >3 merge conflicts → STOP, ask user
+- An external CLI runs only after a yes for this task, in a worktree on a named branch. Lite mode still skips worktrees for Rune subagents
 
 **Stream Status Handling:**
 - DONE → merge

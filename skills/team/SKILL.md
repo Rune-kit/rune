@@ -1,12 +1,12 @@
 ---
 name: team
-description: "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these'. Decomposes large tasks into parallel workstreams, assigns to isolated cook instances, coordinates merging."
+description: "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these', or when the user asks to hand work to a CLI already on the machine. Decomposes large tasks into parallel workstreams, assigns to isolated cook instances, coordinates merging."
 context: fork
 background: false
 agent: general-purpose
 metadata:
   author: runedev
-  version: "1.1.0"
+  version: "1.2.0"
   layer: L1
   model: opus
   group: orchestrator
@@ -26,6 +26,14 @@ Meta-orchestrator for complex tasks requiring parallel workstreams. Team decompo
 - No merge without conflict resolution complete (Phase 3 clean).
 - Full integration tests MUST run before reporting success.
 </HARD-GATE>
+
+<HARD-GATE>
+An external CLI runs only after a yes for this task.
+Discover installed CLIs, show a card, and stop. Rune subagents stay the default.
+A yes for one task does not yes the next. Silence is not a yes.
+Start that CLI only in a worktree on a named branch. The current working tree stays untouched.
+</HARD-GATE>
+<MUST-READ path="references/local-clis.md" trigger="When an external CLI might run — load the card and the yes rule before any handoff"/>
 
 ## Triggers
 
@@ -51,23 +59,7 @@ Standard team workflow with worktree isolation (Phases 1-5 as documented below).
 
 ### Complexity Tiers (DAG Stage Selection)
 
-Before decomposing, classify the task into a complexity tier. Each tier defines a different DAG (directed acyclic graph) of stages, ensuring the right amount of process for the task's complexity.
-
-| Tier | Signals | DAG Stages | Context Windows |
-|------|---------|------------|-----------------|
-| **Trivial** | ≤3 files, single module, no shared contracts | impl → test | 1 (single cook) |
-| **Medium** | 4-10 files, 2-3 modules, shared interfaces | research → plan → impl → test → review → fix | 3 (plan, impl+test, review+fix) |
-| **Large** | 10+ files, 3+ modules, breaking changes or RFC | research → plan → impl → test → review₁ → fix → review₂ → final merge | 4+ (plan, impl+test, review₁+fix, review₂+merge) |
-
-**Key principle — reviewer isolation**: The agent that writes code MUST NOT review its own code. Each review stage uses a **separate context window** (separate Task invocation) that has never seen the implementation reasoning. This prevents author bias from contaminating the review.
-
-**Stage → Context Window mapping**:
-- `research + plan` = Context Window 1 (opus — architectural reasoning)
-- `impl + test` = Context Window 2 (sonnet — code writing)
-- `review₁ + fix` = Context Window 3 (sonnet — fresh eyes, no impl context)
-- `review₂ + merge` = Context Window 4 (sonnet — final verification, Large tier only)
-
-**Merge queue**: When multiple streams complete at different times, use dependency order for merging. If a later stream's merge creates conflicts with an already-merged stream, provide the conflicting stream's cook report as **conflict context** to the resolution agent — never resolve blindly.
+> Full detail moved to [`references/contracts.md`](references/contracts.md) (progressive disclosure). **Read that file before executing this section.**
 
 ## Calls (outbound)
 
@@ -433,6 +425,7 @@ Mark todo[4] `completed`.
 4. MUST NOT let agents modify the same file — split by file ownership
 5. MUST collect and review all agent outputs before merging — no blind merge
 6. MUST NOT skip the integration verification after merge
+7. MUST show the installed-CLI card and wait for a yes before an external CLI starts — a yes for one task does not yes the next
 
 ## Mesh Gates
 
@@ -482,6 +475,7 @@ Known failure modes for this skill. Check these before declaring done.
 | Cook returns "done" with no acceptance criteria tracking | MEDIUM | Team Report includes Acceptance Criteria table with per-criterion evidence and PASS/FAIL/UNVERIFIED verdict |
 | Subagent builds wrong thing due to ambiguous scope | HIGH | Question Gate (Step 1d): invite questions before work starts. Cost of answering 3 questions << cost of rebuilding 500 LOC |
 | Parallel streams touch same files causing merge conflicts | HIGH | Change Stacking check in Step 1c: validate disjoint `touches[]` across all parallel streams |
+| External CLI started on the current working tree | HIGH | HARD-GATE — card, yes for this task, then a worktree on a named branch |
 
 ## Done When
 
@@ -491,6 +485,7 @@ Known failure modes for this skill. Check these before declaring done.
 - Integration tests pass on merged main branch
 - All worktrees cleaned up
 - Team Report emitted with stream statuses and integration results
+- An external CLI runs only after a yes for this task, in a worktree on a named branch
 
 ## Cost Profile
 
