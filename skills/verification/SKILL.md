@@ -3,7 +3,7 @@ name: verification
 description: "Universal verification runner. Runs lint, type-check, tests, and build. Use after any code change to verify nothing is broken."
 metadata:
   author: runedev
-  version: "0.8.0"
+  version: "0.9.0"
   layer: L3
   model: sonnet
   group: validation
@@ -368,6 +368,15 @@ When any skill calls verification and then reports results upstream:
 | "Tests pass" after this diff changed test files | `rune verify --integrity` clean (or a recorded `Test-Change-Approved` / `RUNE_TEST_CHANGE_APPROVED` override) | REJECTED — a green suite that was weakened is not evidence. See [test-integrity-gate](../test/references/test-integrity-gate.md) |
 | "Tests pass" / "matches the reference" | `rune verify --junk` clean of HIGH findings; for a rewrite, `rune verify --oracle` with no *new* divergences (or a human-approved baseline entry) | REJECTED — a vacuous test or a junk match is not evidence. See [verify-cli](references/verify-cli.md) |
 
+### Repeated finding
+
+<HARD-GATE>
+A repeated finding is done only when a check is shown failing on it.
+Writing `.rune/review-findings.jsonl`, appending a convention, or running `rune verify --reflect` is not that check.
+Quote `rune verify --lints` exiting non-zero on the offending code before calling the finding done.
+Do not call a model on every edit to hunt weeds. Do not rewrite payment, webhook, or logic-manifest checks.
+</HARD-GATE>
+
 ## Constraints
 
 1. MUST run ALL four checks: lint, type-check, tests, build — not just tests
@@ -377,6 +386,7 @@ When any skill calls verification and then reports results upstream:
 5. MUST include stdout/stderr capture in every check result — empty output noted explicitly
 6. MUST mark Overall as INCOMPLETE if any check was skipped without valid reason (tool not installed = valid, "changes are small" = invalid). **Precedence**: a 3-Level or Level 3.5 FAIL dominates — Overall = FAIL even when command checks were validly skipped; INCOMPLETE applies only when nothing failed
 7. MUST run the 3-Level Artifact Verification on every file created/modified this task, AND Level 3.5 INTERACTION WIRED on every UI file (`.tsx/.jsx/.vue/.svelte/.html`) in the diff — skip 3.5 only when the diff contains no UI files (note "L3.5: n/a — no UI files")
+8. MUST show a repeated finding's check exiting non-zero on the offending code before calling that finding done — a jsonl line is not the check
 
 ## Sharp Edges
 
@@ -398,6 +408,7 @@ Known failure modes for this skill. Check these before declaring done.
 | Route created this task with zero callers passes silently | HIGH | Level 3.5 reverse check: new route files need ≥1 caller or FAIL |
 | `integration.verified` read as "quickstart validated" | LOW | Standalone verification runs do NOT execute quickstart.md (that's cook Phase 6's job) — the signal proves static wiring, not a live end-to-end run |
 | Truncated code — agent hit output limit mid-file | HIGH | Output Completion Enforcement: scan for `// ...`, `// rest of code`, bare ellipsis patterns. TRUNCATED = Level 2 FAIL |
+| Repeated finding closed by writing it down | HIGH | HARD-GATE — done only when a check is shown failing on that finding |
 
 ## Done When
 
@@ -408,6 +419,7 @@ Known failure modes for this skill. Check these before declaring done.
 - 3-Level check run on all created/modified files; Level 3.5 INTERACTION WIRED run on all UI files in the diff (or "n/a — no UI files" noted)
 - `integration.verified` emitted when the diff spans UI+data and all 3.5 checks pass
 - `rune verify --junk` (and `--integrity` if tests changed) ran; HIGH junk-match findings mean Overall cannot be PASS
+- A repeated finding is done only when a check is shown failing on it
 - For a rewrite, `rune verify --oracle` ran against an independent reference (or an explicit waiver is recorded)
 - Verification Report emitted with Overall PASS/FAIL verdict
 

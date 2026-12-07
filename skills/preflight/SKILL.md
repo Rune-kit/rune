@@ -3,7 +3,7 @@ name: preflight
 description: "Pre-commit quality gate that catches 'almost right' code. Use when about to commit — auto-fires before commit to validate logic correctness, error handling, regressions, and completeness. Goes beyond linting."
 metadata:
   author: runedev
-  version: "1.2.1"
+  version: "1.3.0"
   layer: L2
   model: sonnet
   group: quality
@@ -356,6 +356,12 @@ Type each surviving finding `OBSERVED | DERIVED | ASSUMED` per `../completion-ga
 
 `UNANCHORED` behaves here exactly as it does in `review` — downgrade one level (BLOCK → WARN → INFO), report as `path (unanchored)` with the snippet inline, never drop. A finding that will not anchor **cannot carry the BLOCK verdict on its own**, for the same reason an `ASSUMED` one cannot: halting a pipeline on a claim nobody can locate spends the developer's trust faster than the bug would have.
 
+<HARD-GATE>
+A repeated finding is done only when a check is shown failing on it.
+PASS is forbidden while a promotable row (`count` >= 2 or `"promote": true`) has never been shown failing under `rune verify --lints`.
+A hit on this diff is BLOCK. A jsonl line is not a resolution.
+</HARD-GATE>
+
 Then aggregate all surviving findings:
 - Any BLOCK from sentinel OR a logic issue that would cause data corruption or security bypass OR a dead interactive element (Step 4 cross-layer pairing / Step 4.5 dead-interactive check) OR a BLOCK from any domain hook → overall **BLOCK**
 - Any missing error handling, regression risk with no tests, or incomplete feature (other than the BLOCK cases above) → **WARN**
@@ -419,6 +425,7 @@ Findings under Logic Issues and Error Handling show their evidence block; the Re
 3. MUST NOT skip edge case analysis — "happy path works" is insufficient
 4. MUST verify error messages are user-friendly and don't leak internal details
 5. MUST check that async operations have proper error handling and cleanup
+6. MUST NOT pass while a promotable finding has never been shown failing under `rune verify --lints`
 
 ## Returns
 
@@ -445,6 +452,7 @@ Findings under Logic Issues and Error Handling show their evidence block; the Re
 | Pack Hard-Stop Thresholds ignored in preflight | MEDIUM | Step 4.5 Pack Integration must read installed pack thresholds — test with each new pack |
 | Dead interactive element downgraded to WARN ("just a loading-state issue") | CRITICAL | Step 4 cross-layer pairing + Step 4.5 dead-interactive check are BLOCK — a button wired to nothing is incomplete work, not a style nit |
 | Flagging design's declared placeholders as dead interactives | MEDIUM | Elements listed in `.rune/ui-spec.md` `## Unwired Elements` are design debt tracked by converge — skip, don't BLOCK |
+| Repeated finding marked resolved because it was written to review-findings.jsonl | HIGH | HARD-GATE — PASS waits until a check is shown failing on that finding |
 
 ## Done When
 
@@ -455,6 +463,7 @@ Findings under Logic Issues and Error Handling show their evidence block; the Re
 - Cross-layer pairing checked (Step 4): every new interactive component's handler chain reaches a real endpoint/service or has an explicit UI-only scope
 - Dead-interactive scan done (Step 4.5 UI hook) on all UI files in the diff
 - Sentinel invoked and its output attached in Security section
+- A repeated finding is done only when a check is shown failing on it
 - Structured report emitted with PASS / WARN / BLOCK verdict, and every line-level finding anchored to a verbatim snippet (or reported `(unanchored)` and downgraded)
 
 ## Cost Profile
