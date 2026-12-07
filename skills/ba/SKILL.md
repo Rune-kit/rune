@@ -3,7 +3,7 @@ name: ba
 description: "Business Analyst agent. Use when starting a new feature requiring requirements elicitation BEFORE plan or cook. Asks probing questions, identifies hidden requirements, maps stakeholders, defines scope boundaries, and produces a structured Requirements Document that plan and cook consume."
 metadata:
   author: runedev
-  version: "1.2.1"
+  version: "1.3.0"
   layer: L2
   model: opus
   group: creation
@@ -136,7 +136,7 @@ Without one of these, Q is BLOCKED — re-route to inference.
 
 The gate is "tried to infer" — not "must succeed in inferring." If the file genuinely doesn't have the answer, the attempt itself is the gate.
 
-Cache inferred answers in the requirements doc:
+Hold inferred answers until Step 2 allows the requirements file:
 ```
 **Inferred from package.json**: TypeScript 5.4, Next.js 14.2, React 18.3
 **Inferred from .github/workflows/**: CI runs on PRs targeting main
@@ -155,10 +155,12 @@ Ask exactly 5 probing questions, ONE AT A TIME (not all at once):
 5. **CONSTRAINTS** — "Any technical constraints? (existing APIs, performance requirements, security needs, deadlines)"
 
 <HARD-GATE>
-Do NOT skip questions. Do NOT answer your own questions.
-If user says "just build it" → respond with: "I'll build it better with 2 minutes of context. Question 1: [WHO]"
-Each question must be asked separately, wait for answer before next.
-Exception: if user provides a detailed spec/PRD → extract answers from it, confirm with user.
+Do NOT skip questions. A **Recommended** mark is a proposal, not the user's answer.
+Every question you ask marks exactly one **Recommended** option. An open-ended question still names one concrete recommendation the user can accept or replace.
+Say it in chat. Wait until the user picks. Do NOT create or update the requirements triad until that pick is in the transcript.
+"Just build it" still gets Question 1, with one Recommended option named.
+One question at a time. A pasted spec is extracted, then each open point is confirmed the same way before the file is written.
+Synthesis Mode does not re-ask a dimension the source already answered. It still waits for an explicit "go" or "locked" before the triad is written.
 </HARD-GATE>
 
 #### Question Discipline (MANDATORY)
@@ -168,12 +170,12 @@ Every question the user answers burns attention you don't get back. Protect it.
 1. **Max 5 questions total across the whole BA session.** If you find yourself wanting a 6th, the answer is in the first 5 or you're stalling — re-read, don't re-ask.
 2. **Prefer yes/no or multiple-choice over open-ended.** An open-ended question is a last resort when no reasonable option set exists.
    - BAD: "What auth strategy do you want?"
-   - GOOD: "Auth: **(a)** email+password with JWT, **(b)** OAuth (Google/GitHub), **(c)** magic link, **(d)** I'll decide — pick one."
+   - GOOD: "Auth: **(a)** email+password with JWT **(Recommended)**, **(b)** OAuth (Google/GitHub), **(c)** magic link. Pick one."
 3. **Never ask what you can infer.** If the answer is in the repo, the user's message, or the classification from Step 1 — don't ask it.
    - Wrong stack? → read `package.json`, don't ask.
    - Wrong audience? → check the `README`, don't ask.
    - Wrong framework? → check config files, don't ask.
-4. **Cache the answer.** Write each Q→A pair into the Requirements Document verbatim. If the user restarts the BA session on the same feature, reuse the cached answers — never re-ask what was already answered.
+4. **Cache after the pick.** Keep each Q→A in the session until the user selects. Write that pair into the Requirements Document only then. A later session reuses pairs already in the file and does not re-ask them.
 5. **Bundle yes/no questions after Q1 if the user is concise.** A user who replies "y" / "n" / "skip" in 1-2 words tolerates a bundle. A user who replies with paragraphs wants the slow pace — keep one-at-a-time.
 
 Every Q should earn its slot: removing it must leave the Requirements Document materially worse. If it wouldn't, cut the question.
@@ -394,7 +396,7 @@ Inside `requirements.md` the **Decision Classification** table MUST appear verba
 1. MUST ask up to 5 probing questions before producing requirements — never more, skip any you can infer from context
 2. MUST prefer yes/no or multiple-choice questions — open-ended only when no reasonable option set exists
 3. MUST NOT ask for information already present in the user's message, the repo, or classification — read/grep first, ask second
-4. MUST cache each Q→A pair in the Requirements Document and reuse on subsequent BA sessions for the same feature
+4. MUST mark exactly one **Recommended** option on every question you ask, and write the requirements triad only after the user picks
 5. MUST identify hidden requirements — the obvious ones are never the full picture
 6. MUST define out-of-scope explicitly — prevents scope creep
 7. MUST produce testable acceptance criteria — they become test cases
@@ -423,7 +425,7 @@ Known failure modes for this skill. Check these before declaring done.
 | Failure Mode | Severity | Mitigation |
 |---|---|---|
 | Skipping questions because "requirements are obvious" | CRITICAL | HARD-GATE: 5 questions mandatory, even for "simple" tasks |
-| Answering own questions instead of asking user | HIGH | Questions require USER input — BA doesn't guess |
+| Treating the Recommended option as the user's answer | HIGH | The mark is a proposal. Write the triad only after the user picks |
 | Producing implementation details (HOW) instead of requirements (WHAT) | HIGH | BA outputs requirements doc → plan outputs implementation |
 | All-at-once question dump (asking 5 questions in one message) | MEDIUM | One question at a time, wait for answer before next |
 | Asking open-ended questions when yes/no or multiple-choice would work | HIGH | Question Discipline rule 2 — option sets are faster to answer and easier to cache |
@@ -467,7 +469,7 @@ Known failure modes for this skill. Check these before declaring done.
 ## Done When
 
 - Requirement type classified (feature/refactor/integration/greenfield)
-- 5 probing questions asked and answered (or extracted from spec/PRD)
+- 5 probing questions asked, each with one Recommended option, and the user picked before the triad was written (or a spec was extracted, then confirmed the same way)
 - Ambiguity Score computed and displayed — must be ≤ 40% before proceeding (≤ 25% preferred)
 - Hidden requirements discovered and confirmed with user
 - Scope defined (in/out/assumptions/dependencies)
