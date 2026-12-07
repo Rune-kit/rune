@@ -4,7 +4,7 @@ description: "Context window management. Auto-triggered when context is filling 
 user-invocable: false
 metadata:
   author: runedev
-  version: "1.3.0"
+  version: "1.4.0"
   layer: L3
   model: sonnet
   group: state
@@ -197,6 +197,13 @@ Most compaction loses the **continuation point** — the agent knows WHAT was di
 - Never include full file contents in the summary — only paths and line references
 - Include user tone/urgency signals — these are lost in pure technical summaries
 
+<HARD-GATE>
+A user prohibition survives compaction.
+Copy each user "do not" into the summary as its own line before the summary replaces the transcript.
+A preference, a decision, or the continuation point is not that prohibition.
+Do not invent a prohibition the user did not state.
+</HARD-GATE>
+
 ## Incremental Stream Processing
 
 > Full detail moved to [`references/stream-processing.md`](references/stream-processing.md) (progressive disclosure). **Read that file before executing this section.**
@@ -247,7 +254,7 @@ When ORANGE or RED is reached, use this table to determine whether compaction is
 | Quality (Phase 5) → Verify | **NO** | Quality findings reference specific file:line in current context |
 | After commit (Phase 7) | YES | Work is persisted in git; safe boundary |
 
-**What survives compaction**: Task description, file paths mentioned, key decisions, plan reference, current phase.
+**What survives compaction**: Task description, file paths mentioned, key decisions, plan reference, current phase, and each user prohibition.
 **What is lost**: Full file contents read, intermediate reasoning, exact error messages, tool output details.
 
 ### Mid-Loop Compaction (Phase 4 Emergency)
@@ -453,6 +460,7 @@ See `references/preview-gate.md` for tunable points and integration with each ca
 2. MUST flag context conflicts between skills — never silently pick one
 3. MUST NOT inject stale context from previous sessions without marking it as historical
 4. (preview) MUST emit `context.preview` BEFORE bundle-building begins (not after) — late emission defeats the gate purpose
+5. MUST copy each user prohibition into the compaction summary before it replaces the transcript — a preference is not that prohibition
 
 ## Sharp Edges
 
@@ -473,6 +481,7 @@ Known failure modes for this skill. Check these before declaring done.
 | Caveman compresses code blocks or error messages | CRITICAL | Caveman strips filler ONLY. Code, errors, paths, technical terms stay verbatim. Compression of those = wrong fix |
 | Caveman drift back to verbose mid-session | MEDIUM | Once activated, persists every response until explicit deactivation. Drift defeats the token savings |
 | Caveman during destructive-action confirmation | HIGH | Auto-clarity exception: revert ONE response for security/irreversible-action confirmations, then resume |
+| User prohibition dropped by compaction | HIGH | HARD-GATE — copy each user "do not" into the summary as its own line |
 
 ## Done When
 
@@ -482,6 +491,7 @@ Known failure modes for this skill. Check these before declaring done.
 - If RED: session-bridge called and confirmed saved before compaction signal
 - Context Health Report emitted with tool count, status, and recommendation
 - (preview-mode) `context.preview` emitted with `action` ∈ `proceed | warn | block` BEFORE caller builds its bundle
+- A user prohibition survives compaction
 
 ## Cost Profile
 

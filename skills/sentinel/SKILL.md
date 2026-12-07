@@ -3,7 +3,7 @@ name: sentinel
 description: "Automated security gatekeeper. Use before every commit or deploy, and whenever auth, secrets, .env files, permissions, or other security-critical code change. Blocks unsafe code: secret scanning, OWASP Top 10, dependency audit, permission checks. A GATE, not a suggestion."
 metadata:
   author: runedev
-  version: "1.0.0"
+  version: "1.1.0"
   layer: L2
   model: sonnet
   group: quality
@@ -134,9 +134,15 @@ If 3+ signals fire for a single dependency → **BLOCK** with recommendation: "C
 Scan changed files for SQL injection (string concat/interpolation in SQL) → **BLOCK**, XSS (`innerHTML`, `dangerouslySetInnerHTML` without sanitization) → **BLOCK**, CSRF (forms without token, cookies without SameSite) → **WARN**, and missing input validation (raw `req.body` → DB) → **WARN**. Load reference for code examples and precise detection signals.
 
 ### Step 3.5 — Skill Content Security Guard
-<MUST-READ path="references/skill-content-guard.md" trigger="When sentinel is invoked on any SKILL.md, PACK.md, or .rune/*.md file — load all 28 category rules before scanning"/>
+<MUST-READ path="references/skill-content-guard.md" trigger="When sentinel is invoked on any SKILL.md, PACK.md, .rune/*.md, or hook file — load all 28 category rules before scanning"/>
 
-When invoked on `SKILL.md`, `extensions/*/PACK.md`, `.rune/*.md`, or agent files, scan content for 28 compiled regex rule categories BEFORE it is written or committed. First-match-wins — report the triggering category and halt. Safe exceptions apply for documented anti-pattern examples and scripts in `scripts/` directory. Invoke from `skill-forge` Phase 7 pre-ship check and from any hook writing to skill files.
+<HARD-GATE>
+When a skill or a hook is added, run skill-content-guard before it is written or committed.
+Load the existing 28 category rules. Do not rewrite them.
+A hook file (`hooks.json` or a hook script) is in scope. First-match-wins still halts.
+</HARD-GATE>
+
+When invoked on `SKILL.md`, `extensions/*/PACK.md`, `.rune/*.md`, agent files, or a hook file (`hooks.json` or a hook script), scan that content with the existing 28 category rules BEFORE it is written or committed. First-match-wins — report the triggering category and halt. Safe exceptions apply for documented anti-pattern examples and scripts in `scripts/` directory. Invoke from `skill-forge` Phase 7 pre-ship check and from any hook writing to skill files.
 
 
 ### Step 4 — Destructive Command Guard
@@ -368,6 +374,7 @@ Secret values are masked in the evidence block, never reprinted. Dependency find
 7. MUST use opus model for security-critical code (auth, crypto, payments)
 8. MUST validate against `.rune/contract.md` if it exists — contract violations are hard gates, not suggestions
 9. Contract BLOCK findings skip Six-Gate validation — they are project-level invariants set by the team
+10. MUST run skill-content-guard before a skill or a hook file is written or committed — load the existing 28 category rules and do not rewrite them
 
 ## Returns
 
@@ -384,6 +391,7 @@ Secret values are masked in the evidence block, never reprinted. Dependency find
 | Failure Mode | Severity | Mitigation |
 |---|---|---|
 | Skill content with prompt injection not caught pre-write | HIGH | Step 3.5 Skill Content Security Guard: scan SKILL.md content before write — first-match-wins on 28 category rules |
+| Hook file added without skill-content-guard | HIGH | HARD-GATE — load the existing 28 category rules before the write; do not rewrite them |
 | False positive on test fixtures with fake secrets | MEDIUM | Verify file path — `test/`, `fixtures/`, `__mocks__/` patterns; check string entropy |
 | Skipping framework checks because "the framework handles it" | HIGH | CONSTRAINT blocks this rationalization — apply checks regardless |
 | Dependency audit tool missing → silently skipped | LOW | Report INFO "tool not found, skipping" — never skip silently |
@@ -402,6 +410,7 @@ Secret values are masked in the evidence block, never reprinted. Dependency find
 - Framework-specific checks applied for every detected framework
 - Every line-level finding anchored to a verbatim snippet (or reported `(unanchored)` and downgraded), with secret values masked
 - Structured report emitted with PASS / WARN / BLOCK verdict and all files scanned listed
+- When a skill or a hook is added, skill-content-guard ran before the write
 
 > When the report surfaces trust boundaries or a paved-road topology (what may reach a protected runtime, and where blocked paths stop), a designed figure helps the reader — `suggested_next: diagram` (type `architecture`, Secure paved road pattern).
 
