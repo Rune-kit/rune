@@ -3,18 +3,18 @@ name: video-creator
 description: "Video content planning. Use when a launch, demo, or tutorial needs a video: narration script, storyboard, shot list, and asset checklist. Saves the plan to marketing/video-plan.md."
 metadata:
   author: runedev
-  version: "0.3.0"
+  version: "0.4.0"
   layer: L3
   model: sonnet
   group: media
-  tools: "Read, Write, Edit, Glob, Grep"
+  tools: "Read, Write, Edit, Glob, Grep, Bash"
 ---
 
 # video-creator
 
 ## Purpose
 
-Video content planning for product demos and marketing. Writes narration scripts with timing marks, creates scene-by-scene storyboards, defines shot lists, and lists required assets. Saves the complete production plan to a file. This skill creates PLANS for video production — not actual video files.
+Video content planning for product demos and marketing. Writes narration scripts with timing marks, creates scene-by-scene storyboards, defines shot lists, and lists required assets. Saves the complete production plan to a file. A local render waits for an accepted still or preview.
 
 ## Called By (inbound)
 
@@ -158,10 +158,22 @@ Then output a summary to the calling skill:
 - Assets to prepare: [count] items
 
 ### Next Steps
-1. Prepare assets listed in the plan
-2. Record shots in order from the shot list
-3. Edit using the storyboard as reference
+1. Detect `hyperframes`, `remotion`, or `ffmpeg`
+2. If none is installed, stop and name the install command
+3. Otherwise run a local check, then a still or a preview, and stop for the user
 ```
+
+### Step 7: Local render loop
+
+<HARD-GATE>
+A render waits for an accepted still or preview.
+Write the numbered spec first. Detect `hyperframes`, `remotion`, or `ffmpeg`.
+If none is installed, stop at the spec and name the install command. Do not invent a video file.
+Run a local check, then a still or a preview, and stop. Render the full video only after the user accepts that still or preview.
+The timeline is the clock. Captions follow the audio. CSS animation is not a video clock. Cloud render stays off unless the user asks.
+A request whose only ask is the script or the plan stops at the numbered spec.
+Do not copy another renderer's rule tree into this repo.
+</HARD-GATE>
 
 ## Narration Craft (decides whether a script hooks or bores)
 
@@ -230,7 +242,7 @@ TTS engine speaks.)
 
 ## Note
 
-This skill creates PLANS for video production. Actual recording and editing must be done by a human or a dedicated screen recording tool.
+Read the Step 7 HARD-GATE before rendering. Narration Craft still applies to every script.
 
 ## Output Format
 
@@ -241,6 +253,7 @@ Video Plan saved to `marketing/video-plan.md` with script, storyboard, shot list
 1. MUST confirm video parameters (duration, resolution, format) before generating
 2. MUST NOT exceed reasonable file sizes without user confirmation
 3. MUST save to project assets directory
+4. MUST name the install command and stop when `hyperframes`, `remotion`, and `ffmpeg` are all missing — do not invent a video file
 
 ## Sharp Edges
 
@@ -251,7 +264,7 @@ Known failure modes for this skill. Check these before declaring done.
 | Platform constraints not applied (e.g., Twitter max 140s exceeded) | HIGH | Step 1: derive constraints from platform immediately — they constrain everything downstream |
 | Missing CTA section in script | MEDIUM | CTA (last 10s) is required in every script — no exceptions regardless of duration |
 | Not saving to file (only verbal output) | HIGH | Constraint 3 + Step 6: Write to output_path is mandatory — verbal only = no persistence |
-| Promising an actual deliverable video file | MEDIUM | Note explicitly: this skill creates a PLAN — actual recording is done by a human |
+| Full render before an accepted still or preview | HIGH | HARD-GATE — local check, then a still or a preview, then stop. Cloud render stays off unless the user asks |
 | Flat catalogue opener ("Today we'll look at…") instead of a pain-first hook | HIGH | Narration Craft #1: open on the viewer's biggest pain — an opener that names no problem loses the scroll in 2 seconds |
 | Raw slugs/numbers/symbols left in narration for TTS ("README", "82.7%", "5.5") | HIGH | Voiceover section: rewrite spoken narration phonetically + numbers-as-words; keep exact spelling only on the display channel |
 | Script reads as N disconnected soundbites | MEDIUM | Narration Craft connectors: each scene after the first opens referring back — read the whole script aloud before declaring done |
@@ -267,6 +280,7 @@ Known failure modes for this skill. Check these before declaring done.
 - Assets needed checklist generated
 - `video-plan.md` written to `output_path` with the runtime's file-edit capability
 - Video Plan Created report emitted with scene count, shot count, and asset count
+- A render waits for an accepted still or preview
 
 ## Cost Profile
 
