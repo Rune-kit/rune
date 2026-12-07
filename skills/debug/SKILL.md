@@ -3,7 +3,7 @@ name: debug
 description: "Root cause analysis for bugs and unexpected behavior. Use when something fails and the cause is unclear: a stack trace, a failing test, 'why is this broken', or an error during implementation. Traces errors through code with structured reasoning and hands off to fix once the cause is found. Escalates memory leaks in long-running processes to perf for cost-impact framing."
 metadata:
   author: runedev
-  version: "1.4.0"
+  version: "1.5.0"
   layer: L2
   model: opus
   group: development
@@ -213,7 +213,7 @@ Before forming hypotheses, match the error against common **error archetypes**. 
 
 **Matching rules**:
 - Match on error type + 2+ keywords from the Detection column
-- If matched: report the pattern ID and recovery hint in the Debug Report, then proceed to test the known fix approach as H1 (highest priority hypothesis)
+- If matched: after a command is shown exiting non-zero, report the pattern ID and recovery hint, then test that known fix as H1
 - If NOT matched: proceed to Step 3 (form hypotheses from scratch)
 
 **Error fingerprinting**: When comparing errors across hypothesis cycles, normalize these elements before comparison:
@@ -227,6 +227,14 @@ Two errors with the same fingerprint after normalization are the SAME error — 
 **Catalog growth**: After each successful debug (Step 5), check: does this error pattern match any existing catalog entry? If not, and the root cause is generalizable (not project-specific), suggest adding it to the catalog via a note in the Debug Report: "New pattern candidate: [pattern] — consider adding to error catalog."
 
 ### Step 3: Form Hypotheses
+
+<HARD-GATE>
+No hypothesis text until a command is shown exiting non-zero.
+Quote the command and the non-zero exit in the transcript first. A pasted stack trace, an error name, or a catalog match is not that command.
+Step 0's skip still counts when the transcript already shows one command, deterministic, under 5s, exiting non-zero.
+The 5-read stuck rule does not authorize a hypothesis before that exit. Run the repro instead.
+Do NOT fix the code while producing that exit.
+</HARD-GATE>
 
 List exactly 2-3 possible root causes — no more, no fewer.
 
@@ -310,7 +318,7 @@ Debug is read-heavy by nature — but there are limits.
 
 After Step 4 (Test Hypotheses): if NO hypothesis is confirmed after 3 cycles of Steps 2-4, you MUST stop and escalate. Do NOT start cycle 4. Report all evidence gathered and escalate to problem-solver or sequential-thinking.
 
-Within any single step: 5+ consecutive Read/Grep calls without forming or testing a hypothesis = stuck. Stop reading, form a hypothesis from what you have, and test it. Incomplete hypotheses that get tested are better than perfect hypotheses that never form.
+Within any single step: 5+ consecutive Read/Grep calls without a failing command or a hypothesis test = stuck. If no command has exited non-zero yet, run the repro. After that exit, form a hypothesis from what you have and test it.
 </HARD-GATE>
 
 ### Hash-Based Evidence Loop Detection
@@ -354,7 +362,7 @@ ALL of these mean: STOP. Return to Step 2 (Gather Evidence).
 ## Constraints
 
 1. MUST NOT apply any code changes — debug investigates only, fix applies
-2. MUST reproduce the error before forming hypotheses — no guessing from error messages alone
+2. MUST show a command exiting non-zero before any hypothesis text — a stack trace or a catalog match is not that command
 3. MUST gather evidence (file reads, grep, stack traces) before hypothesizing
 4. MUST form exactly 2-3 hypotheses, ordered by likelihood — no more, no fewer
 5. MUST mark each hypothesis CONFIRMED or RULED OUT with specific evidence
@@ -429,7 +437,7 @@ Append to Debug Report when invoked standalone. Suppress when called as sub-skil
 ```yaml
 chain_metadata:
   skill: "rune:debug"
-  version: "1.4.0"
+  version: "1.5.0"
   status: "[DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED]"
   domain: "[area debugged]"
   files_changed: []  # debug never changes files
@@ -448,7 +456,7 @@ chain_metadata:
 
 | Failure Mode | Severity | Mitigation |
 |---|---|---|
-| Forming hypothesis from error message alone without evidence | HIGH | Evidence-first rule: read files and grep logs BEFORE hypothesizing |
+| Hypothesis text before a command exits non-zero | HIGH | Quote the command and the non-zero exit first. A stack trace or a catalog match is not that command |
 | Modifying code while "investigating" | CRITICAL | HARD-GATE: any code change during debug = out of scope — hand off to fix |
 | Marking hypothesis CONFIRMED without file:line proof | HIGH | CONFIRMED requires specific evidence cited — "it makes sense" is not evidence |
 | Exceeding 3 hypothesis cycles without escalation | MEDIUM | After 3 cycles: escalate to rune:problem-solver or rune:sequential-thinking |
@@ -470,7 +478,7 @@ chain_metadata:
 
 ## Done When
 
-- Error reproduced (not assumed) with specific reproduction steps documented
+- A command is shown exiting non-zero before any hypothesis text, and the repro steps are in the report
 - 2-3 hypotheses formed, each marked CONFIRMED or RULED OUT with file:line evidence
 - Root cause identified at specific file:line
 - Structured Debug Report emitted with 4-state status
