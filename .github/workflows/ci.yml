@@ -104,6 +104,17 @@ jobs:
           }
           node scripts/version-sync-check.js
 
+      - name: Weekly-eval PowerShell scripts parse under Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem scripts/windows/*.ps1) {
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errs) | Out-Null
+            foreach ($e in $errs) { Write-Host "$($f.Name):$($e.Extent.StartLineNumber): $($e.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+
       - name: Benchmark grader self-test (Windows paths, no model)
         run: node scripts/eval-selftest.mjs
 
