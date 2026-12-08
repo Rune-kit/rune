@@ -143,6 +143,7 @@ What it produces:
   - **Critical Invariants** — shared constants exported and imported in ≥3 places
   - **State Machine Rules** — reducer/switch shapes with state literal pairs
   - **Cross-File Consistency** — literal tuples mirrored across ≥3 files
+- `.rune/critical.json` — **critical zones**: files where a wrong answer is expensive, tagged `money`, `auth`, `crypto`, `concurrency`, `state-machine`, `parser`, `migration` (path keywords plus specific API signals such as `bcrypt`, `createCipheriv`, `worker_threads`, `ALTER TABLE`). Shape: `{ version: 1, requires: { propertyTests, runtimeInvariants }, zones: [{ tag, globs, files, why, source }] }`. Zones you add by hand with `"source": "manual"` survive re-runs; detected ones are replaced. `rune:plan`, `rune:cook`, `rune:test` and the completion-gate Stop hook read it to require property tests and runtime invariants there.
 - `CLAUDE.md` — adds a pointer block between `<!-- @rune-invariants-pointer:start -->` and `<!-- @rune-invariants-pointer:end -->` listing top danger-zone globs so every session sees them.
 
 Merge rules (safe re-runs):

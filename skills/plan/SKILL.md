@@ -142,6 +142,8 @@ If `project.onboarded` signal was received, scout output is already available in
 
 Invoke `rune:scout` if not already done — plans without context produce wrong file paths. Call `neural-memory` (Recall Mode) to surface past architecture decisions before making new ones.
 
+**Critical zones**: If `.rune/critical.json` exists (written by `rune onboard`), read it. Any phase that touches a listed zone gets a `critical: <tag>` line, and its Test tasks MUST include a property-based test and runtime invariant assertions (`rune:test` `references/property-based.md`). Name the zone under Risks in the master plan.
+
 **Feature Map**: Check for `.rune/features.md` via `Glob`. If it exists, read it — understand the existing feature landscape, dependencies, and known gaps BEFORE planning. Cross-reference: does the new feature overlap, conflict with, or depend on existing features? If `.rune/features.md` does not exist, note this — Step 6.5 will create it.
 
 ### Step 2 — Classify Complexity

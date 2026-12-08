@@ -106,6 +106,8 @@ Use `Write` to create test files following the detected conventions:
 
 5. For async code: use `async/await` or pytest `@pytest.mark.asyncio`
 
+6. **Critical zones need a property test.** If the code under test matches a zone in `.rune/critical.json` (money, auth, crypto, concurrency, state-machine, parser, migration) or the plan phase says `critical:`, add at least one property-based test plus a runtime invariant at the boundary. Read [`references/property-based.md`](references/property-based.md) first. Never lower run counts, replace properties with examples, or commit a pinned seed — the test-integrity gate flags all three.
+
 #### Python Async Tests (pytest-asyncio)
 
 > Full detail moved to [`references/python-async.md`](references/python-async.md) (progressive disclosure). **Read that file before executing this section.**

@@ -137,7 +137,7 @@ Presets:
 
 | Gate | Script | Can block? |
 |---|---|---|
-| preflight | `pre-tool-guard` — private keys / certificates (`*.pem`, `id_rsa`, `id_ed25519`, …). Also **test-integrity** on Edit/Write of test files (assertion removal, new skips, changed expected literals, frozen-path edits). | **yes, under `strict`** |
+| preflight | `pre-tool-guard` — private keys / certificates (`*.pem`, `id_rsa`, `id_ed25519`, …). Also **test-integrity** on Edit/Write of test files (assertion removal, new skips, changed expected literals, frozen-path edits, property tests removed or with lowered run counts). | **yes, under `strict`** |
 | sentinel | `secrets-scan` — secrets in a `git commit`. Also **test-integrity** on the staged test-file diff. | **yes, under `strict`** |
 | quarantine | `quarantine` — marks fetched / MCP content as data | no (advisory context) |
 | dependency-doctor | built in — notes a manifest edit (`package.json`, `requirements.txt`, …) | no |

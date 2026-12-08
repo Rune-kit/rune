@@ -21,7 +21,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { detectInvariants, renderInvariants } from './detect-invariants.js';
+import { buildCriticalJson, detectInvariants, renderInvariants } from './detect-invariants.js';
 import { applyInvariantsPointer } from './inject-claude-md.js';
 
 const AUTO_HEADER = '## Auto-detected (new)';
@@ -141,9 +141,19 @@ export async function runOnboardInvariants({ root, dryRun = false, templatePath 
   const existing = existsSync(invariantsPath) ? await readFile(invariantsPath, 'utf8') : '';
   const merged = mergeInvariantsContent({ existing, autoDetected: result, template });
 
+  const criticalPath = path.join(runeDir, 'critical.json');
+  let existingCritical = null;
+  try {
+    existingCritical = existsSync(criticalPath) ? JSON.parse(await readFile(criticalPath, 'utf8')) : null;
+  } catch {
+    existingCritical = null; // unreadable file → regenerate (manual entries in a corrupt file cannot be kept)
+  }
+  const critical = buildCriticalJson(result.zones || [], existingCritical);
+
   if (!dryRun) {
     await mkdir(runeDir, { recursive: true });
     await writeFile(invariantsPath, merged.content, 'utf8');
+    await writeFile(criticalPath, `${JSON.stringify(critical, null, 2)}\n`, 'utf8');
   }
 
   const globs = collectPointerGlobs(result);
@@ -164,7 +174,12 @@ export async function runOnboardInvariants({ root, dryRun = false, templatePath 
         critical: result.critical?.length ?? 0,
         state: result.state?.length ?? 0,
         cross: result.cross?.length ?? 0,
+        zones: result.zones?.length ?? 0,
       },
+    },
+    critical: {
+      path: criticalPath,
+      tags: critical.zones.map((z) => z.tag),
     },
     claudeMd: {
       path: pointer.path,

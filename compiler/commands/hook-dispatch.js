@@ -66,6 +66,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { criticalReminder, loadCritical, pathsFromPorcelain, touchedZones } from '../lib/critical-zones.js';
 import { runJunkForEvent } from '../lib/junk-match.js';
 import { runIntegrityForEvent } from '../lib/test-integrity.js';
 import {
@@ -257,11 +258,9 @@ function dependencyGate(event) {
 }
 
 /** Pre-checks behaviour: uncommitted changes → remind to verify. */
-function legacyCompletionAdvisory(changed) {
-  return advisoryEnvelope(
-    'Stop',
-    `[Rune completion-gate] ${changed.length} uncommitted change(s). Before calling this done: run the tests/build (rune:verification) and show the evidence.`,
-  );
+function legacyCompletionAdvisory(changed, crit = '') {
+  const text = `[Rune completion-gate] ${changed.length} uncommitted change(s). Before calling this done: run the tests/build (rune:verification) and show the evidence.`;
+  return advisoryEnvelope('Stop', crit ? `${text}\n${crit}` : text);
 }
 
 /**
@@ -276,7 +275,10 @@ export function completionGate(event, cwd, { gentle = false, env = process.env }
   const silent = { status: 0, stdout: '', stderr: '' };
   const changed = changedFiles(cwd);
   if (!changed || changed.length === 0) return silent;
-  if (env.RUNE_CHECKS === '0') return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed);
+  const critical = loadCritical(cwd);
+  const crit = criticalReminder(touchedZones(critical, pathsFromPorcelain(changed)), critical?.requires);
+  const withCrit = (text) => (crit ? `${text}\n${crit}` : text);
+  if (env.RUNE_CHECKS === '0') return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed, crit);
 
   let result;
   try {
@@ -285,7 +287,7 @@ export function completionGate(event, cwd, { gentle = false, env = process.env }
     return { status: null, stdout: '', stderr: '', error: `checks crashed: ${err.message}` };
   }
   if (!result.enabled || result.checks.length === 0) {
-    return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed);
+    return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed, crit);
   }
   const summary = summarizeChecks(result);
   const checks = result.checks.map((c) => ({
@@ -296,7 +298,7 @@ export function completionGate(event, cwd, { gentle = false, env = process.env }
   if (result.ok) {
     const gate = advisoryEnvelope(
       'Stop',
-      `[Rune completion-gate] checks green on this tree (${result.ran} ran):\n${summary}`,
+      withCrit(`[Rune completion-gate] checks green on this tree (${result.ran} ran):\n${summary}`),
     );
     return { ...gate, checks };
   }
@@ -307,12 +309,16 @@ export function completionGate(event, cwd, { gentle = false, env = process.env }
   if (event.stop_hook_active || alreadyBlocked) {
     const gate = advisoryEnvelope(
       'Stop',
-      `[Rune completion-gate] checks are still RED — not blocking again for this tree (loop guard). Do not report this as done:\n${summary}`,
+      withCrit(
+        `[Rune completion-gate] checks are still RED — not blocking again for this tree (loop guard). Do not report this as done:\n${summary}`,
+      ),
     );
     return { ...gate, checks, loopGuard: true };
   }
   if (!gentle && result.tree) writeState(cwd, { ...readState(cwd), blockedTree: result.tree });
-  const reason = `[Rune completion-gate] checks are RED on the current tree — fix them (or say plainly what is still failing) before calling this done:\n${summary}${detail ? `\n${detail}` : ''}`;
+  const reason = withCrit(
+    `[Rune completion-gate] checks are RED on the current tree — fix them (or say plainly what is still failing) before calling this done:\n${summary}${detail ? `\n${detail}` : ''}`,
+  );
   return { status: 2, stdout: `${JSON.stringify({ systemMessage: reason })}\n`, stderr: reason, checks };
 }
 

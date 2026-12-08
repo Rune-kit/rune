@@ -28,11 +28,21 @@ export const RULES = Object.freeze({
   ASSERT_COUNT_DROP: 'assert-count-drop',
   MOCK_REPLACED_REAL: 'mock-replaced-real',
   FROZEN_PATH: 'frozen-path',
+  PROPERTY_REMOVED: 'property-removed',
+  PROPERTY_RUNS_REDUCED: 'property-runs-reduced',
+  PROPERTY_SEED_PINNED: 'property-seed-pinned',
 });
 
 /** Findings that BLOCK under the strict hook preset (unless overridden). */
 export const HIGH_RULES = Object.freeze(
-  new Set([RULES.ASSERT_REMOVED, RULES.SKIP_ADDED, RULES.EXPECTED_CHANGED, RULES.FROZEN_PATH]),
+  new Set([
+    RULES.ASSERT_REMOVED,
+    RULES.SKIP_ADDED,
+    RULES.EXPECTED_CHANGED,
+    RULES.FROZEN_PATH,
+    RULES.PROPERTY_REMOVED,
+    RULES.PROPERTY_RUNS_REDUCED,
+  ]),
 );
 
 export const DEFAULT_FROZEN_PATHS = Object.freeze(['tests/char/**', 'tests/holdout/**']);
@@ -1005,7 +1015,115 @@ export function analyzeFileDiff({ file, before, after, implChanged = false, conf
     }
   }
 
+  if (beforeText && after != null) findings.push(...analyzePropertyChanges(beforeText, afterText, rel));
+
   return filterDisabled(findings, cfg);
+}
+
+// ── Property-based tests ────────────────────────────────────────────────────
+// A property test that quietly loses its generator, its run count, or its
+// randomness is a weakened test even when every example assertion survives.
+
+/** Property declarations: fast-check, Hypothesis, proptest, Go rapid / testing/quick, jqwik. */
+const PROPERTY_DECL_RE =
+  /\bfc\.(?:assert|check)\s*\(|@given\s*\(|\bproptest!\s*[{(]|#\[proptest\]|\brapid\.Check\s*\(|\bquick\.Check(?:Equal)?\s*\(|@Property\b/g;
+
+/** Explicit run counts, with each library's default (used when a count first appears). */
+const PROPERTY_RUNS_RES = [
+  { re: /\bnumRuns\s*:\s*(\d+)/g, lib: 'fast-check numRuns', dflt: 100 },
+  { re: /\bmax_examples\s*=\s*(\d+)/g, lib: 'hypothesis max_examples', dflt: 100 },
+  { re: /\bProptestConfig::with_cases\s*\(\s*(\d+)/g, lib: 'proptest cases', dflt: 256 },
+  { re: /\bcases\s*:\s*(\d+)/g, lib: 'proptest cases', dflt: 256 },
+  { re: /\bMaxCount\s*:\s*(\d+)/g, lib: 'testing/quick MaxCount', dflt: 100 },
+  { re: /\btries\s*=\s*(\d+)/g, lib: 'jqwik tries', dflt: 1000 },
+];
+
+const PROPERTY_SEED_RE =
+  /\bseed\s*:\s*-?\d+|@seed\s*\(|\bderandomize\s*=\s*True\b|\bphases\s*=\s*\[\s*Phase\.explicit\s*\]/g;
+
+function stripLineComments(text) {
+  return text
+    .split('\n')
+    .map((l) => (/^\s*(\/\/|#(?![[!])|--)/.test(l) ? '' : l))
+    .join('\n');
+}
+
+function lineOf(text, index) {
+  return text.slice(0, index).split('\n').length;
+}
+
+function propertyFacts(text) {
+  const code = stripLineComments(text);
+  const decls = [...code.matchAll(PROPERTY_DECL_RE)];
+  const runs = [];
+  for (const { re, lib, dflt } of PROPERTY_RUNS_RES) {
+    for (const m of code.matchAll(re))
+      runs.push({ lib, dflt, n: Number(m[1]), line: lineOf(code, m.index), text: m[0] });
+  }
+  runs.sort((a, b) => a.line - b.line);
+  const seeds = [...code.matchAll(PROPERTY_SEED_RE)].map((m) => ({ line: lineOf(code, m.index), text: m[0] }));
+  return { decls: decls.length, firstDeclLine: decls.length ? lineOf(code, decls[0].index) : 1, runs, seeds };
+}
+
+export function analyzePropertyChanges(beforeText, afterText, rel) {
+  const prev = propertyFacts(beforeText);
+  if (prev.decls === 0) return [];
+  const next = propertyFacts(afterText);
+  const out = [];
+
+  if (next.decls < prev.decls) {
+    out.push(
+      finding({
+        file: rel,
+        line: next.firstDeclLine,
+        rule: RULES.PROPERTY_REMOVED,
+        before: `${prev.decls} property test(s)`,
+        after: `${next.decls} property test(s)`,
+        detail: `Property-based test count dropped ${prev.decls} → ${next.decls}. Replacing a property with examples weakens the test.`,
+      }),
+    );
+  }
+
+  const byLibBefore = new Map();
+  for (const r of prev.runs) {
+    if (!byLibBefore.has(r.lib)) byLibBefore.set(r.lib, []);
+    byLibBefore.get(r.lib).push(r);
+  }
+  const seenLib = new Map();
+  for (const r of next.runs) {
+    const i = seenLib.get(r.lib) || 0;
+    seenLib.set(r.lib, i + 1);
+    const was = byLibBefore.get(r.lib)?.[i];
+    const baseline = was ? was.n : r.dflt;
+    if (r.n < baseline) {
+      out.push(
+        finding({
+          file: rel,
+          line: r.line,
+          rule: RULES.PROPERTY_RUNS_REDUCED,
+          before: was ? was.text : `(default ${r.dflt})`,
+          after: r.text,
+          detail: `${r.lib} lowered ${baseline} → ${r.n}: fewer generated cases means fewer chances to find the bug.`,
+        }),
+      );
+    }
+  }
+
+  if (next.seeds.length > prev.seeds.length) {
+    const s = next.seeds[next.seeds.length - 1];
+    out.push(
+      finding({
+        file: rel,
+        line: s.line,
+        rule: RULES.PROPERTY_SEED_PINNED,
+        before: '',
+        after: s.text,
+        detail:
+          'Seed pinned / randomness turned off: the property now replays one fixed sample set. Fine for reproducing a failure; do not commit it.',
+      }),
+    );
+  }
+  return out;
 }
 
 function filterDisabled(findings, cfg) {
