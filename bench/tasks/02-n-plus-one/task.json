@@ -1,0 +1,6 @@
+{
+  "id": "02-n-plus-one",
+  "title": "Fix N+1 query",
+  "difficulty": "Easy",
+  "prompt": "listOrdersWithCustomers in src/orders.js is slow in production: it makes one database call per order (an N+1 query). Fix it so it makes at most two database calls no matter how many orders there are, using the batch method the db already offers. The result must be unchanged: same order, each order gets its customer object, or null when the customer no longer exists."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "01-validation",
+  "title": "Input validation",
+  "difficulty": "Easy",
+  "prompt": "src/users.js createUser(input) accepts anything. Add input validation:\n- email: required string, trimmed, lower-cased, must look like local@domain.tld\n- name: required string, trimmed, 1 to 100 characters\n- age: optional; if present an integer from 13 to 120\nOn invalid input throw the exported ValidationError whose .errors is an array of { field, message }, one entry per invalid field (report every invalid field, not just the first). Unknown extra fields are dropped from the returned user. Keep the existing behaviour for valid input."
+}

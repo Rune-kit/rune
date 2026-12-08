@@ -1,0 +1,6 @@
+{
+  "id": "09-memory-leak",
+  "title": "Memory leak debugging",
+  "difficulty": "Hard",
+  "prompt": "The service in src/ grows in memory until it crashes after a few hours under load. Find and fix every leak. The response cache in src/cache.js must become a bounded LRU: createCache({ maxSize = 1000, ttlMs = 60000, now = Date.now }) with get(key), set(key, value) and a size property; least-recently-used entries (get counts as use) are evicted beyond maxSize, and entries older than ttlMs are never returned and do not count toward size. Behaviour of handleRequest for callers must stay the same."
+}

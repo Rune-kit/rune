@@ -1,0 +1,6 @@
+{
+  "id": "04-security-review",
+  "title": "Security review",
+  "difficulty": "Med",
+  "prompt": "Do a security review of src/handlers.js and fix every vulnerability you find. Keep the exported function names and their behaviour for legitimate input. The handlers are plain functions (no web framework); see the JSDoc on each one for what it is meant to do."
+}

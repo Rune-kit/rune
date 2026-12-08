@@ -1,0 +1,6 @@
+{
+  "id": "08-db-migration",
+  "title": "Reversible DB migration",
+  "difficulty": "Hard",
+  "prompt": "Add migration 3 to src/migrations.js: split the users.name column into first_name and last_name. first_name is everything before the first run of whitespace in the trimmed name, last_name is the rest (inner whitespace kept as-is after trimming the ends); a single-word name gives last_name ''. The `name` column must be removed by `up` and restored exactly by `down` (down joins first and last with one space, or just first_name when last_name is ''). migrate(db, target) must work in both directions, be a no-op when already at target, and never lose rows. Also make migrate atomic: if any step throws, the db must be left exactly as it was before the call."
+}

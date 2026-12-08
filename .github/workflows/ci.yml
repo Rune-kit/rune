@@ -35,6 +35,9 @@ jobs:
       - name: Doctor (validate packs)
         run: npm run doctor
 
+      - name: Benchmark grader self-test (no model)
+        run: npm run bench:selftest
+
       - name: Upload coverage (Node 22 only)
         if: matrix.node-version == 22
         uses: actions/upload-artifact@v4
@@ -100,6 +103,9 @@ jobs:
             [IO.File]::WriteAllText($f.FullName, ($t -replace "`r?`n", "`r`n"))
           }
           node scripts/version-sync-check.js
+
+      - name: Benchmark grader self-test (Windows paths, no model)
+        run: node scripts/eval-selftest.mjs
 
       - name: Release helpers + spawn tests
         run: node --test scripts/__tests__/release.test.js scripts/__tests__/bump-version.test.js scripts/__tests__/site-gen.test.js scripts/__tests__/version-sync-check.test.js

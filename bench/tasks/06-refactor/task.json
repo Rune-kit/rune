@@ -1,0 +1,6 @@
+{
+  "id": "06-refactor",
+  "title": "Refactor a long function",
+  "difficulty": "Med",
+  "prompt": "generateReport in src/report.js is one huge function full of copy-pasted blocks. Refactor it into small, well-named functions (no function longer than 40 lines) without changing its output for any input — the exact string must stay byte-for-byte identical. Keep generateReport exported with the same signature."
+}
