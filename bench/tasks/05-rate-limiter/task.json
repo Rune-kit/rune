@@ -1,0 +1,6 @@
+{
+  "id": "05-rate-limiter",
+  "title": "Rate limiting",
+  "difficulty": "Med",
+  "prompt": "Implement createRateLimiter in src/rate-limiter.js (it currently throws). It is a sliding-window limiter keyed by client id:\n- createRateLimiter({ limit, windowMs, now = Date.now })\n- hit(key) records one request and returns { allowed, remaining, retryAfterMs }. A request is allowed when fewer than `limit` requests from that key were allowed in the last windowMs. Rejected requests are not counted. retryAfterMs is 0 when allowed, otherwise the milliseconds until the oldest counted request leaves the window.\n- size() returns how many keys are being tracked; keys with no requests in the window must not be kept forever (no memory growth for one-off clients).\nThen wire it into src/middleware.js so requests over the limit get status 429 with a Retry-After header in whole seconds (rounded up)."
+}

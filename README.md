@@ -54,6 +54,7 @@ Mesh:      A ↔ B ↔ C             (B fails = A reaches C via D→E)
 
 Rune doesn't make your model smarter — it already knows how to code. Rune makes it **disciplined**: TDD by default, quality gates before commit, evidence before "done", and memory across sessions. The more complex the task, the bigger the gap.
 
+<!-- bench:start -->
 | Measured on Claude Code (10 standardized tasks) | Tokens | Cost | Time |
 |---|---|---|---|
 | **Refactor a 450-line component** | **−62%** | −17% | −32% |
@@ -78,7 +79,10 @@ Rune doesn't make your model smarter — it already knows how to code. Rune make
 
 _Method: Claude Code CLI headless mode (`claude -p --output-format json`), each task run once without and once with Rune against the same fixture code; correctness checked by pattern-based evaluation. Simple tasks can cost slightly more (the gates do real work); the savings show up as tasks get bigger._
 
+_Honest note: these are single runs with pattern-based checks, so treat them as indicative. They are being replaced by a reproducible benchmark — [`bench/`](bench/README.md): 10 tasks graded by hidden tests, ≥3 runs per arm, run weekly with the Grok CLI. This block is regenerated only from a full run, never from a smoke run._
+
 </details>
+<!-- bench:end -->
 
 ## Install
 

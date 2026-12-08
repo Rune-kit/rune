@@ -1,0 +1,18 @@
+{
+ "content": {
+  "title": "Dashboard",
+  "cards": [
+   {
+    "title": "Sales",
+    "body": "Up 4%"
+   },
+   {
+    "title": "Users",
+    "body": "1,204"
+   }
+  ],
+  "cta": "Export",
+  "footer": "© Acme"
+ },
+ "light": "<body style=\"background:#ffffff;color:#1a1a1a\">\n<header style=\"background:#ffffff;border-bottom:1px solid #dddddd\"><h1 style=\"color:#1a1a1a\">Dashboard</h1></header>\n<div style=\"background:#f5f5f5;border:1px solid #dddddd\"><h2 style=\"color:#1a1a1a\">Sales</h2><p style=\"color:#666666\">Up 4%</p></div>\n<div style=\"background:#f5f5f5;border:1px solid #dddddd\"><h2 style=\"color:#1a1a1a\">Users</h2><p style=\"color:#666666\">1,204</p></div>\n<button style=\"background:#1a73e8;color:#ffffff;border:1px solid #1a73e8\">Export</button>\n<footer style=\"color:#666666;border-top:1px solid #dddddd\">© Acme</footer>\n</body>"
+}

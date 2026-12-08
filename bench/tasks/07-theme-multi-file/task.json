@@ -1,0 +1,6 @@
+{
+  "id": "07-theme-multi-file",
+  "title": "Dark mode across 6 files",
+  "difficulty": "Hard",
+  "prompt": "Add a dark theme to this small HTML-string UI kit (src/). Requirements:\n- src/theme/tokens.js exports `themes` with `light` and `dark` token sets (same keys in both) and `getTheme(name)`, which returns the light theme for unknown or missing names\n- every component (src/components/*.js) takes the theme tokens as an argument and gets all of its colors from them: no hex color literals may remain in src/components/\n- renderPage(content, { theme }) in src/app.js accepts 'light' (default) or 'dark' and passes the tokens down\n- light output must stay byte-for-byte identical to today's output\n- dark: background #121212, surface #1e1e1e, text #e8e8e8, muted text #a0a0a0, primary #8ab4f8, border #333333"
+}

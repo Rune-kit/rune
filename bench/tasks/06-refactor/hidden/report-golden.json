@@ -1,0 +1,3979 @@
+[
+ {
+  "data": {
+   "sales": []
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nNo sales.\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Q",
+   "currency": "EUR",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 10,
+     "refunded": false,
+     "date": "2026-01-01"
+    }
+   ]
+  },
+  "options": {
+   "width": 20
+  },
+  "expected": "====================\n         Q\n====================\nRegion: NORTH\n  Orders:  1\n  Net:     EUR 10.00\n  Top rep: ann (EUR 10.00)\n--------------------\nTOTAL NET:     EUR 10.00\n====================\n"
+ },
+ {
+  "data": {
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 987.09,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 997.37,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 30.25,
+     "refunded": true,
+     "date": "2026-07-18"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 63.71,
+     "refunded": false,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 802.73,
+     "refunded": true,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 817.62,
+     "refunded": false,
+     "date": "2026-07-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 658.85,
+     "refunded": false,
+     "date": "2026-03-17"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 558.09,
+     "refunded": false,
+     "date": "2026-05-15"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 840.27,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 573.73,
+     "refunded": false,
+     "date": "2026-01-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 295,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 850.18,
+     "refunded": false,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 393.52,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 0.36,
+     "refunded": false,
+     "date": "2026-07-16"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  8\n  Net:     VND 4288.36\n  Refunds: VND 30.25\n  Top rep: ann (VND 1509.03)\nRegion: SOUTH\n  Orders:  6\n  Net:     VND 2747.43\n  Refunds: VND 802.73\n  Top rep: ann (VND 997.37)\n----------------------------------------\nTOTAL NET:     VND 7035.79\nTOTAL REFUNDS: VND 832.98\nREFUND RATE:   10.6%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 1",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 253.92,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 875.66,
+     "refunded": false,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 221.42,
+     "refunded": false,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 108.34,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 721.09,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 786.22,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 389.56,
+     "refunded": false,
+     "date": "2026-08-14"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 898.62,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 136.23,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 185.62,
+     "refunded": false,
+     "date": "2026-06-18"
+    }
+   ]
+  },
+  "options": {
+   "width": 31,
+   "showDates": true
+  },
+  "expected": "===============================\n           Report 1\n===============================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 108.34\n  Top rep: bob (USD 108.34)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 2074.99\n  Top rep: cy (USD 1152.54)\nRegion: OTHER\n  Orders:  5\n  Net:     USD 2393.35\n-------------------------------\nTOTAL NET:     USD 4576.68\nPERIOD:        2026-02-12 .. 2026-09-17\n===============================\n"
+ },
+ {
+  "data": {
+   "title": "Report 2",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 119.05,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 844.7,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 931.95,
+     "refunded": false,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 162.75,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 475.73,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 324.84,
+     "refunded": true,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 578.2,
+     "refunded": true,
+     "date": "2026-04-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 220.25,
+     "refunded": true,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 123.51,
+     "refunded": false,
+     "date": "2026-01-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 89.74,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 0.46,
+     "refunded": true,
+     "date": "2026-05-10"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 152.77,
+     "refunded": false,
+     "date": "2026-03-14"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 709.99,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 497.88,
+     "refunded": true,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 318.74,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 540.7,
+     "refunded": false,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 529.19,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 327.22,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 865.98,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 34.99,
+     "refunded": false,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 438.32,
+     "refunded": true,
+     "date": "2026-05-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 423.24,
+     "refunded": false,
+     "date": "2026-08-18"
+    }
+   ]
+  },
+  "expected": "========================================\n                Report 2\n========================================\nRegion: NORTH\n  Orders:  7\n  Net:     USD 1038.25\n  Refunds: USD 325.30\n  Top rep: dee (USD 475.73)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 1478.70\n  Refunds: USD 220.25\n  Top rep: cy (USD 1055.46)\nRegion: OTHER\n  Orders:  11\n  Net:     USD 4133.30\n  Refunds: USD 1514.40\n----------------------------------------\nTOTAL NET:     USD 6650.25\nTOTAL REFUNDS: USD 2059.95\nREFUND RATE:   23.6%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 3",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 511.85,
+     "refunded": true,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 9.98,
+     "refunded": true,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 530.59,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 742.22,
+     "refunded": true,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 20.24,
+     "refunded": true,
+     "date": "2026-07-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 408.77,
+     "refunded": true,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 617.31,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 98.5,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 207.54,
+     "refunded": true,
+     "date": "2026-07-12"
+    }
+   ]
+  },
+  "options": {
+   "width": 33,
+   "showDates": false
+  },
+  "expected": "=================================\n            Report 3\n=================================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 0.00\n  Refunds: USD 9.98\nRegion: SOUTH\n  Orders:  8\n  Net:     USD 1246.40\n  Refunds: USD 1890.62\n  Top rep: dee (USD 629.09)\n---------------------------------\nTOTAL NET:     USD 1246.40\nTOTAL REFUNDS: USD 1900.60\nREFUND RATE:   60.4%\n=================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 681.59,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 835.56,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 281.24,
+     "refunded": false,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 663.51,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 517.46,
+     "refunded": true,
+     "date": "2026-07-10"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 688.18,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 157.67,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 142.62,
+     "refunded": true,
+     "date": "2026-08-14"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 943.17,
+     "refunded": true,
+     "date": "2026-09-11"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 593.51,
+     "refunded": true,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 657.8,
+     "refunded": false,
+     "date": "2026-01-15"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 130.57,
+     "refunded": false,
+     "date": "2026-01-15"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 1345.98\n  Refunds: USD 517.46\n  Top rep: bob (USD 688.18)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 130.57\n  Refunds: USD 593.51\n  Top rep: ann (USD 130.57)\nRegion: OTHER\n  Orders:  7\n  Net:     USD 2619.57\n  Refunds: USD 1085.79\n----------------------------------------\nTOTAL NET:     USD 4096.12\nTOTAL REFUNDS: USD 2196.76\nREFUND RATE:   34.9%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 5",
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 130.29,
+     "refunded": false,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 566.5,
+     "refunded": true,
+     "date": "2026-05-10"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 334.89,
+     "refunded": true,
+     "date": "2026-09-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 834.41,
+     "refunded": true,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 758.4,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 792.07,
+     "refunded": true,
+     "date": "2026-04-18"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 164.12,
+     "refunded": false,
+     "date": "2026-06-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 894.95,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 904.84,
+     "refunded": false,
+     "date": "2026-03-11"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 902.72,
+     "refunded": false,
+     "date": "2026-06-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 548.17,
+     "refunded": false,
+     "date": "2026-01-12"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 677.48,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 288.14,
+     "refunded": true,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 599.71,
+     "refunded": true,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 369.14,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 25.64,
+     "refunded": true,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 287.16,
+     "refunded": false,
+     "date": "2026-09-13"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 323.87,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 387.35,
+     "refunded": false,
+     "date": "2026-04-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 765.02,
+     "refunded": true,
+     "date": "2026-09-16"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 72.68,
+     "refunded": false,
+     "date": "2026-05-11"
+    }
+   ]
+  },
+  "options": {
+   "width": 35,
+   "showDates": false
+  },
+  "expected": "===================================\n             Report 5\n===================================\nRegion: NORTH\n  Orders:  4\n  Net:     VND 0.00\n  Refunds: VND 2765.64\nRegion: SOUTH\n  Orders:  6\n  Net:     VND 3537.84\n  Refunds: VND 288.14\n  Top rep: dee (VND 1738.05)\nRegion: OTHER\n  Orders:  11\n  Net:     VND 2883.33\n  Refunds: VND 1152.60\n-----------------------------------\nTOTAL NET:     VND 6421.17\nTOTAL REFUNDS: VND 4206.38\nREFUND RATE:   39.6%\n===================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 6",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 837.76,
+     "refunded": false,
+     "date": "2026-03-11"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 713.89,
+     "refunded": false,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 483.88,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 151.97,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 370.72,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 935.49,
+     "refunded": true,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 8.35,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 810.81,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 677.64,
+     "refunded": false,
+     "date": "2026-04-15"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 160.58,
+     "refunded": true,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 928.17,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 630.75,
+     "refunded": true,
+     "date": "2026-07-13"
+    }
+   ]
+  },
+  "expected": "========================================\n                Report 6\n========================================\nRegion: NORTH\n  Orders:  6\n  Net:     USD 1922.37\n  Refunds: USD 1726.82\n  Top rep: bob (USD 1208.48)\nRegion: SOUTH\n  Orders:  6\n  Net:     USD 3060.82\n  Top rep: bob (USD 1080.14)\n----------------------------------------\nTOTAL NET:     USD 4983.19\nTOTAL REFUNDS: USD 1726.82\nREFUND RATE:   25.7%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 7",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 127.35,
+     "refunded": true,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 104.71,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 409.25,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 770.5,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 803.84,
+     "refunded": true,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 638.83,
+     "refunded": false,
+     "date": "2026-08-13"
+    }
+   ]
+  },
+  "options": {
+   "width": 37,
+   "showDates": true
+  },
+  "expected": "=====================================\n              Report 7\n=====================================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 638.83\n  Top rep: bob (USD 638.83)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 513.96\n  Top rep: bob (USD 409.25)\nRegion: OTHER\n  Orders:  3\n  Net:     USD 770.50\n  Refunds: USD 931.19\n-------------------------------------\nTOTAL NET:     USD 1923.29\nTOTAL REFUNDS: USD 931.19\nREFUND RATE:   32.6%\nPERIOD:        2026-02-10 .. 2026-08-13\n=====================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 54.22,
+     "refunded": true,
+     "date": "2026-01-11"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 800.42,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 272.9,
+     "refunded": false,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 360,
+     "refunded": false,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 545.23,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 819.26,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 912.23,
+     "refunded": false,
+     "date": "2026-04-15"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 509.44,
+     "refunded": false,
+     "date": "2026-02-17"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 861.07,
+     "refunded": false,
+     "date": "2026-07-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 2.78,
+     "refunded": true,
+     "date": "2026-04-17"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 924.57,
+     "refunded": false,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 125.53,
+     "refunded": false,
+     "date": "2026-08-15"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  4\n  Net:     USD 2171.73\n  Top rep: dee (USD 1259.50)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 905.23\n  Refunds: USD 57.00\n  Top rep: ann (USD 545.23)\nRegion: OTHER\n  Orders:  4\n  Net:     USD 3053.69\n----------------------------------------\nTOTAL NET:     USD 6130.65\nTOTAL REFUNDS: USD 57.00\nREFUND RATE:   0.9%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 9",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 380.48,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 139.27,
+     "refunded": true,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 300.72,
+     "refunded": true,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 305.27,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 158.18,
+     "refunded": false,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 489.15,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 43.8,
+     "refunded": false,
+     "date": "2026-09-11"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 791.24,
+     "refunded": false,
+     "date": "2026-06-10"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 535.65,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 853.63,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 26.07,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 702.16,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 717.85,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 178.75,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 441.25,
+     "refunded": true,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 303.6,
+     "refunded": true,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 223.43,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 820.89,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 82.66,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 726.65,
+     "refunded": false,
+     "date": "2026-06-17"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 186.78,
+     "refunded": false,
+     "date": "2026-06-16"
+    }
+   ]
+  },
+  "options": {
+   "width": 39,
+   "showDates": false
+  },
+  "expected": "=======================================\n               Report 9\n=======================================\nRegion: NORTH\n  Orders:  11\n  Net:     USD 3783.09\n  Refunds: USD 741.97\n  Top rep: bob (USD 1961.20)\nRegion: SOUTH\n  Orders:  10\n  Net:     USD 3439.55\n  Refunds: USD 442.87\n  Top rep: dee (USD 2127.60)\n---------------------------------------\nTOTAL NET:     USD 7222.64\nTOTAL REFUNDS: USD 1184.84\nREFUND RATE:   14.1%\n=======================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 10",
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 435.25,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 533.81,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 222.58,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 906.61,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 992.28,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 854.61,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 221.25,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 446.58,
+     "refunded": false,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 391.54,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 572.23,
+     "refunded": true,
+     "date": "2026-05-16"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 10\n========================================\nRegion: NORTH\n  Orders:  1\n  Net:     VND 446.58\n  Top rep: bob (VND 446.58)\nRegion: SOUTH\n  Orders:  4\n  Net:     VND 1871.36\n  Top rep: cy (VND 992.28)\nRegion: OTHER\n  Orders:  5\n  Net:     VND 2686.57\n  Refunds: VND 572.23\n----------------------------------------\nTOTAL NET:     VND 5004.51\nTOTAL REFUNDS: VND 572.23\nREFUND RATE:   10.3%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 11",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 138.47,
+     "refunded": false,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 132.24,
+     "refunded": false,
+     "date": "2026-04-17"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 738.24,
+     "refunded": true,
+     "date": "2026-01-14"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 284.04,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 127.23,
+     "refunded": true,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 68.86,
+     "refunded": true,
+     "date": "2026-01-11"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 866.17,
+     "refunded": true,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 732.24,
+     "refunded": false,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 767.14,
+     "refunded": false,
+     "date": "2026-04-14"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 800.41,
+     "refunded": true,
+     "date": "2026-06-16"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 780.7,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 533.68,
+     "refunded": false,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 966.8,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 334.96,
+     "refunded": false,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 814.51,
+     "refunded": false,
+     "date": "2026-07-14"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 61.16,
+     "refunded": false,
+     "date": "2026-03-18"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 912.32,
+     "refunded": false,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 805.81,
+     "refunded": false,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 129.51,
+     "refunded": true,
+     "date": "2026-07-18"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 482.19,
+     "refunded": false,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 85.5,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 0.01,
+     "refunded": false,
+     "date": "2026-09-14"
+    }
+   ]
+  },
+  "options": {
+   "width": 41,
+   "showDates": false
+  },
+  "expected": "=========================================\n                Report 11\n=========================================\nRegion: NORTH\n  Orders:  4\n  Net:     USD 1831.29\n  Top rep: cy (USD 1099.04)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 1247.28\n  Refunds: USD 807.10\n  Top rep: ann (USD 912.32)\nRegion: OTHER\n  Orders:  14\n  Net:     USD 4753.20\n  Refunds: USD 1923.32\n-----------------------------------------\nTOTAL NET:     USD 7831.77\nTOTAL REFUNDS: USD 2730.42\nREFUND RATE:   25.9%\n=========================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 982.14,
+     "refunded": false,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 201.36,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 571.63,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 749.57,
+     "refunded": false,
+     "date": "2026-04-14"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 260.45,
+     "refunded": false,
+     "date": "2026-01-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 525.99,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 618.36,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 206.27,
+     "refunded": true,
+     "date": "2026-07-12"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  6\n  Net:     USD 3708.14\n  Top rep: bob (USD 1600.50)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 201.36\n  Refunds: USD 206.27\n  Top rep: cy (USD 201.36)\n----------------------------------------\nTOTAL NET:     USD 3909.50\nTOTAL REFUNDS: USD 206.27\nREFUND RATE:   5.0%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 13",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 998.51,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 128.39,
+     "refunded": false,
+     "date": "2026-05-15"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 799.31,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 357.16,
+     "refunded": true,
+     "date": "2026-06-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 318.07,
+     "refunded": false,
+     "date": "2026-05-14"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 730.11,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 520.91,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 790.45,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 502.87,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 285.85,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 734.69,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 383.19,
+     "refunded": false,
+     "date": "2026-02-18"
+    }
+   ]
+  },
+  "options": {
+   "width": 43,
+   "showDates": true
+  },
+  "expected": "===========================================\n                 Report 13\n===========================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 1814.23\n  Top rep: ann (USD 1311.36)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 1316.58\n  Top rep: dee (USD 998.51)\nRegion: OTHER\n  Orders:  7\n  Net:     USD 3061.54\n  Refunds: USD 357.16\n-------------------------------------------\nTOTAL NET:     USD 6192.35\nTOTAL REFUNDS: USD 357.16\nREFUND RATE:   5.5%\nPERIOD:        2026-01-16 .. 2026-06-12\n===========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 14",
+   "sales": [
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 997.06,
+     "refunded": false,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 96.5,
+     "refunded": false,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 548.82,
+     "refunded": false,
+     "date": "2026-08-11"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 462.72,
+     "refunded": false,
+     "date": "2026-01-14"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 242.23,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 32.78,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 878.33,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 235.63,
+     "refunded": false,
+     "date": "2026-07-14"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 604.05,
+     "refunded": false,
+     "date": "2026-06-10"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 228.1,
+     "refunded": true,
+     "date": "2026-07-17"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 221.13,
+     "refunded": false,
+     "date": "2026-09-12"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 617.46,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 996.15,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 406.87,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 168.82,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 766.98,
+     "refunded": true,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 513.15,
+     "refunded": false,
+     "date": "2026-09-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 208.27,
+     "refunded": false,
+     "date": "2026-08-14"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 14\n========================================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 0.00\n  Refunds: USD 766.98\nRegion: SOUTH\n  Orders:  9\n  Net:     USD 3166.61\n  Top rep: bob (USD 1144.69)\nRegion: OTHER\n  Orders:  8\n  Net:     USD 4063.36\n  Refunds: USD 228.10\n----------------------------------------\nTOTAL NET:     USD 7229.97\nTOTAL REFUNDS: USD 995.08\nREFUND RATE:   12.1%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 15",
+   "currency": "VND",
+   "sales": []
+  },
+  "options": {
+   "width": 45,
+   "showDates": false
+  },
+  "expected": "=============================================\n                  Report 15\n=============================================\nNo sales.\n=============================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 716.48,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 175.37,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 617.02,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 132.16,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 691.42,
+     "refunded": true,
+     "date": "2026-04-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 863.76,
+     "refunded": false,
+     "date": "2026-01-12"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 229.62,
+     "refunded": false,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 556.21,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 718.87,
+     "refunded": true,
+     "date": "2026-01-18"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 728.75,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 850.66,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 759.05,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 68.3,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 30.07,
+     "refunded": true,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 739.03,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 823.13,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 756.09,
+     "refunded": false,
+     "date": "2026-05-15"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 867.17,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 861.23,
+     "refunded": true,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 807.04,
+     "refunded": false,
+     "date": "2026-09-14"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 300.49,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 431.98,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 720.69,
+     "refunded": false,
+     "date": "2026-01-11"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  4\n  Net:     USD 1802.96\n  Refunds: USD 861.23\n  Top rep: bob (USD 995.92)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 2268.97\n  Top rep: ann (USD 867.17)\nRegion: OTHER\n  Orders:  15\n  Net:     USD 7071.07\n  Refunds: USD 1440.36\n----------------------------------------\nTOTAL NET:     USD 11143.00\nTOTAL REFUNDS: USD 2301.59\nREFUND RATE:   17.1%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 17",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 218.19,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 467.72,
+     "refunded": true,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 978.26,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 846.21,
+     "refunded": false,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 311.37,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 693.85,
+     "refunded": false,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 502.47,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 659.35,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 817.7,
+     "refunded": false,
+     "date": "2026-01-16"
+    }
+   ]
+  },
+  "options": {
+   "width": 47,
+   "showDates": false
+  },
+  "expected": "===============================================\n                   Report 17\n===============================================\nRegion: NORTH\n  Orders:  2\n  Net:     USD 1353.20\n  Top rep: bob (USD 693.85)\nRegion: SOUTH\n  Orders:  3\n  Net:     USD 1348.68\n  Refunds: USD 467.72\n  Top rep: bob (USD 1348.68)\nRegion: OTHER\n  Orders:  4\n  Net:     USD 2325.52\n-----------------------------------------------\nTOTAL NET:     USD 5027.40\nTOTAL REFUNDS: USD 467.72\nREFUND RATE:   8.5%\n===============================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 18",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 895.43,
+     "refunded": false,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 72.38,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 324.53,
+     "refunded": false,
+     "date": "2026-07-11"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 819.29,
+     "refunded": false,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 843.34,
+     "refunded": true,
+     "date": "2026-03-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 205.76,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 989.95,
+     "refunded": false,
+     "date": "2026-05-10"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 25.97,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 104,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 512.09,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 138.81,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 141.29,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 778.32,
+     "refunded": false,
+     "date": "2026-07-14"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 975.38,
+     "refunded": true,
+     "date": "2026-03-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 351.32,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 858.8,
+     "refunded": false,
+     "date": "2026-08-17"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 18\n========================================\nRegion: NORTH\n  Orders:  8\n  Net:     USD 3226.34\n  Top rep: dee (USD 1678.09)\nRegion: SOUTH\n  Orders:  8\n  Net:     USD 2991.60\n  Refunds: USD 1818.72\n  Top rep: cy (USD 1407.52)\n----------------------------------------\nTOTAL NET:     USD 6217.94\nTOTAL REFUNDS: USD 1818.72\nREFUND RATE:   22.6%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 19",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 546.26,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 194.13,
+     "refunded": false,
+     "date": "2026-07-10"
+    }
+   ]
+  },
+  "options": {
+   "width": 49,
+   "showDates": true
+  },
+  "expected": "=================================================\n                    Report 19\n=================================================\nRegion: NORTH\n  Orders:  2\n  Net:     USD 740.39\n  Top rep: cy (USD 546.26)\n-------------------------------------------------\nTOTAL NET:     USD 740.39\nPERIOD:        2026-05-13 .. 2026-07-10\n=================================================\n"
+ },
+ {
+  "data": {
+   "currency": "VND",
+   "sales": []
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nNo sales.\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 21",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 634.37,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 881.24,
+     "refunded": false,
+     "date": "2026-04-13"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 455.86,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 201.67,
+     "refunded": false,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 403.54,
+     "refunded": false,
+     "date": "2026-01-18"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 735.84,
+     "refunded": true,
+     "date": "2026-09-11"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 640.24,
+     "refunded": false,
+     "date": "2026-05-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 221.82,
+     "refunded": false,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 285.61,
+     "refunded": true,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 746.63,
+     "refunded": false,
+     "date": "2026-04-13"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 236,
+     "refunded": true,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 754.97,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 736.47,
+     "refunded": false,
+     "date": "2026-02-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 547.85,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 710.41,
+     "refunded": false,
+     "date": "2026-05-14"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 427.07,
+     "refunded": true,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 855.29,
+     "refunded": false,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 990.74,
+     "refunded": false,
+     "date": "2026-03-14"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 321.84,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 946.1,
+     "refunded": false,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 248.77,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 519.01,
+     "refunded": true,
+     "date": "2026-08-17"
+    }
+   ]
+  },
+  "options": {
+   "width": 51,
+   "showDates": false
+  },
+  "expected": "===================================================\n                     Report 21\n===================================================\nRegion: NORTH\n  Orders:  11\n  Net:     USD 4405.86\n  Refunds: USD 1231.69\n  Top rep: dee (USD 1610.26)\nRegion: SOUTH\n  Orders:  11\n  Net:     USD 5891.95\n  Refunds: USD 971.84\n  Top rep: bob (USD 1800.64)\n---------------------------------------------------\nTOTAL NET:     USD 10297.81\nTOTAL REFUNDS: USD 2203.53\nREFUND RATE:   17.6%\n===================================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 22",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 631.5,
+     "refunded": false,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 442.2,
+     "refunded": false,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 325.72,
+     "refunded": false,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 169.76,
+     "refunded": false,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 256.15,
+     "refunded": true,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 816.25,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 37.54,
+     "refunded": false,
+     "date": "2026-04-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 116.97,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 8.98,
+     "refunded": true,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 671.66,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 523.06,
+     "refunded": true,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 343.69,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 857.15,
+     "refunded": true,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 269.83,
+     "refunded": false,
+     "date": "2026-02-17"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 253.43,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 750.65,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 337.17,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 971.38,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 756.52,
+     "refunded": false,
+     "date": "2026-05-18"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 688.26,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 171.94,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 547.52,
+     "refunded": false,
+     "date": "2026-05-17"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 22\n========================================\nRegion: NORTH\n  Orders:  4\n  Net:     USD 1222.10\n  Refunds: USD 8.98\n  Top rep: bob (USD 884.93)\nRegion: SOUTH\n  Orders:  4\n  Net:     USD 1824.43\n  Top rep: dee (USD 816.25)\nRegion: OTHER\n  Orders:  14\n  Net:     USD 5255.46\n  Refunds: USD 1636.36\n----------------------------------------\nTOTAL NET:     USD 8301.99\nTOTAL REFUNDS: USD 1645.34\nREFUND RATE:   16.5%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 23",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 231.99,
+     "refunded": false,
+     "date": "2026-08-17"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 156.19,
+     "refunded": true,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 460.94,
+     "refunded": true,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 602.13,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 814.05,
+     "refunded": true,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 583.19,
+     "refunded": false,
+     "date": "2026-07-18"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 633.26,
+     "refunded": false,
+     "date": "2026-07-17"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 824.5,
+     "refunded": true,
+     "date": "2026-01-11"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 656.49,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 735.17,
+     "refunded": false,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 416.84,
+     "refunded": true,
+     "date": "2026-03-16"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 900.67,
+     "refunded": true,
+     "date": "2026-04-10"
+    }
+   ]
+  },
+  "options": {
+   "width": 53,
+   "showDates": false
+  },
+  "expected": "=====================================================\n                      Report 23\n=====================================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 1289.75\n  Refunds: USD 460.94\n  Top rep: dee (USD 1289.75)\nRegion: OTHER\n  Orders:  9\n  Net:     USD 2152.48\n  Refunds: USD 3112.25\n-----------------------------------------------------\nTOTAL NET:     USD 3442.23\nTOTAL REFUNDS: USD 3573.19\nREFUND RATE:   50.9%\n=====================================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 243.73,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 209.33,
+     "refunded": false,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 607.36,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 687.57,
+     "refunded": true,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 151.04,
+     "refunded": true,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 809.19,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 131.19,
+     "refunded": true,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 561.34,
+     "refunded": false,
+     "date": "2026-06-17"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 661.98,
+     "refunded": false,
+     "date": "2026-06-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 219.29,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 465.33,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 216.34,
+     "refunded": true,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 438,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 402.67,
+     "refunded": false,
+     "date": "2026-03-15"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 302.2,
+     "refunded": true,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 700.99,
+     "refunded": true,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 331.73,
+     "refunded": false,
+     "date": "2026-07-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 99.2,
+     "refunded": false,
+     "date": "2026-06-12"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  9\n  Net:     USD 2785.61\n  Refunds: USD 838.61\n  Top rep: ann (USD 1223.32)\nRegion: SOUTH\n  Orders:  9\n  Net:     USD 2263.54\n  Refunds: USD 1350.72\n  Top rep: bob (USD 1028.48)\n----------------------------------------\nTOTAL NET:     USD 5049.15\nTOTAL REFUNDS: USD 2189.33\nREFUND RATE:   30.2%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 25",
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 561.63,
+     "refunded": false,
+     "date": "2026-08-13"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 114.39,
+     "refunded": false,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 470.81,
+     "refunded": false,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 848.64,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 559.53,
+     "refunded": true,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 314.55,
+     "refunded": false,
+     "date": "2026-02-12"
+    }
+   ]
+  },
+  "options": {
+   "width": 55,
+   "showDates": true
+  },
+  "expected": "=======================================================\n                       Report 25\n=======================================================\nRegion: NORTH\n  Orders:  1\n  Net:     VND 114.39\n  Top rep: ann (VND 114.39)\nRegion: SOUTH\n  Orders:  1\n  Net:     VND 314.55\n  Top rep: bob (VND 314.55)\nRegion: OTHER\n  Orders:  4\n  Net:     VND 1881.08\n  Refunds: VND 559.53\n-------------------------------------------------------\nTOTAL NET:     VND 2310.02\nTOTAL REFUNDS: VND 559.53\nREFUND RATE:   19.5%\nPERIOD:        2026-02-12 .. 2026-09-18\n=======================================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 26",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 292.49,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 221.23,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 81.24,
+     "refunded": false,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 170.38,
+     "refunded": false,
+     "date": "2026-07-17"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 199.95,
+     "refunded": false,
+     "date": "2026-03-18"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 454.72,
+     "refunded": false,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 849.34,
+     "refunded": false,
+     "date": "2026-04-17"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 554.25,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 534.21,
+     "refunded": true,
+     "date": "2026-06-10"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 26\n========================================\nRegion: NORTH\n  Orders:  2\n  Net:     USD 1141.83\n  Top rep: ann (USD 849.34)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 221.23\n  Refunds: USD 534.21\n  Top rep: bob (USD 221.23)\nRegion: OTHER\n  Orders:  5\n  Net:     USD 1460.54\n----------------------------------------\nTOTAL NET:     USD 2823.60\nTOTAL REFUNDS: USD 534.21\nREFUND RATE:   15.9%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 27",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 932.64,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 964.31,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 542.72,
+     "refunded": true,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 210.82,
+     "refunded": false,
+     "date": "2026-05-13"
+    }
+   ]
+  },
+  "options": {
+   "width": 57,
+   "showDates": false
+  },
+  "expected": "=========================================================\n                        Report 27\n=========================================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 1175.13\n  Refunds: USD 542.72\n  Top rep: bob (USD 964.31)\nRegion: SOUTH\n  Orders:  1\n  Net:     USD 932.64\n  Top rep: ann (USD 932.64)\n---------------------------------------------------------\nTOTAL NET:     USD 2107.77\nTOTAL REFUNDS: USD 542.72\nREFUND RATE:   20.5%\n=========================================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 35.74,
+     "refunded": false,
+     "date": "2026-09-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 668.73,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 458.78,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 616.51,
+     "refunded": false,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 339.97,
+     "refunded": false,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 408.56,
+     "refunded": false,
+     "date": "2026-04-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 886.09,
+     "refunded": true,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 703.26,
+     "refunded": false,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 434.44,
+     "refunded": false,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 790.44,
+     "refunded": true,
+     "date": "2026-09-11"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 954.57,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 868.81,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 486.75,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 657.09,
+     "refunded": false,
+     "date": "2026-09-14"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 914.06,
+     "refunded": true,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 300.78,
+     "refunded": false,
+     "date": "2026-09-13"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 610.9,
+     "refunded": true,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 353.65,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 192.11,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 895.17,
+     "refunded": false,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 878.22,
+     "refunded": false,
+     "date": "2026-08-16"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  6\n  Net:     USD 3802.47\n  Refunds: USD 886.09\n  Top rep: ann (USD 2238.57)\nRegion: SOUTH\n  Orders:  6\n  Net:     USD 1583.39\n  Refunds: USD 914.06\n  Top rep: dee (USD 759.56)\nRegion: OTHER\n  Orders:  9\n  Net:     USD 3867.28\n  Refunds: USD 1401.34\n----------------------------------------\nTOTAL NET:     USD 9253.14\nTOTAL REFUNDS: USD 3201.49\nREFUND RATE:   25.7%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 29",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 337.89,
+     "refunded": false,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 258.56,
+     "refunded": false,
+     "date": "2026-05-15"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 315.94,
+     "refunded": false,
+     "date": "2026-01-12"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 620.89,
+     "refunded": false,
+     "date": "2026-04-14"
+    }
+   ]
+  },
+  "options": {
+   "width": 59,
+   "showDates": false
+  },
+  "expected": "===========================================================\n                         Report 29\n===========================================================\nRegion: NORTH\n  Orders:  2\n  Net:     USD 596.45\n  Top rep: cy (USD 337.89)\nRegion: SOUTH\n  Orders:  2\n  Net:     USD 936.83\n  Top rep: ann (USD 936.83)\n-----------------------------------------------------------\nTOTAL NET:     USD 1533.28\n===========================================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 30",
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 523.84,
+     "refunded": false,
+     "date": "2026-06-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 840.43,
+     "refunded": false,
+     "date": "2026-04-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 332.11,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 474.57,
+     "refunded": false,
+     "date": "2026-04-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 506.64,
+     "refunded": true,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 297.3,
+     "refunded": false,
+     "date": "2026-04-11"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 400.93,
+     "refunded": false,
+     "date": "2026-06-12"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 545.29,
+     "refunded": false,
+     "date": "2026-07-11"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 993.61,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 129.12,
+     "refunded": false,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 891.91,
+     "refunded": false,
+     "date": "2026-01-16"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 30\n========================================\nRegion: NORTH\n  Orders:  4\n  Net:     VND 2532.27\n  Top rep: ann (VND 1691.84)\nRegion: SOUTH\n  Orders:  7\n  Net:     VND 2896.84\n  Refunds: VND 506.64\n  Top rep: ann (VND 1069.13)\n----------------------------------------\nTOTAL NET:     VND 5429.11\nTOTAL REFUNDS: VND 506.64\nREFUND RATE:   8.5%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 31",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 859.99,
+     "refunded": false,
+     "date": "2026-05-11"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 669.91,
+     "refunded": false,
+     "date": "2026-07-17"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 327.4,
+     "refunded": false,
+     "date": "2026-09-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 761.17,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 108.18,
+     "refunded": true,
+     "date": "2026-08-13"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 254.58,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 154.32,
+     "refunded": false,
+     "date": "2026-02-17"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 403.58,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 428.14,
+     "refunded": false,
+     "date": "2026-09-12"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 812.67,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 100.32,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 595.57,
+     "refunded": false,
+     "date": "2026-08-13"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 318.56,
+     "refunded": false,
+     "date": "2026-03-18"
+    }
+   ]
+  },
+  "options": {
+   "width": 61,
+   "showDates": true
+  },
+  "expected": "=============================================================\n                          Report 31\n=============================================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 2268.23\n  Top rep: cy (USD 859.99)\nRegion: SOUTH\n  Orders:  6\n  Net:     USD 1746.79\n  Refunds: USD 108.18\n  Top rep: bob (USD 1164.75)\nRegion: OTHER\n  Orders:  4\n  Net:     USD 1671.19\n-------------------------------------------------------------\nTOTAL NET:     USD 5686.21\nTOTAL REFUNDS: USD 108.18\nREFUND RATE:   1.9%\nPERIOD:        2026-02-16 .. 2026-09-15\n=============================================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 677.02,
+     "refunded": false,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 70.94,
+     "refunded": false,
+     "date": "2026-08-10"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 489.43,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 789.29,
+     "refunded": false,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 597.79,
+     "refunded": true,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 622.41,
+     "refunded": false,
+     "date": "2026-07-14"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 29.63,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 750.64,
+     "refunded": false,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 620.81,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 224.82,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 182.27,
+     "refunded": false,
+     "date": "2026-03-18"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 680.66,
+     "refunded": false,
+     "date": "2026-05-17"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  3\n  Net:     USD 1656.12\n  Top rep: cy (USD 750.64)\nRegion: SOUTH\n  Orders:  3\n  Net:     USD 1297.83\n  Refunds: USD 597.79\n  Top rep: cy (USD 677.02)\nRegion: OTHER\n  Orders:  6\n  Net:     USD 2183.97\n----------------------------------------\nTOTAL NET:     USD 5137.92\nTOTAL REFUNDS: USD 597.79\nREFUND RATE:   10.4%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 33",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 692.91,
+     "refunded": true,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 858.54,
+     "refunded": true,
+     "date": "2026-09-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 97.47,
+     "refunded": false,
+     "date": "2026-06-14"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 260.19,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 100.59,
+     "refunded": false,
+     "date": "2026-06-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 922.18,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 564.53,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 833.71,
+     "refunded": false,
+     "date": "2026-03-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 43.2,
+     "refunded": false,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 538.16,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 717.23,
+     "refunded": false,
+     "date": "2026-05-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 400.05,
+     "refunded": true,
+     "date": "2026-08-11"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 829.42,
+     "refunded": true,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 671.08,
+     "refunded": false,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 35.57,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 17.45,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 772.28,
+     "refunded": false,
+     "date": "2026-04-13"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 271.33,
+     "refunded": true,
+     "date": "2026-06-18"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 891.36,
+     "refunded": true,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 239.12,
+     "refunded": false,
+     "date": "2026-06-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 411.89,
+     "refunded": false,
+     "date": "2026-01-17"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 927.99,
+     "refunded": false,
+     "date": "2026-03-18"
+    }
+   ]
+  },
+  "options": {
+   "width": 63,
+   "showDates": false
+  },
+  "expected": "===============================================================\n                           Report 33\n===============================================================\nRegion: NORTH\n  Orders:  11\n  Net:     USD 2830.49\n  Refunds: USD 2579.32\n  Top rep: cy (USD 1656.86)\nRegion: SOUTH\n  Orders:  11\n  Net:     USD 4322.15\n  Refunds: USD 1364.29\n  Top rep: bob (USD 1443.36)\n---------------------------------------------------------------\nTOTAL NET:     USD 7152.64\nTOTAL REFUNDS: USD 3943.61\nREFUND RATE:   35.5%\n===============================================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 34",
+   "sales": [
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 524.04,
+     "refunded": false,
+     "date": "2026-03-11"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 392.6,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 670.87,
+     "refunded": false,
+     "date": "2026-02-13"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 468.48,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 36.02,
+     "refunded": false,
+     "date": "2026-09-14"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 559.99,
+     "refunded": false,
+     "date": "2026-06-10"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 801.61,
+     "refunded": false,
+     "date": "2026-02-16"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 995.97,
+     "refunded": false,
+     "date": "2026-03-18"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 468.93,
+     "refunded": false,
+     "date": "2026-08-12"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 746.4,
+     "refunded": false,
+     "date": "2026-06-13"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 802.79,
+     "refunded": false,
+     "date": "2026-04-10"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 994.63,
+     "refunded": false,
+     "date": "2026-01-10"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 921.89,
+     "refunded": false,
+     "date": "2026-04-13"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 385.88,
+     "refunded": false,
+     "date": "2026-08-17"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 802.04,
+     "refunded": true,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 894.88,
+     "refunded": false,
+     "date": "2026-04-14"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 951.44,
+     "refunded": true,
+     "date": "2026-04-16"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 34\n========================================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 894.88\n  Top rep: dee (USD 894.88)\nRegion: SOUTH\n  Orders:  6\n  Net:     USD 3544.90\n  Refunds: USD 951.44\n  Top rep: bob (USD 1361.60)\nRegion: OTHER\n  Orders:  10\n  Net:     USD 5225.20\n  Refunds: USD 802.04\n----------------------------------------\nTOTAL NET:     USD 9664.98\nTOTAL REFUNDS: USD 1753.48\nREFUND RATE:   15.4%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 35",
+   "currency": "VND",
+   "sales": [
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 104.85,
+     "refunded": false,
+     "date": "2026-03-10"
+    },
+    {
+     "region": "east",
+     "rep": "ann",
+     "amount": 572.6,
+     "refunded": false,
+     "date": "2026-01-13"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 297.53,
+     "refunded": true,
+     "date": "2026-04-12"
+    },
+    {
+     "region": "east",
+     "rep": "cy",
+     "amount": 818.75,
+     "refunded": false,
+     "date": "2026-06-15"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 493.88,
+     "refunded": false,
+     "date": "2026-04-14"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 731.46,
+     "refunded": false,
+     "date": "2026-05-16"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 532.89,
+     "refunded": false,
+     "date": "2026-09-11"
+    },
+    {
+     "region": "west",
+     "rep": "bob",
+     "amount": 620.83,
+     "refunded": false,
+     "date": "2026-03-12"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 650.13,
+     "refunded": false,
+     "date": "2026-05-11"
+    }
+   ]
+  },
+  "options": {
+   "width": 65,
+   "showDates": false
+  },
+  "expected": "=================================================================\n                            Report 35\n=================================================================\nRegion: NORTH\n  Orders:  2\n  Net:     VND 731.46\n  Refunds: VND 297.53\n  Top rep: dee (VND 731.46)\nRegion: SOUTH\n  Orders:  1\n  Net:     VND 532.89\n  Top rep: ann (VND 532.89)\nRegion: OTHER\n  Orders:  6\n  Net:     VND 3261.04\n-----------------------------------------------------------------\nTOTAL NET:     VND 4525.39\nTOTAL REFUNDS: VND 297.53\nREFUND RATE:   6.2%\n=================================================================\n"
+ },
+ {
+  "data": {
+   "sales": [
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 344.9,
+     "refunded": true,
+     "date": "2026-05-12"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 579.42,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 99.9,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 282.21,
+     "refunded": false,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 357.49,
+     "refunded": false,
+     "date": "2026-08-18"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 182.37,
+     "refunded": false,
+     "date": "2026-02-18"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 735.86,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 576.33,
+     "refunded": false,
+     "date": "2026-03-14"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 691.76,
+     "refunded": false,
+     "date": "2026-02-17"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 462.55,
+     "refunded": false,
+     "date": "2026-04-18"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 272.23,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 34.24,
+     "refunded": true,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 75.53,
+     "refunded": false,
+     "date": "2026-02-10"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 704.45,
+     "refunded": false,
+     "date": "2026-01-14"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 135.71,
+     "refunded": false,
+     "date": "2026-03-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 446.2,
+     "refunded": false,
+     "date": "2026-01-16"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 225.97,
+     "refunded": false,
+     "date": "2026-09-14"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 588.22,
+     "refunded": false,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 668.37,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 312.53,
+     "refunded": false,
+     "date": "2026-01-18"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 842.96,
+     "refunded": true,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 859.33,
+     "refunded": true,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 740.16,
+     "refunded": false,
+     "date": "2026-03-10"
+    }
+   ]
+  },
+  "expected": "========================================\n              Sales Report\n========================================\nRegion: NORTH\n  Orders:  15\n  Net:     USD 5601.31\n  Refunds: USD 1204.23\n  Top rep: cy (USD 2049.25)\nRegion: SOUTH\n  Orders:  8\n  Net:     USD 2535.95\n  Refunds: USD 877.20\n  Top rep: ann (USD 1844.19)\n----------------------------------------\nTOTAL NET:     USD 8137.26\nTOTAL REFUNDS: USD 2081.43\nREFUND RATE:   20.4%\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 37",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "dee",
+     "amount": 18.43,
+     "refunded": false,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 551.09,
+     "refunded": false,
+     "date": "2026-08-15"
+    },
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 207.42,
+     "refunded": false,
+     "date": "2026-07-10"
+    },
+    {
+     "region": "east",
+     "rep": "dee",
+     "amount": 461.79,
+     "refunded": false,
+     "date": "2026-05-18"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 912.3,
+     "refunded": false,
+     "date": "2026-09-18"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 977.44,
+     "refunded": false,
+     "date": "2026-08-16"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 990.21,
+     "refunded": true,
+     "date": "2026-07-15"
+    },
+    {
+     "region": "north",
+     "rep": "bob",
+     "amount": 273.99,
+     "refunded": false,
+     "date": "2026-03-13"
+    },
+    {
+     "region": "west",
+     "rep": "ann",
+     "amount": 423.67,
+     "refunded": false,
+     "date": "2026-09-10"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 11.87,
+     "refunded": true,
+     "date": "2026-09-17"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 923.63,
+     "refunded": false,
+     "date": "2026-02-12"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 860.33,
+     "refunded": true,
+     "date": "2026-07-16"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 888.85,
+     "refunded": false,
+     "date": "2026-02-11"
+    },
+    {
+     "region": "west",
+     "rep": "cy",
+     "amount": 921.31,
+     "refunded": false,
+     "date": "2026-02-15"
+    },
+    {
+     "region": "south",
+     "rep": "bob",
+     "amount": 712.48,
+     "refunded": true,
+     "date": "2026-07-12"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 72.26,
+     "refunded": false,
+     "date": "2026-07-13"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 62.87,
+     "refunded": false,
+     "date": "2026-05-17"
+    },
+    {
+     "region": "north",
+     "rep": "cy",
+     "amount": 744.72,
+     "refunded": false,
+     "date": "2026-04-16"
+    },
+    {
+     "region": "east",
+     "rep": "bob",
+     "amount": 565.82,
+     "refunded": true,
+     "date": "2026-01-12"
+    },
+    {
+     "region": "west",
+     "rep": "dee",
+     "amount": 948.19,
+     "refunded": false,
+     "date": "2026-06-11"
+    }
+   ]
+  },
+  "options": {
+   "width": 67,
+   "showDates": true
+  },
+  "expected": "===================================================================\n                             Report 37\n===================================================================\nRegion: NORTH\n  Orders:  5\n  Net:     USD 1244.56\n  Refunds: USD 990.21\n  Top rep: cy (USD 744.72)\nRegion: SOUTH\n  Orders:  8\n  Net:     USD 3774.48\n  Refunds: USD 1584.68\n  Top rep: cy (USD 1938.55)\nRegion: OTHER\n  Orders:  7\n  Net:     USD 3368.92\n  Refunds: USD 565.82\n-------------------------------------------------------------------\nTOTAL NET:     USD 8387.96\nTOTAL REFUNDS: USD 3140.71\nREFUND RATE:   27.2%\nPERIOD:        2026-01-12 .. 2026-09-18\n===================================================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 38",
+   "sales": [
+    {
+     "region": "north",
+     "rep": "ann",
+     "amount": 675.63,
+     "refunded": false,
+     "date": "2026-03-14"
+    }
+   ]
+  },
+  "expected": "========================================\n               Report 38\n========================================\nRegion: NORTH\n  Orders:  1\n  Net:     USD 675.63\n  Top rep: ann (USD 675.63)\n----------------------------------------\nTOTAL NET:     USD 675.63\n========================================\n"
+ },
+ {
+  "data": {
+   "title": "Report 39",
+   "sales": [
+    {
+     "region": "south",
+     "rep": "ann",
+     "amount": 122.71,
+     "refunded": false,
+     "date": "2026-02-14"
+    },
+    {
+     "region": "south",
+     "rep": "dee",
+     "amount": 298.52,
+     "refunded": false,
+     "date": "2026-06-11"
+    },
+    {
+     "region": "south",
+     "rep": "cy",
+     "amount": 232.02,
+     "refunded": false,
+     "date": "2026-06-10"
+    }
+   ]
+  },
+  "options": {
+   "width": 69,
+   "showDates": false
+  },
+  "expected": "=====================================================================\n                              Report 39\n=====================================================================\nRegion: SOUTH\n  Orders:  3\n  Net:     USD 653.25\n  Top rep: dee (USD 298.52)\n---------------------------------------------------------------------\nTOTAL NET:     USD 653.25\n=====================================================================\n"
+ }
+]

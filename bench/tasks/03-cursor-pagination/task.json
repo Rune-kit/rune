@@ -1,0 +1,6 @@
+{
+  "id": "03-cursor-pagination",
+  "title": "Cursor pagination",
+  "difficulty": "Med",
+  "prompt": "listPosts in src/posts.js uses page/offset pagination, which skips and duplicates posts when new posts arrive while a client is paging. Replace it with cursor pagination:\n- signature: listPosts(store, { limit = 20, cursor } = {}) returning { items, nextCursor }\n- order: newest first by createdAt, ties broken by id descending\n- nextCursor is an opaque string (clients must not need to parse it); null on the last page\n- limit is clamped to 1..100\n- a malformed cursor throws the exported InvalidCursorError\nPaging through everything must return every post exactly once, even if new posts are inserted between page requests."
+}

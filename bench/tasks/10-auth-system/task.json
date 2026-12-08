@@ -1,0 +1,6 @@
+{
+  "id": "10-auth-system",
+  "title": "Full auth system",
+  "difficulty": "Complex",
+  "prompt": "Implement createAuth in src/auth.js (a stub today) using only node:crypto. createAuth({ now = Date.now } = {}) returns:\n- register(email, password): emails are case-insensitive and trimmed; password must be at least 10 characters; duplicate email → throws AuthError with code 'EMAIL_TAKEN'; weak password → code 'WEAK_PASSWORD'. Store only a salted scrypt hash (never the password).\n- login(email, password) → { token, expiresAt }: token is 32 random bytes as hex; sessions last 24 hours. Wrong email or password → AuthError code 'INVALID_CREDENTIALS' (same code for both). After 5 consecutive failed logins for an account it is locked for 15 minutes (code 'LOCKED', even with the right password); a successful login resets the counter.\n- authenticate(token) → { email } for a live session, null otherwise (unknown, expired or logged out).\n- logout(token) ends the session.\n- the returned object also exposes `_users`, a Map (normalised email → stored record) that tests use to inspect storage.\nCompare hashes in constant time."
+}
