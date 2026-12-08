@@ -1,51 +1,87 @@
 // Rune Auto-Format Hook
-// PostToolUse hook on Edit/Write — runs Prettier on JS/TS files after modification
+// PostToolUse hook on Edit/Write/apply_patch — runs the project's own Prettier on the edited file.
 //
-// Only runs if Prettier is available in the project.
-// Silent pass-through if not applicable.
+// Runs only when the project opted into Prettier: a local node_modules/.bin/prettier AND a
+// Prettier config (.prettierrc*, prettier.config.*, or a "prettier" key in package.json).
+// Never downloads Prettier (no bare `npx`), never formats a project that did not ask for it.
+//
+// Input: the hook payload on stdin (Claude Code, Codex, Grok); CLAUDE_TOOL_INPUT is a legacy
+// fallback. Reading only that env var made this hook a silent no-op on stdin runtimes.
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 const { captureConsole } = require('../lib/hook-output.cjs');
-const path = require('path');
+const { readHookInput } = require('../lib/hook-stdin.cjs');
 
 captureConsole('PostToolUse');
 
-const input = JSON.parse(process.env.CLAUDE_TOOL_INPUT || '{}');
-const filePath = input.file_path || input.filePath || '';
+const IS_WIN = process.platform === 'win32';
+const FORMATTABLE = /\.(js|jsx|mjs|cjs|ts|tsx|json|css|scss|md|html|yaml|yml)$/i;
+const CONFIGS = [
+  '.prettierrc',
+  '.prettierrc.json',
+  '.prettierrc.yaml',
+  '.prettierrc.yml',
+  '.prettierrc.js',
+  '.prettierrc.cjs',
+  '.prettierrc.mjs',
+  '.prettierrc.toml',
+  'prettier.config.js',
+  'prettier.config.cjs',
+  'prettier.config.mjs',
+];
 
-// Only format JS/TS/JSON/CSS files
-if (!/\.(js|jsx|ts|tsx|json|css|scss|md|html|yaml|yml)$/i.test(filePath)) {
-  process.exit(0);
+function editedFiles(data) {
+  let input = data && typeof data.tool_input === 'object' && data.tool_input ? data.tool_input : null;
+  if (!input) {
+    try {
+      input = JSON.parse(process.env.CLAUDE_TOOL_INPUT || '{}');
+    } catch {
+      input = {};
+    }
+  }
+  const files = [];
+  const direct = input.file_path || input.filePath || input.path;
+  if (typeof direct === 'string' && direct) files.push(direct);
+  const patch = typeof input.command === 'string' ? input.command : '';
+  for (const m of patch.matchAll(/^\*\*\* (?:Update|Add) File: (.+)$/gm)) files.push(m[1].trim());
+  const cwd = (data && data.cwd) || process.cwd();
+  return [...new Set(files)].map((f) => path.resolve(cwd, f));
 }
 
-// Check if file exists and is within a project with Prettier
-const dir = path.dirname(filePath);
-
-// Try to find prettier in the project
-let hasPrettier = false;
-try {
-  execSync('npx prettier --version', { cwd: dir, encoding: 'utf-8', stdio: 'pipe', timeout: 5000 });
-  hasPrettier = true;
-} catch {
-  // No Prettier available — skip silently
+/** Nearest dir (walking up) that has both a local prettier bin and a prettier config. */
+function prettierRoot(file) {
+  let dir = path.dirname(file);
+  for (let i = 0; i < 40; i++) {
+    const bin = path.join(dir, 'node_modules', '.bin', IS_WIN ? 'prettier.cmd' : 'prettier');
+    if (fs.existsSync(bin)) {
+      let configured = CONFIGS.some((c) => fs.existsSync(path.join(dir, c)));
+      if (!configured) {
+        try {
+          configured = 'prettier' in JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'));
+        } catch {}
+      }
+      return configured ? { dir, bin } : null;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+  return null;
 }
 
-if (!hasPrettier) {
-  process.exit(0);
+const { data } = readHookInput();
+for (const file of editedFiles(data)) {
+  if (!FORMATTABLE.test(file) || !fs.existsSync(file)) continue;
+  const root = prettierRoot(file);
+  if (!root) continue;
+  try {
+    // .cmd shims need a shell on Windows; quote the path so spaces survive it.
+    const target = IS_WIN ? `"${file}"` : file;
+    execFileSync(root.bin, ['--write', target], { cwd: root.dir, stdio: 'pipe', timeout: 10_000, shell: IS_WIN });
+  } catch (e) {
+    console.log(`[Rune auto-format] Prettier failed on ${path.basename(file)}: ${String(e.message).split('\n')[0]}`);
+  }
 }
-
-// Run Prettier on the file
-try {
-  execSync(`npx prettier --write "${filePath}"`, {
-    cwd: dir,
-    encoding: 'utf-8',
-    stdio: 'pipe',
-    timeout: 10000,
-  });
-  // Silent success — formatted files are seamless
-} catch (e) {
-  // Prettier failed — non-critical, just warn
-  console.log(`[Rune auto-format] Prettier failed on ${path.basename(filePath)}: ${e.message.split('\n')[0]}`);
-}
-
 process.exit(0);

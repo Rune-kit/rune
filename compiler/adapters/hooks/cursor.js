@@ -49,7 +49,13 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { summarizeRuneHooks } from '../../commands/hooks/merge.js';
-import { DISPATCH_CMD, isRuneManaged, SETTINGS_REL_PATH, WIRED_SKILLS } from '../../commands/hooks/presets.js';
+import {
+  DISPATCH_CMD,
+  isRuneManaged,
+  SETTINGS_REL_PATH,
+  STOP_GATE_TIMEOUT_SECONDS,
+  WIRED_SKILLS,
+} from '../../commands/hooks/presets.js';
 import {
   hookEntries,
   platformEntries,
@@ -118,9 +124,10 @@ export function buildCursorPreset(preset) {
     const command = `${DISPATCH_CMD} ${skill} --format cursor${flag}`;
     const entry = { command };
     if (matcher) entry.matcher = matcher;
-    entry.timeout = HOOK_TIMEOUT_SECONDS;
+    const timeout = skill === 'completion-gate' ? STOP_GATE_TIMEOUT_SECONDS : HOOK_TIMEOUT_SECONDS;
+    entry.timeout = timeout;
     // Matcher-group view of the same entry, for Grok Build (see header).
-    entry.hooks = [{ type: 'command', command, timeout: HOOK_TIMEOUT_SECONDS }];
+    entry.hooks = [{ type: 'command', command, timeout }];
     (hooks[event] ||= []).push(entry);
   }
   return hooks;

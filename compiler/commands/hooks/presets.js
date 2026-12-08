@@ -15,6 +15,13 @@ import { readFileSync } from 'node:fs';
 
 export const RUNE_MANAGED_SIGNATURE = 'rune hook-dispatch';
 
+/**
+ * The completion-gate Stop hook runs the project's typecheck/lint/test
+ * (compiler/lib/verify-checks.js), so it needs far more than the 30–60s a
+ * runtime gives a hook by default. 600s covers the checks' own 540s budget.
+ */
+export const STOP_GATE_TIMEOUT_SECONDS = 600;
+
 /** Shared relative path to avoid per-file duplication. */
 export const SETTINGS_REL_PATH = '.claude/settings.json';
 
@@ -132,6 +139,7 @@ export function buildPreset(preset) {
               type: 'command',
               command: `${DISPATCH_CMD} completion-gate${flag}`,
               async: false,
+              timeout: STOP_GATE_TIMEOUT_SECONDS,
             },
           ],
         },

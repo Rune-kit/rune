@@ -26,7 +26,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DISPATCH_CMD } from '../../commands/hooks/presets.js';
+import { DISPATCH_CMD, STOP_GATE_TIMEOUT_SECONDS } from '../../commands/hooks/presets.js';
 import {
   hookEntries,
   platformEntries,
@@ -101,7 +101,7 @@ export function buildAntigravityPreset(preset) {
     const handler = {
       type: 'command',
       command: `${DISPATCH_CMD} ${skill} --format antigravity --event ${event}${flag}`,
-      timeout: HOOK_TIMEOUT_SECONDS,
+      timeout: skill === 'completion-gate' ? STOP_GATE_TIMEOUT_SECONDS : HOOK_TIMEOUT_SECONDS,
     };
     out[`${RUNE_PREFIX}${skill}`] = {
       [event]: TOOL_EVENTS.has(event) ? [{ matcher, hooks: [handler] }] : [handler],

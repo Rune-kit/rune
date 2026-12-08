@@ -341,3 +341,105 @@ describe('dispatchHook', () => {
     assert.match(gentle.stderr, /would block/);
   });
 });
+
+// --- completion-gate runs the project's checks (compiler/lib/verify-checks.js) ---
+
+describe('completion-gate: project checks at Stop', () => {
+  const PASS = "import { test } from 'node:test';\ntest('ok', () => {});\n";
+  const FAIL =
+    "import { test } from 'node:test';\nimport assert from 'node:assert';\ntest('bad', () => assert.strictEqual(1, 2));\n";
+
+  function repo(testBody) {
+    process.env.RUNE_CHECKS_STATE_DIR = mkdtempSync(path.join(os.tmpdir(), 'rune-gate-state-'));
+    const root = mkdtempSync(path.join(os.tmpdir(), 'rune-gate-checks-'));
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    mkdirSync(path.join(root, '.rune'));
+    writeFileSync(path.join(root, 'a.test.mjs'), testBody);
+    writeFileSync(
+      path.join(root, '.rune', 'checks.json'),
+      JSON.stringify({ checks: [{ name: 'test', kind: 'test', run: [process.execPath, '--test', 'a.test.mjs'] }] }),
+    );
+    return root;
+  }
+
+  const stop = (extra = {}) => JSON.stringify({ hook_event_name: 'Stop', ...extra });
+
+  test('green checks → exit 0 with the evidence line', async () => {
+    const io = makeIO({ stdinData: stop(), cwd: repo(PASS) });
+    assert.strictEqual(await dispatchHook(['completion-gate'], io), 0);
+    assert.match(JSON.parse(io.getOut()).systemMessage, /checks green on this tree \(1 ran\)[\s\S]*✓ test/);
+  });
+
+  test('strict + red → blocks the stop once (exit 2, failing output on stderr)', async () => {
+    const cwd = repo(FAIL);
+    const io = makeIO({ stdinData: stop(), cwd });
+    assert.strictEqual(await dispatchHook(['completion-gate'], io), 2);
+    assert.match(io.getErr(), /checks are RED/);
+    // Node 18/20 print TAP ("expected: 2"), Node 22+ the spec reporter ("1 !== 2").
+    assert.match(io.getErr(), /1 !== 2|expected: 2/);
+    const log = readFileSync(path.join(cwd, GATE_LOG_REL), 'utf-8').trim().split('\n').map(JSON.parse);
+    assert.strictEqual(log.at(-1).outcome, 'blocked');
+    assert.deepStrictEqual(log.at(-1).checks, [{ name: 'test', status: 'fail', count: 1 }]);
+  });
+
+  test('loop guard: the same red tree is not blocked twice', async () => {
+    const cwd = repo(FAIL);
+    assert.strictEqual(await dispatchHook(['completion-gate'], makeIO({ stdinData: stop(), cwd })), 2);
+    const again = makeIO({ stdinData: stop(), cwd });
+    assert.strictEqual(await dispatchHook(['completion-gate'], again), 0);
+    assert.match(JSON.parse(again.getOut()).systemMessage, /not blocking again for this tree \(loop guard\)/);
+  });
+
+  test('loop guard: stop_hook_active never blocks, still reports red', async () => {
+    const io = makeIO({ stdinData: stop({ stop_hook_active: true }), cwd: repo(FAIL) });
+    assert.strictEqual(await dispatchHook(['completion-gate'], io), 0);
+    assert.match(JSON.parse(io.getOut()).systemMessage, /still RED/);
+  });
+
+  test('a changed tree after a block can be blocked again', async () => {
+    const cwd = repo(FAIL);
+    assert.strictEqual(await dispatchHook(['completion-gate'], makeIO({ stdinData: stop(), cwd })), 2);
+    writeFileSync(path.join(cwd, 'a.test.mjs'), `${FAIL}// still wrong\n`);
+    assert.strictEqual(await dispatchHook(['completion-gate'], makeIO({ stdinData: stop(), cwd })), 2);
+  });
+
+  test('gentle + red → never blocks, shows the red results, logs "bypassed"', async () => {
+    const cwd = repo(FAIL);
+    const io = makeIO({ stdinData: stop(), cwd });
+    assert.strictEqual(await dispatchHook(['completion-gate', '--gentle'], io), 0);
+    assert.match(io.getErr(), /would block \(strict preset\)/);
+    assert.match(JSON.parse(io.getOut()).systemMessage, /checks are RED/);
+    const log = readFileSync(path.join(cwd, GATE_LOG_REL), 'utf-8').trim().split('\n').map(JSON.parse);
+    assert.strictEqual(log.at(-1).outcome, 'bypassed');
+  });
+
+  test('gentle does not arm the loop guard (strict still blocks that tree later)', async () => {
+    const cwd = repo(FAIL);
+    await dispatchHook(['completion-gate', '--gentle'], makeIO({ stdinData: stop(), cwd }));
+    assert.strictEqual(await dispatchHook(['completion-gate'], makeIO({ stdinData: stop(), cwd })), 2);
+  });
+
+  test('RUNE_CHECKS=0 restores the reminder-only advisory', async () => {
+    process.env.RUNE_CHECKS = '0';
+    try {
+      const io = makeIO({ stdinData: stop(), cwd: repo(FAIL) });
+      assert.strictEqual(await dispatchHook(['completion-gate'], io), 0);
+      assert.match(JSON.parse(io.getOut()).systemMessage, /uncommitted change/);
+    } finally {
+      delete process.env.RUNE_CHECKS;
+    }
+  });
+
+  test('cursor stop: a block continues the agent with followup_message (exit 0)', async () => {
+    const io = makeIO({ stdinData: JSON.stringify({ hook_event_name: 'stop' }), cwd: repo(FAIL) });
+    assert.strictEqual(await dispatchHook(['completion-gate', '--format', 'cursor'], io), 0);
+    assert.match(JSON.parse(io.getOut()).followup_message, /checks are RED/);
+  });
+
+  test('antigravity Stop stays advisory ({"decision":"allow"})', async () => {
+    const io = makeIO({ stdinData: '{}', cwd: repo(FAIL) });
+    assert.strictEqual(await dispatchHook(['completion-gate', '--format', 'antigravity', '--event', 'Stop'], io), 0);
+    assert.deepStrictEqual(JSON.parse(io.getOut()), { decision: 'allow' });
+    assert.match(io.getErr(), /checks are RED/);
+  });
+});

@@ -144,6 +144,8 @@ Before validating claims, audit the agent's tool call pattern for execution loop
 
 ### Step 2 — Match Evidence
 
+**Mechanical evidence first.** When the project has checks, run `rune verify --checks` (or read the completion-gate Stop hook's result already in context) and use its per-check lines as the evidence for "tests pass" / "lint clean" / "types clean". It reports how many tests ran, skips missing tools instead of passing them, and fails a suite that ran zero tests. A red `--checks` result outranks any prose claim: the claim is FAIL. Under the `strict` hook preset a red tree already blocked the stop once — do not try to talk past it.
+
 For each claim, look for corresponding evidence in the conversation context:
 
 | Claim Type | Required Evidence | Where to Find |

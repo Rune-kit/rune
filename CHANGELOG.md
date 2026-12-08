@@ -3,6 +3,17 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **`rune verify --checks`** runs the project's own typecheck, lint and test commands, detected from `package.json` (npm/pnpm/yarn/bun), Python (ruff, mypy, pytest), Go (`go vet`, `go test`) and Rust (`cargo clippy`, `cargo test`), or set in `.rune/checks.json`. A tool that isn't installed is reported as SKIP, never as a pass. A test command that exits 0 after running zero tests is a FAIL. Results are cached per working-tree hash, computed through a throwaway git index (your index is never touched, `.rune/` is excluded). Exit 0 green, 2 red.
+
+### Changed
+- **completion-gate now runs the checks instead of only reminding.** At the end of a turn with uncommitted changes, the Stop hook runs `rune verify --checks` and puts the per-check result in front of the agent. Under `--preset strict` a red result blocks the stop, at most once per working tree: when the runtime reports `stop_hook_active`, or the tree is one it already blocked, the agent gets an advisory instead, so the hook can't loop. `gentle` (the default) never blocks and still shows the red results; its would-be blocks are logged as `bypassed`. On Cursor a block continues the agent with `followup_message`; Antigravity stays advisory. If no checks are detected you get the old reminder. `RUNE_CHECKS=0` turns the checks off. The Stop hook is installed with a 600 s timeout, and each check gets 300 s (540 s total), with a timeout reported as a timeout.
+
+### Fixed
+- **The typecheck and auto-format hooks read the hook payload from stdin.** They used to read only `CLAUDE_TOOL_INPUT`. On runtimes that send the payload on stdin they never saw a file path and silently did nothing. typecheck now covers TypeScript (local `tsc`, never downloaded), Python (pyright or mypy when configured) and Go (`go vet`). It takes paths from Codex `apply_patch` payloads too, lists the edited file's errors first, and returns them as `additionalContext` so the model sees them. auto-format runs only the project's local Prettier, and only when the project has a Prettier config. It no longer invokes bare `npx prettier`, which could download Prettier, and it no longer builds a shell command from the file name.
+
 ## [2.36.0] - 2026-12-04
 
 "Console" — Rune Business gets a management console (`rune console`, `rune serve --console`, a public sample page), OpenCode 2 is compiled natively, builds are reproducible (manifests, config explain, golden tests), and `rune serve` is hardened (proxy rate limits, flaky-tunnel retries).

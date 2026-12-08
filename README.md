@@ -310,10 +310,10 @@ deploy ─emit:deploy.complete───→ watchdog
 | PreToolUse(Bash) | sentinel | Before shell commands (catches `git commit`, secrets) |
 | PostToolUse(Edit\|Write) | dependency-doctor | After dependency manifest edits |
 | PostToolUse(MCP, WebFetch) | quarantine | Marks untrusted external content as data, not instructions |
-| Stop | completion-gate | End of session — reminds the agent about uncommitted changes and unverified claims |
+| Stop | completion-gate | End of a turn with uncommitted changes — runs the project's own typecheck / lint / test (`rune verify --checks`) and puts the real result in front of the agent |
 | PreToolUse(all) | context-watch | Warns at 80 / 120 tool calls; the first red warning carries a one-line Pro tip (`RUNE_PRO_HINT=0` hides it) |
 
-**What actually blocks.** Only two gates can stop a tool call: **preflight** (reading or writing private keys and certificates) and **sentinel** (a `git commit` that would add secrets). In the Claude Code and Grok Build plugins they always block; with `rune hooks install` they block under `--preset strict` and only warn under `--preset gentle` (the default). dependency-doctor, quarantine, completion-gate and context-watch are advisory everywhere — they add context for the agent but never deny a call. On runtimes without hooks, the same rules ship as written constraints the model is asked to follow; nothing enforces them.
+**What actually blocks.** Two gates can stop a tool call: **preflight** (reading or writing private keys and certificates) and **sentinel** (a `git commit` that would add secrets). In the Claude Code and Grok Build plugins they always block; with `rune hooks install` they block under `--preset strict` and only warn under `--preset gentle` (the default). With `rune hooks install --preset strict`, **completion-gate** can also stop a turn from ending: when the project's checks are red it blocks once per working tree (a loop guard keeps it from blocking the same tree twice). dependency-doctor, quarantine and context-watch are advisory everywhere — they add context for the agent but never deny a call. On runtimes without hooks, the same rules ship as written constraints the model is asked to follow; nothing enforces them.
 
 ```bash
 npx @rune-kit/rune setup                       # interactive: scope, runtime, tiers
