@@ -29,7 +29,9 @@ const HOOK_GUARD = 'When a skill or a hook is added, run skill-content-guard bef
 test('a user prohibition survives compaction', () => {
   const gate = gateWith(context, PROHIBITION);
   assert.ok(
-    gate.includes('Copy each user "do not" into the summary as its own line before the summary replaces the transcript.'),
+    gate.includes(
+      'Copy each user "do not" into the summary as its own line before the summary replaces the transcript.',
+    ),
     'each user do-not must be its own summary line',
   );
   assert.ok(
@@ -41,17 +43,16 @@ test('a user prohibition survives compaction', () => {
     'a prohibition the user did not state must not be invented',
   );
   assert.ok(
-    context.includes('**What survives compaction**: Task description, file paths mentioned, key decisions, plan reference, current phase, and each user prohibition.'),
+    context.includes(
+      '**What survives compaction**: Task description, file paths mentioned, key decisions, plan reference, current phase, and each user prohibition.',
+    ),
     'the survive list must name user prohibitions',
   );
   assert.ok(
     context.includes('MUST copy each user prohibition into the compaction summary before it replaces the transcript'),
     'constraint must carry the same gate',
   );
-  assert.ok(
-    context.includes('User prohibition dropped by compaction'),
-    'sharp edge must name the failure',
-  );
+  assert.ok(context.includes('User prohibition dropped by compaction'), 'sharp edge must name the failure');
   assert.ok(!context.includes('version: "1.3.0"'), 'version must leave 1.3.0');
   assert.ok(context.includes('version: "1.4.0"'), 'version must be 1.4.0');
 });
