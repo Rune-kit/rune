@@ -7,6 +7,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { HOOK_TIMEOUT_SECONDS } from '../adapters/hooks/grok.js';
 import { installHooks } from '../commands/hooks/install.js';
+import { STOP_GATE_TIMEOUT_SECONDS } from '../commands/hooks/presets.js';
 import { hookStatus } from '../commands/hooks/status.js';
 import { uninstallHooks } from '../commands/hooks/uninstall.js';
 
@@ -54,7 +55,8 @@ describe('Grok Build hooks adapter', () => {
         for (const hook of group.hooks) {
           for (const k of Object.keys(hook)) assert.ok(DOCUMENTED_HOOK_KEYS.has(k), `undocumented key ${k}`);
           assert.strictEqual(hook.type, 'command');
-          assert.strictEqual(hook.timeout, HOOK_TIMEOUT_SECONDS);
+          const expected = event === 'Stop' || event === 'stop' ? STOP_GATE_TIMEOUT_SECONDS : HOOK_TIMEOUT_SECONDS;
+          assert.strictEqual(hook.timeout, expected);
         }
       }
     }

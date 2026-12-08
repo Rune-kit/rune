@@ -8,11 +8,26 @@ rune verify --junk        [--staged|--base <ref>] [--json]
 rune verify --lints       [--staged|--base <ref>] [--json]
 rune verify --reflect     [--findings <file>] [--json]
 rune verify --oracle <cmd|url|fixtures-dir> [--candidate <cmd|url>] [--corpus <dir>] [--baseline <file>] [--json]
+rune verify --checks [--no-cache] [--json]
 ```
 
-`--integrity`, `--junk`, `--lints`, and `--reflect` can be combined. `--oracle` is exclusive. Exit **0** when clean or warnings-only, **2** on a high-severity finding (the same code a strict hook uses to BLOCK), **1** for usage or runner errors.
+`--integrity`, `--junk`, `--lints`, and `--reflect` can be combined. `--oracle` and `--checks` are exclusive. Exit **0** when clean or warnings-only, **2** on a high-severity finding (the same code a strict hook uses to BLOCK), **1** for usage or runner errors.
 
 `--staged` / `--base` have the same meaning as in the test-integrity gate: the index vs HEAD, or the worktree+index vs a ref. The default is the worktree+index vs HEAD.
+
+## `--checks` — the project's own typecheck / lint / test
+
+Detects and runs the commands the project already has, the same ones the completion-gate Stop hook runs:
+
+| Project | Checks |
+|---|---|
+| `.rune/checks.json` | `{ "checks": [{ "name": "test", "kind": "test", "run": "make test" }], "timeoutMs": 300000 }` replaces detection; `{ "enabled": false }` turns checks off |
+| `package.json` | `typecheck` / `type-check` / `check-types` / `types` / `tsc` script (else local `tsc --noEmit` when `tsconfig.json` exists), `lint`, `test` (npm's placeholder ignored); npm, pnpm, yarn or bun from the lockfile |
+| Python | `ruff check .` (`[tool.ruff]` / `ruff.toml`), `mypy .` (`[tool.mypy]` / `mypy.ini`), `python -m pytest -q` when tests exist |
+| Go | `go vet ./...`, `go test ./...` |
+| Rust | `cargo clippy -- -D warnings` (when installed), `cargo test` |
+
+A tool that is not installed is **SKIP** with the reason, never a pass. A test command that exits 0 after running **zero** tests is a **FAIL** — a zero is only evidence once the instrument is shown live. Results are cached by a hash of the working tree (computed through a throwaway git index, so your real index is untouched; `.rune/` is excluded), so an unchanged tree never re-runs; `--no-cache` forces a run. Exit **0** green, **2** red.
 
 ## `--integrity` — test-diff weakening
 

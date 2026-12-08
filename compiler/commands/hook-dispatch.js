@@ -17,7 +17,9 @@
  *                       + junk-match + lints   (same checks on the staged diff)
  *   quarantine        → hooks/quarantine       (advisory: untrusted MCP / web / upload content)
  *   dependency-doctor → built-in               (advisory: a dependency manifest was edited)
- *   completion-gate   → built-in               (advisory: uncommitted changes at turn end — verify first)
+ *   completion-gate   → built-in               (turn end with uncommitted changes: run the project's own
+ *                                               typecheck/lint/test via compiler/lib/verify-checks.js;
+ *                                               red → BLOCK the stop once per tree in strict, advisory in gentle)
  *
  * Presets:
  *   - strict: a BLOCK verdict blocks — exit 2 (Claude Code, Codex, Cursor,
@@ -25,8 +27,12 @@
  *     runtime's deny JSON where it has one.
  *   - gentle (`--gentle`): never blocks — a would-be BLOCK is reported as an
  *     advisory on stderr and the call goes through.
- *   Only preflight and sentinel can block. quarantine, dependency-doctor and
- *   completion-gate are advisory in both presets (a blocking Stop hook loops).
+ *   preflight, sentinel and completion-gate can block. quarantine and
+ *   dependency-doctor are advisory in both presets. completion-gate blocks a
+ *   stop at most once per working tree: when the runtime reports
+ *   `stop_hook_active`, or the tree is the one it already blocked, the red
+ *   result is reported as an advisory instead (a Stop hook that always blocks
+ *   loops forever).
  *
  * Output contract (`--format`):
  *   - claude (default; also Codex and Grok Build `.grok/hooks`): the gate's own
@@ -56,12 +62,20 @@
  *   - Unknown skills fail closed (error in strict, warn in gentle)
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runJunkForEvent } from '../lib/junk-match.js';
 import { runIntegrityForEvent } from '../lib/test-integrity.js';
+import {
+  changedFiles,
+  failureDetail,
+  readState,
+  runChecks,
+  summarizeChecks,
+  writeState,
+} from '../lib/verify-checks.js';
 import { runLintsForEvent } from '../lib/verify-lints.js';
 import { WIRED_SKILLS } from './hooks/presets.js';
 
@@ -80,7 +94,7 @@ export const SKILL_SCRIPTS = Object.freeze({
 });
 
 /** Skills whose verdict may block (strict preset only). */
-export const BLOCKING_SKILLS = Object.freeze(new Set(['preflight', 'sentinel']));
+export const BLOCKING_SKILLS = Object.freeze(new Set(['preflight', 'sentinel', 'completion-gate']));
 
 /** Dependency manifests that dependency-doctor watches. */
 const MANIFESTS = new Set([
@@ -242,22 +256,64 @@ function dependencyGate(event) {
   );
 }
 
-/** completion-gate: uncommitted source changes at turn end → verify before claiming done. */
-function completionGate(event, cwd) {
-  if (event.stop_hook_active) return { status: 0, stdout: '', stderr: '' };
-  let changed = [];
-  try {
-    changed = execFileSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf-8', timeout: 5000 })
-      .split('\n')
-      .filter(Boolean);
-  } catch {
-    return { status: 0, stdout: '', stderr: '' };
-  }
-  if (changed.length === 0) return { status: 0, stdout: '', stderr: '' };
+/** Pre-checks behaviour: uncommitted changes → remind to verify. */
+function legacyCompletionAdvisory(changed) {
   return advisoryEnvelope(
     'Stop',
     `[Rune completion-gate] ${changed.length} uncommitted change(s). Before calling this done: run the tests/build (rune:verification) and show the evidence.`,
   );
+}
+
+/**
+ * completion-gate: at turn end with uncommitted changes, run the project's own
+ * checks (cached per tree). Green → evidence line. Red → status 2 (blocks in
+ * strict, reported as "would block" in gentle) unless the loop guard applies:
+ * the runtime says this stop was already continued by a hook
+ * (`stop_hook_active`), or this exact tree was already blocked once.
+ * `RUNE_CHECKS=0` restores the reminder-only behaviour.
+ */
+export function completionGate(event, cwd, { gentle = false, env = process.env } = {}) {
+  const silent = { status: 0, stdout: '', stderr: '' };
+  const changed = changedFiles(cwd);
+  if (!changed || changed.length === 0) return silent;
+  if (env.RUNE_CHECKS === '0') return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed);
+
+  let result;
+  try {
+    result = runChecks(cwd, { env });
+  } catch (err) {
+    return { status: null, stdout: '', stderr: '', error: `checks crashed: ${err.message}` };
+  }
+  if (!result.enabled || result.checks.length === 0) {
+    return event.stop_hook_active ? silent : legacyCompletionAdvisory(changed);
+  }
+  const summary = summarizeChecks(result);
+  const checks = result.checks.map((c) => ({
+    name: c.name,
+    status: c.status,
+    ...(c.count != null ? { count: c.count } : {}),
+  }));
+  if (result.ok) {
+    const gate = advisoryEnvelope(
+      'Stop',
+      `[Rune completion-gate] checks green on this tree (${result.ran} ran):\n${summary}`,
+    );
+    return { ...gate, checks };
+  }
+
+  const detail = failureDetail(result);
+  const state = readState(cwd);
+  const alreadyBlocked = Boolean(result.tree) && state.blockedTree === result.tree;
+  if (event.stop_hook_active || alreadyBlocked) {
+    const gate = advisoryEnvelope(
+      'Stop',
+      `[Rune completion-gate] checks are still RED — not blocking again for this tree (loop guard). Do not report this as done:\n${summary}`,
+    );
+    return { ...gate, checks, loopGuard: true };
+  }
+  if (!gentle && result.tree) writeState(cwd, { ...readState(cwd), blockedTree: result.tree });
+  const reason = `[Rune completion-gate] checks are RED on the current tree — fix them (or say plainly what is still failing) before calling this done:\n${summary}${detail ? `\n${detail}` : ''}`;
+  return { status: 2, stdout: `${JSON.stringify({ systemMessage: reason })}\n`, stderr: reason, checks };
 }
 
 function crash(gate) {
@@ -305,7 +361,7 @@ function runVerifyGates(event, cwd) {
   );
 }
 
-function runGate(skill, event, cwd) {
+function runGate(skill, event, cwd, opts = {}) {
   if (skill === 'preflight') {
     return mergeGates(runScriptGate(SKILL_SCRIPTS.preflight, event, cwd), runVerifyGates(event, cwd));
   }
@@ -314,7 +370,7 @@ function runGate(skill, event, cwd) {
   }
   if (SKILL_SCRIPTS[skill]) return runScriptGate(SKILL_SCRIPTS[skill], event, cwd);
   if (skill === 'dependency-doctor') return dependencyGate(event);
-  if (skill === 'completion-gate') return completionGate(event, cwd);
+  if (skill === 'completion-gate') return completionGate(event, cwd, opts);
   return { status: 0, stdout: '', stderr: '' };
 }
 
@@ -334,6 +390,29 @@ export function translate({ skill, format, gentle, eventName, gate }) {
 
   const blocked = gate.status === 2 && BLOCKING_SKILLS.has(skill);
   const reason = (gate.stderr.trim() || envelopeText(gate.stdout) || `${skill} blocked this action`).trim();
+
+  const isStop = eventName === 'Stop' || eventName === 'stop';
+  if (blocked && !gentle && isStop) {
+    // A blocked stop = "keep working". Claude Code / Codex / Grok / OpenCode: exit 2 with the
+    // reason on stderr. Cursor's stop hook cannot fail the turn; it continues the agent with a
+    // follow_up message instead. Antigravity has no continue contract, so it stays advisory.
+    out.blocked = true;
+    if (format === 'cursor') {
+      out.stdout = `${JSON.stringify({ followup_message: reason })}\n`;
+    } else if (format === 'antigravity') {
+      out.blocked = false;
+      out.stdout = passThroughOutput(format, eventName);
+      out.stderr = `${reason}\n`;
+    } else if (format === 'gemini') {
+      out.code = 2;
+      out.stderr = `${reason}\n`;
+      out.stdout = `${JSON.stringify({ decision: 'deny', reason })}\n`;
+    } else {
+      out.code = 2;
+      out.stderr = `${reason}\n`;
+    }
+    return out;
+  }
 
   if (blocked && !gentle) {
     out.code = 2;
@@ -358,6 +437,10 @@ export function translate({ skill, format, gentle, eventName, gate }) {
   if (blocked && gentle) {
     out.stderr = `rune-hook: ${skill} [advisory] would block (strict preset): ${reason}\n`;
     out.stdout = passThroughOutput(format, eventName);
+    // The red check results are the point of the advisory — show them where the runtime shows text.
+    const envelope = parseJson(gate.stdout);
+    if (isStop && envelope && (format === 'claude' || format === 'opencode'))
+      out.stdout = `${JSON.stringify(envelope)}\n`;
     return out;
   }
 
@@ -440,7 +523,7 @@ export async function dispatchHook(argv, io = {}) {
   const eventName = eventJson?.hook_event_name || readFlag(argv, '--event').value;
   const event = normalizeEvent(eventJson);
 
-  const gate = runGate(skill, event, cwd);
+  const gate = runGate(skill, event, cwd, { gentle });
   const result = translate({ skill, format, gentle, eventName, gate });
 
   const mode = gentle ? 'advisory' : 'enforcing';
@@ -455,6 +538,8 @@ export async function dispatchHook(argv, io = {}) {
     event: eventName || null,
     ...(gate.override ? { override: gate.override } : {}),
     ...(gate.result?.blocked ? { rules: [...new Set((gate.result.high || []).map((f) => f.rule))] } : {}),
+    ...(gate.checks ? { checks: gate.checks } : {}),
+    ...(gate.loopGuard ? { loopGuard: true } : {}),
   });
   stderr.write(`rune-hook: ${skill} [${mode}] ${verdict} — tool=${event.tool_name || 'unknown'}\n`);
   if (result.stderr) stderr.write(result.stderr);

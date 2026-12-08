@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import * as antigravity from '../adapters/hooks/antigravity.js';
 import { dispatchHook } from '../commands/hook-dispatch.js';
 import { installHooks } from '../commands/hooks/install.js';
-import { WIRED_SKILLS } from '../commands/hooks/presets.js';
+import { STOP_GATE_TIMEOUT_SECONDS, WIRED_SKILLS } from '../commands/hooks/presets.js';
 import { hookStatus } from '../commands/hooks/status.js';
 import { uninstallHooks } from '../commands/hooks/uninstall.js';
 
@@ -70,7 +70,8 @@ describe('antigravity hooks adapter (.agents/hooks.json)', () => {
             : list;
         for (const h of handlers) {
           assert.strictEqual(h.type, 'command');
-          assert.strictEqual(h.timeout, 30);
+          // completion-gate runs the project's checks, so it gets the long Stop timeout.
+          assert.strictEqual(h.timeout, event === 'Stop' ? STOP_GATE_TIMEOUT_SECONDS : 30);
           assert.match(
             h.command,
             new RegExp(`@rune-kit/rune@\\S+ hook-dispatch \\S+ --format antigravity --event ${event} --gentle$`),

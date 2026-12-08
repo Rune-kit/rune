@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import * as cursor from '../adapters/hooks/cursor.js';
 import { dispatchHook } from '../commands/hook-dispatch.js';
 import { installHooks } from '../commands/hooks/install.js';
-import { WIRED_SKILLS } from '../commands/hooks/presets.js';
+import { STOP_GATE_TIMEOUT_SECONDS, WIRED_SKILLS } from '../commands/hooks/presets.js';
 import { hookStatus } from '../commands/hooks/status.js';
 import { uninstallHooks } from '../commands/hooks/uninstall.js';
 
@@ -92,8 +92,9 @@ describe('cursor adapter', () => {
       for (const entry of entries) {
         for (const key of Object.keys(entry)) assert.ok(HYBRID_KEYS.has(key), `undocumented key ${key}`);
         assert.match(entry.command, /@rune-kit\/rune@\S+ hook-dispatch \S+ --format cursor --gentle$/);
-        assert.strictEqual(entry.timeout, 30);
-        assert.deepStrictEqual(entry.hooks, [{ type: 'command', command: entry.command, timeout: 30 }]);
+        const timeout = event === 'stop' ? STOP_GATE_TIMEOUT_SECONDS : 30;
+        assert.strictEqual(entry.timeout, timeout);
+        assert.deepStrictEqual(entry.hooks, [{ type: 'command', command: entry.command, timeout }]);
       }
     }
     assert.deepStrictEqual(Object.keys(cfg.hooks).sort(), ['postToolUse', 'preToolUse', 'stop']);

@@ -1218,6 +1218,7 @@ async function main() {
         '               --reflect          promote recurring review findings to rules + AGENTS.md/CLAUDE.md, then lint',
       );
       log('               --findings <file>  findings JSON/JSONL for --reflect (default .rune/review-findings.jsonl)');
+      log('               --checks           run the project typecheck/lint/test (cached per tree; exit 2 when red)');
       log('               --oracle <cmd|url|dir>  compare a candidate against a reference on a corpus');
       log('               --candidate <cmd|url>   new implementation (required unless --oracle is a fixture dir)');
       log('               --corpus <dir>     oracle inputs (default .rune/oracle/corpus, or the fixture dir)');

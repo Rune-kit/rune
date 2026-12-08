@@ -20,6 +20,8 @@ Runs all automated checks to verify code health. Stateless — runs checks and r
 
 ### Phase 1: Detect Project Type
 
+Shortcut: `rune verify --checks --json` detects and runs the project's typecheck / lint / test in one step (cached per working tree, missing tools reported as SKIP, zero-test suites reported as FAIL). Use its output as the lint / type-check / test evidence when it covers the project; run the phases below for anything it does not cover (build, custom checks).
+
 Use `Glob` to find project config files:
 
 1. Check for `package.json` → Node.js/TypeScript project
