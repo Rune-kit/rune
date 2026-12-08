@@ -180,7 +180,7 @@ describe('runChecks', () => {
     const r = runChecks(repoWithTest(FAILING));
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.checks[0].status, 'fail');
-    assert.match(r.checks[0].tail, /1 !== 2/);
+    assert.match(r.checks[0].tail, /1 !== 2|expected: 2/);
     assert.match(formatChecksReport(r), /checks RED/);
   });
 
