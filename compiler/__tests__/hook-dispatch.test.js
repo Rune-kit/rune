@@ -375,7 +375,8 @@ describe('completion-gate: project checks at Stop', () => {
     const io = makeIO({ stdinData: stop(), cwd });
     assert.strictEqual(await dispatchHook(['completion-gate'], io), 2);
     assert.match(io.getErr(), /checks are RED/);
-    assert.match(io.getErr(), /1 !== 2/);
+    // Node 18/20 print TAP ("expected: 2"), Node 22+ the spec reporter ("1 !== 2").
+    assert.match(io.getErr(), /1 !== 2|expected: 2/);
     const log = readFileSync(path.join(cwd, GATE_LOG_REL), 'utf-8').trim().split('\n').map(JSON.parse);
     assert.strictEqual(log.at(-1).outcome, 'blocked');
     assert.deepStrictEqual(log.at(-1).checks, [{ name: 'test', status: 'fail', count: 1 }]);
