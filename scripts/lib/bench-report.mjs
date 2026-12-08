@@ -101,7 +101,7 @@ export function renderTable(data) {
   );
   lines.push('');
   lines.push(
-    `_Method: \`node scripts/bench.mjs\` — ${m.agent || '?'} ${m.agentVersion || ''} headless${m.model ? ` (\`${m.model}\`)` : ''}, ${m.runs || '?'} runs per task per arm, arms interleaved, each run in a fresh temp copy of the fixture with an isolated agent home (no user plugins). "with" adds Rune ${m.rune?.version || ''}${m.rune?.commit ? ` (${m.rune.commit.slice(0, 7)})` : ''}. Correct = all hidden tests pass (the agent never sees them). Deltas compare per-task means of completed runs. Run on ${(m.startedAt || '').slice(0, 10)}._`,
+    `_Method: \`node scripts/bench.mjs\` — ${m.agentVersion || m.agent || '?'} headless${m.model ? ` (\`${m.model}\`)` : ''}, ${m.runs || '?'} runs per task per arm, arms interleaved, each run in a fresh temp copy of the fixture with an isolated agent home (no user plugins). "with" adds Rune ${m.rune?.version || ''}${m.rune?.commit ? ` (${m.rune.commit.slice(0, 7)})` : ''}. Correct = all hidden tests pass (the agent never sees them). Deltas compare per-task means of completed runs. Run on ${(m.startedAt || '').slice(0, 10)}._`,
   );
   return lines.join('\n');
 }

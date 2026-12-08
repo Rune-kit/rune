@@ -70,7 +70,7 @@ try {
   $date = Get-Date -Format 'yyyy-MM-dd'
   $dir = Join-Path $WorkRoot $stamp
   $clone = Join-Path $dir 'rune'
-  Write-Log "=== weekly eval $stamp: agent=$Agent runs=$Runs tasks=$(if ($Tasks) { $Tasks } else { 'all' }) ==="
+  Write-Log "=== weekly eval ${stamp}: agent=$Agent runs=$Runs tasks=$(if ($Tasks) { $Tasks } else { 'all' }) ==="
 
   Invoke-Native 'git' @('clone', '--quiet', '--depth', '50', '-c', 'core.autocrlf=false', '--branch', $Branch, "https://github.com/$Repo.git", $clone) | Out-Null
   Set-Location $clone
