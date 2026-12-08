@@ -26,7 +26,7 @@ function step2Gate(text) {
 test('Step 2 gate marks one recommendation and waits for a pick', () => {
   const gate = step2Gate(skill);
   assert.ok(
-    gate.includes('A **Recommended** mark is a proposal, not the user\'s answer.'),
+    gate.includes("A **Recommended** mark is a proposal, not the user's answer."),
     'recommendation must be labeled a proposal',
   );
   assert.ok(
@@ -50,7 +50,9 @@ test('early cache lines that write the file before a pick are gone', () => {
     'inferred answers stay in the session until the gate allows the file',
   );
   assert.ok(
-    skill.includes('MUST mark exactly one **Recommended** option on every question you ask, and write the requirements triad only after the user picks'),
+    skill.includes(
+      'MUST mark exactly one **Recommended** option on every question you ask, and write the requirements triad only after the user picks',
+    ),
     'constraint 4 must carry the same gate',
   );
 });

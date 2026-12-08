@@ -31,10 +31,7 @@ test('Step 3 gate requires a non-zero command before hypothesis text', () => {
     gate.includes('A pasted stack trace, an error name, or a catalog match is not that command.'),
     'a stack trace must not stand in for the command',
   );
-  assert.ok(
-    gate.includes('Do NOT fix the code while producing that exit.'),
-    'the repro command must not become a fix',
-  );
+  assert.ok(gate.includes('Do NOT fix the code while producing that exit.'), 'the repro command must not become a fix');
 });
 
 test('stuck-reading rule cannot skip the failing command', () => {

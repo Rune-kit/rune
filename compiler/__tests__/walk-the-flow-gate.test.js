@@ -41,10 +41,7 @@ test('a UI change waits for the changed path to be walked', () => {
     skill.includes('MUST walk the changed path before calling a UI change done'),
     'constraint must carry the same gate',
   );
-  assert.ok(
-    skill.includes('UI change called done from a first-screen screenshot'),
-    'sharp edge must name the failure',
-  );
+  assert.ok(skill.includes('UI change called done from a first-screen screenshot'), 'sharp edge must name the failure');
   assert.ok(!skill.includes('version: "0.3.0"'), 'version must leave 0.3.0');
   assert.ok(skill.includes('version: "0.4.0"'), 'version must be 0.4.0');
 });

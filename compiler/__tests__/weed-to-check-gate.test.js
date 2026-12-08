@@ -50,10 +50,7 @@ test('verification: a repeated finding waits for a failing check', () => {
 
 test('preflight: PASS waits for that same failing check', () => {
   const gate = gateWith(preflight, DONE);
-  assert.ok(
-    gate.includes('PASS is forbidden while a promotable row'),
-    'PASS must wait for the failing check',
-  );
+  assert.ok(gate.includes('PASS is forbidden while a promotable row'), 'PASS must wait for the failing check');
   assert.ok(gate.includes('A hit on this diff is BLOCK.'), 'a lint hit must block');
   assert.ok(gate.includes('A jsonl line is not a resolution.'), 'logging the finding must not clear it');
   assert.ok(!preflight.includes('version: "1.2.1"'), 'version must leave 1.2.1');
@@ -70,9 +67,8 @@ test('existing verification and preflight gates stay', () => {
     'Domain hooks are additive — they add checks, never remove generic ones from Steps 1-4.',
     'Dead interactive at {file}:{line} — element renders but does nothing',
   ]) {
-    const haystack = line.startsWith('Preflight') || line.startsWith('Domain') || line.startsWith('Dead')
-      ? preflight
-      : verification;
+    const haystack =
+      line.startsWith('Preflight') || line.startsWith('Domain') || line.startsWith('Dead') ? preflight : verification;
     assert.ok(haystack.includes(line), `removed existing gate: ${line}`);
   }
 });

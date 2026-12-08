@@ -29,26 +29,17 @@ test('an external CLI waits for a yes on this task', () => {
     gate.includes('Discover installed CLIs, show a card, and stop. Rune subagents stay the default.'),
     'the card must come before any handoff',
   );
-  assert.ok(
-    gate.includes('A yes for one task does not yes the next. Silence is not a yes.'),
-    'a yes must be per task',
-  );
+  assert.ok(gate.includes('A yes for one task does not yes the next. Silence is not a yes.'), 'a yes must be per task');
   assert.ok(
     gate.includes('Start that CLI only in a worktree on a named branch. The current working tree stays untouched.'),
     'the other process must leave the current tree',
   );
-  assert.ok(
-    skill.includes('references/local-clis.md'),
-    'the card procedure must live in the reference',
-  );
+  assert.ok(skill.includes('references/local-clis.md'), 'the card procedure must live in the reference');
   assert.ok(
     skill.includes('MUST show the installed-CLI card and wait for a yes before an external CLI starts'),
     'constraint must carry the same gate',
   );
-  assert.ok(
-    skill.includes('External CLI started on the current working tree'),
-    'sharp edge must name the failure',
-  );
+  assert.ok(skill.includes('External CLI started on the current working tree'), 'sharp edge must name the failure');
   const reference = readFileSync(path.join(ROOT, 'skills/team/references/local-clis.md'), 'utf-8');
   assert.ok(reference.includes('Silence is not a yes'), 'the reference must define a yes');
   assert.ok(reference.includes('Do not install a CLI'), 'the reference must not install a CLI');

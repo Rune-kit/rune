@@ -38,26 +38,22 @@ test('a render waits for an accepted still or preview', () => {
     gate.includes('The timeline is the clock. Captions follow the audio. CSS animation is not a video clock.'),
     'captions must follow the audio',
   );
-  assert.ok(
-    gate.includes('Cloud render stays off unless the user asks.'),
-    'cloud render must stay off',
-  );
+  assert.ok(gate.includes('Cloud render stays off unless the user asks.'), 'cloud render must stay off');
   assert.ok(
     gate.includes('A request whose only ask is the script or the plan stops at the numbered spec.'),
     'a script-only request must not become a render',
   );
   assert.ok(
-    gate.includes('Do not copy another renderer\'s rule tree into this repo.'),
+    gate.includes("Do not copy another renderer's rule tree into this repo."),
     'a renderer rule tree must not be vendored',
   );
   assert.ok(
-    skill.includes('MUST name the install command and stop when `hyperframes`, `remotion`, and `ffmpeg` are all missing'),
+    skill.includes(
+      'MUST name the install command and stop when `hyperframes`, `remotion`, and `ffmpeg` are all missing',
+    ),
     'constraint must carry the same gate',
   );
-  assert.ok(
-    skill.includes('Full render before an accepted still or preview'),
-    'sharp edge must name the failure',
-  );
+  assert.ok(skill.includes('Full render before an accepted still or preview'), 'sharp edge must name the failure');
   assert.ok(!skill.includes('not actual video files'), 'the plan-only ban must leave');
   assert.ok(
     !skill.includes('Actual recording and editing must be done by a human'),
