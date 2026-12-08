@@ -33,10 +33,18 @@ describe('bench grader self-test (no model)', () => {
       assert.ok(r.ok, r.problems.join('\n'));
     });
   }
-  test('task filter', () => {
+  test('task filter: numeric ids match the number, not a prefix', () => {
     assert.deepStrictEqual(
       listTasks({ filter: '01,10' }).map((t) => t.id),
       ['01-validation', '10-auth-system'],
+    );
+    assert.deepStrictEqual(
+      listTasks({ filter: '1' }).map((t) => t.id),
+      ['01-validation'],
+    );
+    assert.deepStrictEqual(
+      listTasks({ filter: 'cursor' }).map((t) => t.id),
+      ['03-cursor-pagination'],
     );
   });
   test('parseTapSummary', () => {

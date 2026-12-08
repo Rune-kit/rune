@@ -35,8 +35,15 @@ export function listTasks({ tasksDir = TASKS_DIR, filter } = {}) {
       const meta = JSON.parse(readFileSync(path.join(dir, 'task.json'), 'utf8'));
       return { ...meta, id: meta.id || d.name, dir };
     })
-    .filter((t) => !wanted || wanted.some((w) => t.id === w || t.id.startsWith(`${w}-`) || t.id.startsWith(w)))
+    .filter((t) => !wanted || wanted.some((w) => matchesTask(t.id, w)))
     .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** `3`, `03`, `03-cursor-pagination` and `cursor` all select 03-cursor-pagination. */
+export function matchesTask(id, want) {
+  if (id === want) return true;
+  if (/^\d+$/.test(want)) return Number(want) === Number.parseInt(id, 10);
+  return id.includes(want);
 }
 
 /** Copy a task's fixture (optionally with the reference solution on top) to a fresh temp dir. */

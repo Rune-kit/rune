@@ -26,11 +26,13 @@ bench/results/
 ```bash
 node scripts/eval-selftest.mjs                     # grader self-test, no model (runs in CI on every PR)
 node scripts/bench.mjs --dry-run                   # show the run plan
-node scripts/bench.mjs --tasks 01,02 --runs 1      # smoke run (grok, default model grok-4.7-build-fast)
+node scripts/bench.mjs --tasks "01,02" --runs 1    # smoke run (grok, default model grok-4.7-build-fast)
 node scripts/bench.mjs --agent grok --runs 3       # full run: 10 tasks × 2 arms × 3 = 60 agent runs
 node scripts/bench-report.mjs bench/results/<file>.json            # print the table
 node scripts/bench-report.mjs bench/results/<file>.json --readme   # update README (full runs only)
 ```
+
+In PowerShell, quote lists (`--tasks "01,02"`): unquoted, `01,02` becomes an array and only part of it reaches the script.
 
 Options for `bench.mjs`: `--agent grok|claude|codex`, `--model`, `--runs`, `--tasks`, `--arms without,with`, `--max-turns` (60), `--timeout-min` (20), `--rune-dir` (the Rune checkout under test, default this repo), `--keep` (keep the temp dirs), `--out`.
 
