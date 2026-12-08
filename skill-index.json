@@ -925,7 +925,7 @@
       "layer": "L1",
       "model": "opus",
       "group": "orchestrator",
-      "description": "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these'. Decomposes large tasks into parallel workstreams, assigns t",
+      "description": "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these', or when the user asks to hand work to a CLI already on the ",
       "connections": [
         "scout",
         "plan",
