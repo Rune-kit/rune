@@ -47,6 +47,7 @@ Save to `.rune/plan-<feature>.md`. Max 80 lines.
 
 ## Risks
 - <risk>: <mitigation>
+- critical: <tag> — <zone glob from .rune/critical.json> → property test + runtime invariants required (omit line if none)
 ```
 
 No implementation details — that's what phase files are for.

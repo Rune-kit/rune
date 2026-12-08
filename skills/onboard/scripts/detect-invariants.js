@@ -9,6 +9,10 @@
  *   2. Critical         — shared constants exported and imported in ≥ 3 places
  *   3. State machines   — reducer shapes, switch(state), enum-driven transitions
  *   4. Cross-file       — duplicated literal tuples (suggests mirrored schemas)
+ *   5. Critical zones   — code where a wrong answer is expensive (money, auth, crypto,
+ *                         concurrency, state machines, parsers, migrations). Written to
+ *                         `.rune/critical.json`; plan/cook/test/completion-gate read it to
+ *                         require property tests and runtime invariants there.
  *
  * Heuristics favor recall over precision for danger zones (let the user prune),
  * precision over recall for critical invariants (don't cry wolf).
@@ -73,12 +77,14 @@ export async function detectInvariants(opts) {
   const critical = await detectCriticalConstants(root, index);
   const state = await detectStateMachines(root, index);
   const cross = await detectCrossFileConsistency(root, index);
+  const zones = await detectCriticalZones(root, index, state);
 
   return {
     danger,
     critical,
     state,
     cross,
+    zones,
     stats: {
       filesScanned: index.files.length,
       directoriesSeen: index.dirs.size,
@@ -373,6 +379,126 @@ async function detectCrossFileConsistency(_root, index) {
   return rules.slice(0, 5);
 }
 
+/**
+ * Critical-zone tags. A file is tagged by its path (directory or file name) or by a
+ * content signal. Path signals favour recall; content signals are specific APIs.
+ */
+export const CRITICAL_TAGS = Object.freeze({
+  money: {
+    path: /(^|\/|_|-)(pay|payments?|billing|invoices?|checkout|wallet|ledger|pricing|prices?|tax(es)?|refunds?|subscriptions?|money|currency|payouts?)(\/|\.|_|-|$)/i,
+    content:
+      /\b(currency|cents|amount_cents|priceCents|toFixed\(\s*2\s*\)|new Decimal\(|from decimal import|BigDecimal|stripe\.(charges|paymentIntents|refunds))\b/,
+    why: 'Money math: rounding, currency and double-charge bugs are silent and expensive.',
+  },
+  auth: {
+    path: /(^|\/|_|-)(auth|authn|authz|login|logout|sessions?|oauth|jwt|passwords?|permissions?|rbac|acl|tokens?|credentials?)(\/|\.|_|-|$)/i,
+    content:
+      /\b(bcrypt|scrypt|argon2|jwt\.(sign|verify)|jsonwebtoken|timingSafeEqual|passport\.use|check_password_hash|hmac\.compare_digest)\b/,
+    why: 'Authentication / authorization: one wrong branch is a security hole.',
+  },
+  crypto: {
+    path: /(^|\/|_|-)(crypto|encrypt(ion)?|decrypt|signing|signatures?|kms)(\/|\.|_|-|$)/i,
+    content:
+      /\b(createCipheriv|createDecipheriv|createHmac|crypto\.subtle|from cryptography|Fernet\(|aes-256|chacha20)\b/i,
+    why: 'Cryptography: correctness cannot be eyeballed; misuse is invisible in tests that only round-trip.',
+  },
+  concurrency: {
+    path: /(^|\/|_|-)(queues?|workers?|jobs?|locks?|scheduler|mutex|semaphores?|concurrency)(\/|\.|_|-|$)/i,
+    content:
+      /\b(Mutex|Semaphore|Atomics\.|SharedArrayBuffer|worker_threads|threading\.Lock|asyncio\.Lock|sync\.Mutex|sync\.WaitGroup|tokio::sync|FOR UPDATE|advisory_lock|redlock|Redlock)\b/,
+    why: 'Concurrency: races and deadlocks hide from example tests; ordering bugs appear only under load.',
+  },
+  'state-machine': {
+    path: /(^|\/|_|-)(state-?machines?|workflows?|fsm|reducers?)(\/|\.|_|-|$)/i,
+    content: null,
+    why: 'State machine: every new state must be handled at every transition site.',
+  },
+  parser: {
+    path: /(^|\/|_|-)(parsers?|parse|lexer|tokeni[sz]er|deserializ\w*|decoders?|codec)(\/|\.|_|-|$)/i,
+    content: /\b(function|def|fn)\s+(parse|decode|deserialize|tokeni[sz]e)\w*\s*[(<]/,
+    why: 'Parser / decoder of outside input: edge cases and malformed input are where it breaks.',
+  },
+  migration: {
+    path: /(^|\/)(migrations?|migrate|db\/schema)(\/|\.|_|-|$)/i,
+    content: /\b(ALTER TABLE|addColumn|removeColumn|knex\.schema|op\.add_column|op\.drop_column)\b/,
+    why: 'Schema migration: data loss is irreversible; up and down must both be right.',
+  },
+});
+
+const ZONE_CONTENT_SCAN_LIMIT = 300;
+
+/** Directory glob for a matched file (`src/payments/**`), or the file itself at the root. */
+function zoneGlob(rel) {
+  const dir = path.posix.dirname(rel);
+  return dir === '.' ? rel : `${dir}/**`;
+}
+
+/**
+ * Tag files that sit in critical zones. Returns one entry per tag:
+ *   { tag, globs: string[], files: string[], signals: string[], why }
+ */
+export async function detectCriticalZones(_root, index, stateRules = []) {
+  const byTag = new Map();
+  const add = (tag, rel, signal) => {
+    if (!byTag.has(tag)) byTag.set(tag, { tag, globs: new Set(), files: new Set(), signals: new Set() });
+    const z = byTag.get(tag);
+    z.globs.add(zoneGlob(rel));
+    z.files.add(rel);
+    z.signals.add(signal);
+  };
+
+  let scanned = 0;
+  for (const f of index.files) {
+    if (/(^|\/)(tests?|__tests__|spec|fixtures?|examples?)\//i.test(f.rel) || /\.(test|spec)\.\w+$/.test(f.rel))
+      continue;
+    for (const [tag, def] of Object.entries(CRITICAL_TAGS)) {
+      if (def.path.test(f.rel)) add(tag, f.rel, 'path');
+    }
+    if (scanned >= ZONE_CONTENT_SCAN_LIMIT || f.size > 80_000) continue;
+    scanned += 1;
+    let content;
+    try {
+      content = await readFile(f.abs, 'utf-8');
+    } catch {
+      continue;
+    }
+    for (const [tag, def] of Object.entries(CRITICAL_TAGS)) {
+      const m = def.content ? def.content.exec(content) : null;
+      if (m) add(tag, f.rel, `content: ${m[0].trim().slice(0, 40)}`);
+    }
+  }
+  for (const rule of stateRules) {
+    for (const rel of rule.where || []) add('state-machine', rel, 'switch/reducer on state');
+  }
+
+  return Object.keys(CRITICAL_TAGS)
+    .filter((tag) => byTag.has(tag))
+    .map((tag) => {
+      const z = byTag.get(tag);
+      return {
+        tag,
+        globs: [...z.globs].sort().slice(0, 10),
+        files: [...z.files].sort().slice(0, 20),
+        signals: [...z.signals].slice(0, 5),
+        why: CRITICAL_TAGS[tag].why,
+      };
+    });
+}
+
+/**
+ * Merge detected zones into an existing `.rune/critical.json` body. Entries the
+ * user wrote (`"source": "manual"`) are kept verbatim; detected entries are replaced.
+ */
+export function buildCriticalJson(zones, existing = null) {
+  const manual = Array.isArray(existing?.zones) ? existing.zones.filter((z) => z && z.source === 'manual') : [];
+  return {
+    version: 1,
+    generatedBy: 'rune onboard (skills/onboard/scripts/detect-invariants.js)',
+    requires: existing?.requires || { propertyTests: true, runtimeInvariants: true },
+    zones: [...manual, ...zones.map((z) => ({ ...z, source: 'detected' }))],
+  };
+}
+
 function escapeRegex(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -400,6 +526,16 @@ export function renderInvariants(result) {
       lines.push(`- **WHY**: ${rule.why}`);
       lines.push('');
     }
+  }
+  if (result.zones && result.zones.length > 0) {
+    lines.push('### Critical Zones');
+    lines.push('');
+    lines.push('Property tests and runtime invariants are required here (see `.rune/critical.json`).');
+    lines.push('');
+    for (const z of result.zones) {
+      lines.push(`- **${z.tag}** — ${z.globs.map((g) => `\`${g}\``).join(', ')}. ${z.why}`);
+    }
+    lines.push('');
   }
   if (lines.length === 0) return '_No invariants detected in this run._\n';
   return `${lines.join('\n')}`;

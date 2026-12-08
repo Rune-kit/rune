@@ -288,7 +288,14 @@ describe('weakening detections', () => {
   test('HIGH_RULES is exactly the strict-block set', () => {
     assert.deepStrictEqual(
       [...HIGH_RULES].sort(),
-      [RULES.ASSERT_REMOVED, RULES.EXPECTED_CHANGED, RULES.FROZEN_PATH, RULES.SKIP_ADDED].sort(),
+      [
+        RULES.ASSERT_REMOVED,
+        RULES.EXPECTED_CHANGED,
+        RULES.FROZEN_PATH,
+        RULES.SKIP_ADDED,
+        RULES.PROPERTY_REMOVED,
+        RULES.PROPERTY_RUNS_REDUCED,
+      ].sort(),
     );
   });
 });

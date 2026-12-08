@@ -31,7 +31,7 @@ A tool that is not installed is **SKIP** with the reason, never a pass. A test c
 
 ## `--integrity` — test-diff weakening
 
-See the [Test-integrity gate](HOOKS.md#test-integrity-gate) in `HOOKS.md`. Flags deleted or loosened assertions, new skips, changed expected literals, frozen-path edits under `tests/char/**` and `tests/holdout/**`, and related smells.
+See the [Test-integrity gate](HOOKS.md#test-integrity-gate) in `HOOKS.md`. Flags deleted or loosened assertions, new skips, changed expected literals, frozen-path edits under `tests/char/**` and `tests/holdout/**`, property-based tests that were removed, had their run count lowered (`numRuns`, `max_examples`, `with_cases`, …) or got a pinned seed, and related smells.
 
 ## `--junk` — “matches but junk”
 

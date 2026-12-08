@@ -563,7 +563,10 @@
       "group": "quality",
       "description": "Auto-generate project context for AI sessions. Use when starting on a new repo, when CLAUDE.md / AGENTS.md / .rune/ context is missing or stale, or to set up per-runtime agent config and hooks (Codex,",
       "connections": [
-        "scout"
+        "scout",
+        "plan",
+        "cook",
+        "test"
       ],
       "signals": {
         "emit": [
@@ -588,6 +591,7 @@
       "connections": [
         "ba",
         "scout",
+        "test",
         "plan",
         "adversary",
         "autopilot",
@@ -1178,12 +1182,16 @@
     ],
     "neural-memory": [],
     "onboard": [
-      "scout"
+      "scout",
+      "plan",
+      "cook",
+      "test"
     ],
     "perf": [],
     "plan": [
       "ba",
       "scout",
+      "test",
       "plan",
       "adversary",
       "autopilot",
@@ -1819,9 +1827,9 @@
         "plan",
         "ba",
         "scout",
+        "test",
         "plan",
-        "adversary",
-        "cook"
+        "adversary"
       ]
     },
     "brainstorm": {
@@ -2047,7 +2055,10 @@
       "model": "sonnet",
       "chain": [
         "onboard",
-        "scout"
+        "scout",
+        "plan",
+        "cook",
+        "test"
       ]
     },
     "docs": {
