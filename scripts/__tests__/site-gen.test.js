@@ -52,7 +52,7 @@ describe('site-gen', () => {
 
   test('generated changelog escapes markup from CHANGELOG text', async () => {
     const html = readFileSync(join(ROOT, 'docs', 'changelog.html'), 'utf8');
-    const scripts = html.match(/<script\b/g) || [];
-    assert.strictEqual(scripts.length, 2, 'only the theme + filter scripts');
+    const scripts = html.match(/<script\b(?![^>]*application\/ld\+json)/g) || [];
+    assert.strictEqual(scripts.length, 2, 'only the theme + filter scripts (JSON-LD is data, not code)');
   });
 });

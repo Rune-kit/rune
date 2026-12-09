@@ -1,0 +1,6 @@
+# Rune site: everything is public. AI and search crawlers are welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://rune-kit.github.io/rune/sitemap.xml
+# Agent-readable summaries: https://rune-kit.github.io/rune/llms.txt and /llms-full.txt

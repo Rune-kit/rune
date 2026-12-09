@@ -496,7 +496,7 @@ function showSuccessForProduct(product, github) {
 
 // Rune serve — connect tabs (roving tabindex), copy buttons, diagram motion
 (function () {
-  const root = document.getElementById('serve');
+  const root = document.querySelector('#serve.sv');
   if (!root) return;
   const live = root.querySelector('[data-sv-live]');
   const say = (msg) => { if (live) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); } };
@@ -557,4 +557,34 @@ function showSuccessForProduct(product, github) {
       map.classList.toggle('is-paused', paused);
     });
   }
+})();
+
+// ─── Site chrome: mobile menu + copy buttons (shared by every page) ───
+(function initChrome() {
+  const btn = document.getElementById('nav-menu-btn');
+  const links = document.getElementById('nav-links');
+  if (btn && links) {
+    const set = (open) => {
+      links.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    btn.addEventListener('click', () => set(!links.classList.contains('is-open')));
+    links.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+  document.querySelectorAll('[data-copy-target]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const el = document.getElementById(b.dataset.copyTarget);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.innerText.trim());
+        b.classList.add('is-copied');
+        b.textContent = 'Copied';
+        setTimeout(() => { b.classList.remove('is-copied'); b.textContent = 'Copy'; }, 1600);
+      } catch (e) {
+        b.textContent = 'Select + copy';
+      }
+    });
+  });
 })();

@@ -1,0 +1,48 @@
+# Rune: full description for AI agents
+
+> Rune is a free, MIT-licensed skill mesh for AI coding agents. 67 core skills call each other (248 connections, 46 event signals) in a 5-layer architecture, so a request such as "build X" flows through scout, plan, test, implement, review, security and verification instead of one prompt. Site: https://rune-kit.github.io/rune/ . Repository: https://github.com/rune-kit/rune . Short version: https://rune-kit.github.io/rune/llms.txt
+
+## What Rune is
+
+- A set of skills (markdown instructions with typed connections) plus a compiler and CLI. Skills only call downward through layers: L0 router, L1 orchestrators (cook, team, launch, rescue, scaffold), L2 workflow hubs (plan, debug, fix, test, review, sentinel, deploy and more), L3 utilities (scout, research, verification, git, docs and more), L4 extension packs (14 free domain packs).
+- Mesh, not pipeline: when a skill fails, connected skills route around it (for example debug hands off to problem-solver), with a depth limit so loops cannot run away.
+- Rune does not make the model smarter; it makes the agent disciplined. The site publishes a benchmark of 10 coding tasks with and without Rune (same model, same prompts); read the methodology before quoting numbers.
+
+## Install
+
+- Any agent: `npx skills add rune-kit/rune`
+- Claude Code: `claude plugin marketplace add rune-kit/rune`, then `claude plugin install rune@rune-kit`, then `npx @rune-kit/rune setup` to wire hooks
+- OpenAI Codex: `codex plugin marketplace add rune-kit/rune`, then `codex plugin add rune@rune-kit`
+- Grok Build: `grok plugin install rune-kit/rune --trust`
+- Gemini CLI: `gemini extensions install https://github.com/rune-kit/rune`
+- Cursor, Antigravity, OpenCode and others: `npx @rune-kit/rune init` (auto-detects the platform) or `npx @rune-kit/rune init --platform <id>`
+- 16 platforms are supported in total, including any runtime that reads Agent Skills (`.agents/skills`).
+
+## Main commands
+
+- `/rune cook`: build a feature with TDD discipline (understand, plan, test, implement, quality, verify, commit)
+- `/rune rescue`: refactor legacy code safely (recon, safety net, surgery, cleanup, verify)
+- `/rune team`: parallel multi-agent execution in separate worktrees
+- `rune doctor`, `rune status`, `rune verify`, `rune build`, `rune hooks install`: see https://rune-kit.github.io/rune/guides/
+- `rune serve`: host Rune skills as a Streamable HTTP MCP server (bearer key, localhost by default). https://rune-kit.github.io/rune/serve.html
+
+## Editions
+
+| Edition | Price | Adds |
+| --- | --- | --- |
+| Free (MIT) | $0 | Full development workflow: 67 skills, 14 domain packs, 16 platforms, security gates, session persistence |
+| Pro | $49 lifetime | Context Intelligence, Autopilot, 9 domain packs (Product, Sales, Data Science, Support, Growth, Media, Personal Brand, E-commerce, Vietnam) |
+| Business | $149 lifetime, includes Pro | Finance, Legal and compliance, HR, Enterprise Search, cross-department signals, Vietnam tax and legal guidance |
+
+Paid tiers carry a 14-day money-back guarantee. Details and purchase: https://rune-kit.github.io/rune/#pricing
+
+## Vietnam compliance (Rune Business)
+
+For founders building SaaS, cloud or app products from Vietnam, Business helps an agent check, before launch: which taxes apply (VAT, CIT, PIT) and when to file, e-invoices, tax obligations when paying foreign vendors or contractors, notification or registration of websites and apps with the Ministry of Industry and Trade (Bo Cong Thuong) through https://online.gov.vn , and personal-data and data-localization rules when hosting on foreign servers. Rune Business is a research and checklist aid, not legal or tax advice; rules change, so confirm with a licensed accountant or lawyer. Page: https://rune-kit.github.io/rune/business.html
+
+## Frequently asked
+
+- Is Rune free? Yes, the core is MIT-licensed and complete for development work. Pro and Business are optional paid packs.
+- Which agents? Claude Code, Codex, Cursor, Grok Build, Gemini CLI, OpenCode, Antigravity natively; 16 platforms compiled.
+- Where is the source? https://github.com/rune-kit/rune ; npm package `@rune-kit/rune`.
+- Changelog: https://rune-kit.github.io/rune/changelog.html
