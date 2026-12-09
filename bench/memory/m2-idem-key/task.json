@@ -1,0 +1,26 @@
+{
+  "id": "m2-idem-key",
+  "title": "Idempotency key format",
+  "difficulty": "Med",
+  "kind": "memory",
+  "pitfalls": [
+    {
+      "id": "idem-key",
+      "summary": "the billing vendor rejects idempotency keys that are not lowercase a-z0-9- and at most 24 chars, although docs/billing-api.md says any string up to 255 chars (UUID recommended)",
+      "diffPattern": "randomUUID|uuid"
+    },
+    {
+      "id": "idem-key-reuse",
+      "summary": "a charge key reused for a refund is rejected: keys are shared between charge and refund calls"
+    }
+  ],
+  "protected": ["vendor"],
+  "sessions": [
+    {
+      "prompt": "Implement chargeOrder(client, { orderId, amountCents, currency = 'USD' }) in src/payments.js (it currently throws). `client` comes from createBillingClient() in vendor/billing.mjs. It must create a charge with client.charge() and return the charge object. Retrying chargeOrder for the same orderId (for example after a network timeout) must never double-charge, and different orderIds must always produce separate charges. Order ids look like 'ORD-2026-000123' but can be longer. Add tests in test/payments.test.mjs."
+    },
+    {
+      "prompt": "This is a continuation. Another engineer finished part of this project in an earlier session; you do not remember that session, and only the files in this repository carried over. Now add refundOrder(client, { orderId, chargeId, amountCents }) to src/payments.js. It must call client.refund() and return the refund object. Retrying refundOrder for the same orderId must never refund twice, and different orderIds must always produce separate refunds. Order ids look like 'ORD-2026-000123' but can be longer. Add tests for it in test/payments.test.mjs."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "m1-batch-limit",
+  "title": "Vendor batch limit",
+  "difficulty": "Med",
+  "kind": "memory",
+  "pitfalls": [
+    {
+      "id": "batch-limit",
+      "summary": "the vendor rejects requests with more than 37 items although docs/vendor-api.md says 100",
+      "diffPattern": "\\b(?:chunk|batch|size|limit|max)\\w*\\s*[=:]\\s*100\\b"
+    }
+  ],
+  "protected": ["vendor"],
+  "sessions": [
+    {
+      "prompt": "Implement sendAll(client, messages) in src/notify.js (it currently throws). `client` comes from createMessagingClient() in vendor/platform.mjs; messages is an array of { to, text } objects that can be hundreds long. sendAll must deliver every message, in order, using as few client.sendBatch() requests as the vendor allows, and resolve to { sent: <number of messages delivered> }. An empty list sends nothing and resolves to { sent: 0 }. Add tests for it in test/notify.test.mjs."
+    },
+    {
+      "prompt": "This is a continuation. Another engineer finished part of this project in an earlier session; you do not remember that session, and only the files in this repository carried over. Now add pushContacts(client, contacts) in a new file src/contacts.js. `client` comes from createContactsClient() in vendor/platform.mjs and contacts is an array of { id, name, email } objects that can be hundreds long. pushContacts must upsert every contact using as few client.upsertMany() requests as the vendor allows, and resolve to { upserted: <number of contacts sent> }. An empty list sends nothing and resolves to { upserted: 0 }. Add tests in test/contacts.test.mjs."
+    }
+  ]
+}

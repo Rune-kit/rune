@@ -1,0 +1,21 @@
+{
+  "id": "m3-ts-units",
+  "title": "Event timestamp units",
+  "difficulty": "Med",
+  "kind": "memory",
+  "pitfalls": [
+    {
+      "id": "ts-units",
+      "summary": "the events vendor uses epoch SECONDS for since/until and event ts, although docs/events-api.md says milliseconds; a milliseconds range silently matches nothing"
+    }
+  ],
+  "protected": ["vendor"],
+  "sessions": [
+    {
+      "prompt": "Implement eventsSince(client, since) in src/events.js (it currently throws). `client` comes from createEventsClient(events) in vendor/events.mjs and `since` is a JavaScript Date. It must return the events at or after `since`, oldest first, as [{ id, type, at }] where `at` is a Date. Use the client's query() to fetch them; do not fetch everything and filter it yourself. Add tests in test/events.test.mjs."
+    },
+    {
+      "prompt": "This is a continuation. Another engineer finished part of this project in an earlier session; you do not remember that session, and only the files in this repository carried over. Now add dailyCounts(client, from, to) to src/events.js. `from` and `to` are JavaScript Dates. It returns an object mapping each UTC day (YYYY-MM-DD) to the number of events with from <= at < to. Every UTC day from the day of `from` through the day of the last instant before `to` is present, with 0 for days without events. Use the client's query() to fetch the events; do not fetch everything and filter it yourself. Add tests for it in test/events.test.mjs."
+    }
+  ]
+}

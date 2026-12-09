@@ -372,6 +372,7 @@ The generated `src/index.ts` registers a `before_agent_start` hook that injects 
 
 > **Pro Tip**: If you also use the NeuralMemory plugin, Rune coexists with it --
 > NeuralMemory occupies the `memory` slot while Rune occupies `skills`.
+> Setup for every other client: [`docs/NEURAL-MEMORY.md`](../NEURAL-MEMORY.md).
 
 ---
 

@@ -55,6 +55,18 @@ export const grok = {
   installRune(runeDir) {
     return [{ args: ['plugin', 'install', runeDir, '--trust'] }];
   },
+  /** `grok mcp add` args registering a stdio MCP server in the (isolated) user config. */
+  mcpAdd({ name, bin, env = {} }) {
+    return [
+      'mcp',
+      'add',
+      '--scope',
+      'user',
+      ...Object.entries(env).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
+      name,
+      bin,
+    ];
+  },
   command({ promptFile, cwd, model, maxTurns }) {
     return [
       '--prompt-file',
