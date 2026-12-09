@@ -3,7 +3,7 @@ name: "@rune/ecommerce"
 description: E-commerce patterns — Shopify, payment integration, subscription billing, shopping cart, inventory, order lifecycle, tax compliance.
 metadata:
   author: runedev
-  version: "0.3.0"
+  version: "0.3.1"
   layer: L4
   price: "$12"
   target: E-commerce developers
@@ -19,7 +19,8 @@ E-commerce codebases fail at the seams between systems: payment intents that suc
 ## Triggers
 
 - Auto-trigger: when `shopify.app.toml`, `*.liquid`, `cart`, `checkout`, `stripe` in payment context, `inventory` schema detected
-- `/rune shopify-dev` — audit Shopify theme or app architecture
+- `/rune shopify-dev` — audit Shopify theme or app architecture; also 3D product showcase and product video (cross-links to `@rune/ui` and `@rune/content`)
+- Auto-trigger (rich product media): when the task says 3D product viewer, product showcase, 360 view, AR view, product video, product demo video, or `model-viewer` / `<model-viewer>`, `.glb`, `.usdz` appear in a storefront
 - `/rune payment-integration` — set up or audit payment flows
 - `/rune subscription-billing` — set up or audit recurring billing
 - `/rune cart-system` — build or audit cart architecture
@@ -53,6 +54,7 @@ E-commerce codebases fail at the seams between systems: payment intents that suc
 | New market launch | tax-compliance → payment-integration (multi-currency) → shopify-dev | Localization, VAT, FX pricing |
 | Fraud review | payment-integration (fraud patterns) → order-management | Risk scoring before order fulfilment |
 | Product catalog | shopify-dev → inventory-mgmt | Variant structure + stock sync |
+| Rich product media | shopify-dev (3D showcase, product video) → `@rune/ui` landing-patterns 3D references → `@rune/content` video-repurpose Mode B | 3D viewer or product video on the PDP |
 
 ## Tech Stack Support
 
@@ -70,6 +72,9 @@ E-commerce codebases fail at the seams between systems: payment intents that suc
 Calls → sentinel (L2): PCI compliance audit on payment code, webhook security
 Calls → db (L2): schema design for orders, inventory, carts, subscriptions
 Calls → perf (L2): audit checkout page load, cart update latency
+Calls → @rune/ui (L4): cinematic 3D hero / product viewer rules, budgets and fallbacks (landing-patterns references)
+Calls → @rune/content (L4): product videos, 1:1 and 9:16 ad cuts, captions (video-repurpose Mode B)
+Calls → @rune/gamedev (L4): cinematic-scenes for the product's lighting and look
 Calls → verification (L3): run payment flow integration tests
 Called By ← cook (L1): when e-commerce project detected
 Called By ← launch (L1): pre-launch checkout verification
@@ -92,6 +97,8 @@ Called By ← ba (L2): requirements elicitation for e-commerce features
 11. MUST release stock reservations on cancellation and expire abandoned reservations (default TTL 15 minutes).
 12. MUST apply fraud scoring before confirmation and hold high-risk orders for manual review.
 13. MUST cache FX rates max 15 minutes and always charge in the store base currency.
+14. MUST keep price, variant selector and buy button as HTML and fully usable when a 3D viewer or product video fails, is blocked or is turned off — rich media MUST NOT gate purchase.
+15. MUST lazy-load any three.js viewer after first paint with a poster and a `prefers-reduced-motion` still; prefer Shopify 3D media / `model-viewer` before a custom scene (`@rune/ui` rules).
 
 ## Sharp Edges
 
@@ -111,6 +118,8 @@ Called By ← ba (L2): requirements elicitation for e-commerce features
 | Reservation never expires for abandoned checkout (stock locked forever) | MEDIUM | Run reservation expiry job every 5 minutes; default reservation TTL = 15 minutes |
 | Stolen card fraud passes payment but triggers chargeback later | HIGH | Apply fraud scoring before confirmation; hold high-risk orders for manual review |
 | FX rate stale on multi-currency display — user sees wrong price | MEDIUM | Cache FX rates max 15 minutes; show rate timestamp to user; always charge in store base currency |
+| 3D product viewer or autoplaying video slows the product page and hurts LCP / mobile conversion | HIGH | Poster as LCP element, lazy chunk, compressed GLB within budget, no autoplay under reduced motion; measure LCP/INP with the viewer on and off (`@rune/ui` web3d-performance) |
+| Variant swatch changes the 3D model but not the selected variant ID — customer buys the wrong item | HIGH | One source of truth for the selected variant; the viewer reads it and the cart line uses it |
 
 ## Done When
 
@@ -125,8 +134,9 @@ Called By ← ba (L2): requirements elicitation for e-commerce features
 - Reconciliation job catches payment/order mismatches
 - Fraud scoring applied to all orders; high-risk orders flagged for review
 - Multi-currency display works with cached FX rates; charges always in base currency
+- Rich product media (when requested): 3D viewer / product video optional, lazy, with poster, reduced-motion still and no-WebGL fallback; variant swatches drive the real variant ID; purchase never depends on the media
 - Structured report emitted for each skill invoked
 
 ## Cost Profile
 
-~14,000–26,000 tokens per full pack run (all 7 skills). Individual skill: ~2,000–4,000 tokens. Sonnet default. Use haiku for detection scans; escalate to sonnet for payment flow, subscription lifecycle, and order state machine generation.
+~14,000–26,000 tokens per full pack run (all 7 skills). Individual skill: ~2,000–4,000 tokens. The 3D showcase / product video section of `shopify-dev` is ~600 tokens and links out; the referenced `@rune/ui` and `@rune/content` files are read only when that work is requested. Sonnet default. Use haiku for detection scans; escalate to sonnet for payment flow, subscription lifecycle, and order state machine generation.

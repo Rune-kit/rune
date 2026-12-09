@@ -151,3 +151,7 @@ Top Issues (by estimated impact):
 | Flagging render-blocking CSS that's actually critical | Distinguish critical (above-fold) CSS from non-critical before recommending defer |
 | Tree-shaking audit false positives on CSS-in-JS | CSS `import './styles.css'` is a side effect — don't flag as unused |
 | Preconnect removal breaks actual resource loading | Always verify zero requests went to the origin before recommending removal |
+
+#### 3D / WebGL layers
+
+When the page has a three.js hero, scroll scene or product viewer, audit it with the layer on and off: the poster must be the LCP element, three.js must not be in the entry bundle, the canvas box must be reserved (CLS), and boot work must be sliced (INP). Budgets, GPU tiers and fallbacks: [landing-patterns → web3d-performance](landing-patterns/references/web3d-performance.md).

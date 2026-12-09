@@ -19,17 +19,17 @@ If no `format: split` in PACK.md frontmatter, read the full PACK.md and extract 
 
 | Signal in Codebase or Task | Pack | File |
 |---|---|---|
-| `*.tsx`, `*.svelte`, `*.vue`, Tailwind, CSS modules | `@rune/ui` | `extensions/ui/PACK.md` |
+| `*.tsx`, `*.svelte`, `*.vue`, Tailwind, CSS modules, cinematic hero, 3D hero, scroll animation, scroll-driven camera, product viewer | `@rune/ui` | `extensions/ui/PACK.md` |
 | Express/Fastify/NestJS routes, API endpoints | `@rune/backend` | `extensions/backend/PACK.md` |
 | Dockerfile, `.github/workflows/`, Terraform | `@rune/devops` | `extensions/devops/PACK.md` |
 | `react-native`, `expo`, `flutter`, `ios/`, `android/` | `@rune/mobile` | `extensions/mobile/PACK.md` |
 | Auth, OWASP, secrets, PCI/HIPAA markers | `@rune/security` | `extensions/security/PACK.md` |
 | Trading, charts, market data, `decimal.js` | `@rune/trading` | `extensions/trading/PACK.md` |
 | Multi-tenant, billing, `stripe`, subscription | `@rune/saas` | `extensions/saas/PACK.md` |
-| Cart, checkout, inventory, Shopify | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
+| Cart, checkout, inventory, Shopify, 3D product showcase, product video | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
 | `openai`, `anthropic`, embeddings, RAG, LLM, heretic, abliteration | `@rune/ai-ml` | `extensions/ai-ml/PACK.md` |
 | `three`, `pixi`, `phaser`, `*.glsl`, game loop, cinematic, trailer, three.js scene, film look, god rays | `@rune/gamedev` | `extensions/gamedev/PACK.md` |
-| CMS, blog, MDX, `i18next`, SEO | `@rune/content` | `extensions/content/PACK.md` |
+| CMS, blog, MDX, `i18next`, SEO, promo video, product video, demo video, video render, ffmpeg export | `@rune/content` | `extensions/content/PACK.md` |
 | Analytics, tracking, A/B test, funnel | `@rune/analytics` | `extensions/analytics/PACK.md` |
 | Chrome extension, `manifest.json`, service worker, content script | `@rune/chrome-ext` | `extensions/chrome-ext/PACK.md` |
 | PRD, roadmap, KPI, release notes, `.rune/business/` | `@rune-pro/product` | `extensions/pro-product/PACK.md` |

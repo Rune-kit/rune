@@ -28,6 +28,8 @@ Do not use it for 60 fps gameplay on mobile hardware. Build the scene with [thre
 | Camera that follows a gameplay target, shake, zoom (2D) | [camera-system](camera-system.md) |
 | AudioContext, buffers, spatial SFX, music crossfade | [audio-system](audio-system.md) |
 | Film chain, atmosphere, shot table, music clock, offline render | this skill |
+| A landing-page hero, scroll-driven camera or 3D product viewer (lazy load, tiers, reduced motion, LCP/CLS/INP budgets) | `@rune/ui` → `landing-patterns` → `references/cinematic-hero.md`, `scroll-camera.md`, `web3d-performance.md` |
+| A trailer or product video: script, shot list, captions, music licence, headless render to MP4 (16:9, 9:16, 1:1), loudness | `@rune/content` → `video-repurpose` → Mode B: `references/trailer-pipeline.md`, `render-and-encode.md`, `ui-recording.md` |
 
 This skill adds what those do not cover: the look. It does not repeat their disposal, pooling or manager code.
 

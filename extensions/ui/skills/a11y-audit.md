@@ -89,3 +89,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
   Skip to main content
 </a>
 ```
+
+#### WebGL / 3D content
+
+If the page has a canvas scene: decorative canvas is `aria-hidden`, a product viewer has a text alternative and keyboard-operable controls, a Pause control exists for motion longer than 5 s, `prefers-reduced-motion` shows a still, text contrast holds at every camera pose, and the canvas never hijacks scroll or traps focus. Checklist: [landing-patterns → web3d-performance](landing-patterns/references/web3d-performance.md#accessibility).

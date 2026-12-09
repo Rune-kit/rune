@@ -438,7 +438,7 @@ Rune ships 14 free extension packs (L4 layer). Each adds domain-specific skills.
 
 | Pack | Skills | Domain |
 |------|--------|--------|
-| `@rune/ui` | 10 | UI component patterns, design systems, accessibility |
+| `@rune/ui` | 10 | UI component patterns, design systems, accessibility, cinematic 3D hero |
 | `@rune/backend` | 8 | API design, database patterns, auth, caching |
 | `@rune/devops` | 9 | CI/CD, Docker, Kubernetes, edge/serverless |
 | `@rune/mobile` | 9 | React Native, Flutter, deep linking, OTA |
@@ -448,7 +448,7 @@ Rune ships 14 free extension packs (L4 layer). Each adds domain-specific skills.
 | `@rune/ecommerce` | 7 | Cart, checkout, inventory, payments, tax |
 | `@rune/ai-ml` | 10 | LLM architecture, prompt patterns, RAG, agents |
 | `@rune/gamedev` | 13 | Game loops, ECS, physics, multiplayer, audio, cinematic scenes |
-| `@rune/content` | 8 | CMS, SEO, i18n, MDX, video repurpose |
+| `@rune/content` | 8 | CMS, SEO, i18n, MDX, video repurpose, trailer and product videos |
 | `@rune/analytics` | 7 | SQL patterns, A/B testing, funnels, dashboards |
 | `@rune/chrome-ext` | 6 | MV3 scaffold, messaging, storage, CWS publish |
 | `@rune/zalo` | 7 | Zalo OA messaging, webhooks, rate limiting |

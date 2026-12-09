@@ -137,3 +137,12 @@ const detectDormantUsers = async () => {
   }
 };
 ```
+
+#### Feature videos rendered from the real UI
+
+Release announcements, onboarding emails, in-app "what's new" modals and the landing-page demo all need a short video of a feature working. Render it from the product itself so it never drifts from the UI: a scripted Playwright take against a seeded demo workspace (fixture data, no real customer data), frame-captured at a fixed step, encoded to 16:9 / 1:1 / 9:16. Keep the capture script, fixtures and shot list in the repo so each release regenerates the video with one command.
+
+- **Capture and encode**: `@rune/content` → `video-repurpose` → Mode B (`references/ui-recording.md`, `references/render-and-encode.md`); script, captions and music licensing in `references/trailer-pipeline.md`.
+- **In-product use**: a 10–20 s muted loop with a poster and captions, `prefers-reduced-motion` shows the poster, and the video must not delay the activation step it explains. An onboarding checklist item can open the clip but never gates completion on watching it.
+- **Landing page**: a 3D or cinematic hero for the SaaS marketing page follows `@rune/ui` → `landing-patterns` → `references/cinematic-hero.md` and its performance budgets.
+

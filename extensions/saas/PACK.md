@@ -3,7 +3,7 @@ name: "@rune/saas"
 description: SaaS patterns — multi-tenancy, billing integration, subscription management, feature flags, team permissions, user onboarding.
 metadata:
   author: runedev
-  version: "0.2.0"
+  version: "0.2.1"
   layer: L4
   price: "$12"
   target: SaaS builders
@@ -29,7 +29,8 @@ SaaS applications share a common set of hard problems that most teams solve from
 - `/rune subscription-flow` — build subscription management UI
 - `/rune feature-flags` — implement feature flag system
 - `/rune team-management` — build org/team RBAC and invite flows
-- `/rune onboarding-flow` — build or audit user onboarding
+- `/rune onboarding-flow` — build or audit user onboarding; also feature videos rendered from the real UI (cross-link to `@rune/content`)
+- Auto-trigger (feature video): when the task says feature video, release video, what's-new video, product demo video, onboarding video, or product tour video
 - Called by `cook` (L1) when SaaS project patterns detected
 
 ## Skills Included
@@ -49,6 +50,7 @@ SaaS applications share a common set of hard problems that most teams solve from
 |----------|--------|-------------|
 | New SaaS setup | multi-tenant → billing-integration → team-management | Foundation: isolation + billing + RBAC |
 | Feature launch | feature-flags → onboarding-flow | Gradual rollout with guided activation |
+| Feature launch video | onboarding-flow → `@rune/content` video-repurpose Mode B (ui-recording, render-and-encode) | Release notes, what's-new, landing demo |
 | Plan upgrade | subscription-flow → billing-integration | Proration preview + webhook sync |
 
 ## Tech Stack Support
@@ -75,6 +77,8 @@ Calls → sentinel (L2): security audit on billing, tenant isolation, and RBAC
 Calls → docs-seeker (L3): lookup billing provider API documentation
 Calls → git (L3): emit semantic commits for schema migrations and billing changes
 Calls → @rune/backend (L4): API patterns, auth flows, caching strategies for SaaS services
+Calls → @rune/content (L4): feature and release videos captured from the real UI, captions, exports (video-repurpose Mode B)
+Calls → @rune/ui (L4): cinematic 3D hero for the marketing page (landing-patterns references)
 Called By ← cook (L1): when SaaS project patterns detected
 Called By ← review (L2): when subscription/billing/RBAC code under review
 Called By ← audit (L2): SaaS architecture health dimension
@@ -95,6 +99,8 @@ Called By ← ba (L2): translating business requirements into SaaS implementatio
 10. MUST pass a user identifier in checkout metadata — the webhook handler cannot look up the user without it.
 11. MUST check the invite API response status and mark the order `partial` if any repo invite fails.
 12. MUST reject webhooks whose timestamp is older than 5 minutes — prevents replay attacks.
+13. MUST render feature/release videos from a seeded demo workspace with fixture data — never real customer data, real emails or tokens — and keep the capture script and fixtures in the repo so the video regenerates each release.
+14. MUST NOT gate onboarding completion or an activation step on watching a video; in-product video is muted, captioned, has a poster and shows a still under `prefers-reduced-motion`.
 
 ## Sharp Edges
 
@@ -114,6 +120,7 @@ Called By ← ba (L2): translating business requirements into SaaS implementatio
 | Checkout metadata missing fulfillment context (no user ID, no GitHub username) | HIGH | Always pass user identifier in checkout metadata — webhook handler cannot look up user without it |
 | GitHub invite fails silently, order marked delivered | HIGH | Check invite API response status; mark order as `partial` if any repo invite fails; implement admin retry endpoint |
 | Standard Webhooks timestamp replay attack | MEDIUM | Reject webhook-timestamp older than 5 minutes; prevents replayed webhook payloads |
+| Feature video shows real customer data or an outdated UI after a release | HIGH | Seeded demo workspace + `storageState`; regenerate from the committed capture script on every release (`@rune/content` video-repurpose Mode B) |
 
 ## Done When
 
@@ -124,8 +131,9 @@ Called By ← ba (L2): translating business requirements into SaaS implementatio
 - Feature flags implemented with evaluation caching, stale flag detection, and test mocking
 - Team RBAC implemented with invite flow, permission middleware, and audit trail
 - Onboarding wizard has progress persistence, empty states, product tour, activation metric tracking, and re-engagement detection
+- Feature video (when requested): captured from the seeded real UI with a repeatable script, captioned, exported 16:9 / 1:1 / 9:16, regenerable per release
 - Structured report emitted for each skill invoked
 
 ## Cost Profile
 
-~12,000–22,000 tokens per full pack run (all 6 skills). Individual skill: ~2,000–4,000 tokens. Sonnet default for code generation and security patterns. Use haiku for pattern detection scans (Steps 1–2 of each skill); escalate to sonnet for code generation and security audit; escalate to opus for architectural decisions (isolation strategy selection, RBAC schema design).
+~12,000–22,000 tokens per full pack run (all 6 skills). Individual skill: ~2,000–4,000 tokens. The feature-video section of `onboarding-flow` is ~500 tokens and links out to `@rune/content` references, read only when a video is requested. Sonnet default for code generation and security patterns. Use haiku for pattern detection scans (Steps 1–2 of each skill); escalate to sonnet for code generation and security audit; escalate to opus for architectural decisions (isolation strategy selection, RBAC schema design).

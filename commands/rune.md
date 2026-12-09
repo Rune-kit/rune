@@ -87,6 +87,7 @@ L4 packs provide domain-specific patterns. When invoked, read the pack's PACK.md
 - `/rune component-patterns` — Component architecture refactoring
 - `/rune a11y-audit` — Accessibility audit (WCAG compliance)
 - `/rune animation-patterns` — Motion design and animation patterns
+- `/rune landing-patterns` — Landing page sections, incl. cinematic 3D hero, scroll-driven camera and 3D product showcase (lazy-load, tiers, reduced-motion and budget rules)
 
 #### Backend (`extensions/backend/PACK.md`)
 - `/rune api-patterns` — REST/GraphQL API design and validation
@@ -124,10 +125,10 @@ L4 packs provide domain-specific patterns. When invoked, read the pack's PACK.md
 - `/rune multi-tenant` — Multi-tenancy architecture patterns
 - `/rune billing-integration` — Stripe/Paddle billing integration
 - `/rune subscription-flow` — Subscription lifecycle management
-- `/rune onboarding-flow` — User onboarding flow design
+- `/rune onboarding-flow` — User onboarding flow design; feature videos rendered from the real UI
 
 #### E-commerce (`extensions/ecommerce/PACK.md`)
-- `/rune shopify-dev` — Shopify theme/app development (Hydrogen, Liquid)
+- `/rune shopify-dev` — Shopify theme/app development (Hydrogen, Liquid); 3D product showcase and product video
 - `/rune payment-integration` — Payment flow (Stripe Payment Intents, 3DS)
 - `/rune cart-system` — Shopping cart architecture
 - `/rune inventory-mgmt` — Stock tracking with optimistic locking
@@ -153,6 +154,7 @@ L4 packs provide domain-specific patterns. When invoked, read the pack's PACK.md
 - `/rune mdx-authoring` — MDX pipeline with custom components
 - `/rune i18n` — Internationalization (locale routing, translations)
 - `/rune seo-patterns` — SEO audit (JSON-LD, sitemap, meta tags, OG)
+- `/rune video-repurpose` — Long-to-short clips, or Mode B: trailer / product-demo / feature video (script, shot list, deterministic render, ffmpeg exports, captions)
 
 #### Analytics (`extensions/analytics/PACK.md`)
 - `/rune tracking-setup` — Analytics tracking with consent management

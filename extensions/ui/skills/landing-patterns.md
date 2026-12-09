@@ -27,6 +27,14 @@ Every section must work at 375px (mobile), 768px (tablet), 1280px (desktop). Che
 **Step 5 — Conversion check**
 Verify: primary CTA visible above the fold; social proof within first 2 sections; pricing section has a clear default/recommended plan; FAQ addresses the top 3 objections.
 
+**Step 6 — Cinematic 3D hero, scroll story or product showcase (only when the brief asks for it)**
+Read the references on demand — they add the web layer on top of `@rune/gamedev` → `cinematic-scenes` (post chain, atmosphere, shot table) and do not repeat it:
+- [references/cinematic-hero.md](landing-patterns/references/cinematic-hero.md) — lazy boot behind a poster, slow push-in, web cut of the film look, golden hour, 3D product showcase
+- [references/scroll-camera.md](landing-patterns/references/scroll-camera.md) — scroll-driven camera with one shot per section, native scroll, damped camera
+- [references/web3d-performance.md](landing-patterns/references/web3d-performance.md) — mandatory for any of the above: lazy-load after first paint, GPU tiers, DPR cap, pause rules, `prefers-reduced-motion` path, no-WebGL poster, JS/LCP/CLS/INP budgets, accessibility, Done When
+
+The 3D scene never carries the offer: headline, CTA and price stay HTML, and the page is complete with the scene turned off.
+
 #### Section Library
 
 ```
@@ -34,6 +42,9 @@ Hero Variants:
   split-hero         Left text + right image/video. NOT centered formula.
   asymmetric-hero    60/40 split. Offset grid. Works for SaaS.
   cinematic-hero     Full-bleed video/image background. Text overlay. Gaming / brand.
+                     3D variant (slow push-in, grade, grain, golden hour): references/cinematic-hero.md
+  scroll-story       One sticky three.js scene, one camera shot per section: references/scroll-camera.md
+  product-showcase   3D product viewer with variants and hotspots: references/cinematic-hero.md
 
 Social Proof:
   logo-strip         Horizontal scrolling logos. Grayscale → color on hover.

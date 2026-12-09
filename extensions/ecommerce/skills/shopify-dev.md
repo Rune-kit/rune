@@ -67,3 +67,12 @@ function verifyShopifyWebhook(req: Request, secret: string): boolean {
   return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(hmac));
 }
 ```
+
+#### 3D product showcase and product video
+
+For a product page that sells a look (furniture, footwear, gear), a 3D viewer or a short product video can lift engagement, but it must never replace the buy box, price or gallery images, and it must not slow the product page's LCP.
+
+- **Shopify's own path first**: attach a GLB/USDZ to the product as 3D media; the theme renders Shopify's `model-viewer` component (rotate, zoom, "View in your space" AR). Add a `poster`, keep the model compressed and small, and give the media an `alt`.
+- **Custom cinematic viewer** (Hydrogen or a custom theme): lazy-load three.js after the first paint, show the poster until 3 frames are rendered, cap DPR, pause offscreen, offer a `prefers-reduced-motion` still, and fall back to the product photo when WebGL is missing. Variant swatches change materials on the loaded model and update the selected variant ID for the cart. The full rules, budgets and checklists: `@rune/ui` → `landing-patterns` → `references/cinematic-hero.md` and `references/web3d-performance.md`; look and lighting: `@rune/gamedev` → `cinematic-scenes`.
+- **Product video**: a 15–30 s loop or demo uploaded as Shopify video media or hosted externally; muted, `playsinline`, poster, captions or on-screen text, no autoplay under reduced motion. Make 1:1 and 9:16 cuts for ads and social. Pipeline, encodes and captions: `@rune/content` → `video-repurpose` → Mode B (`references/render-and-encode.md`).
+

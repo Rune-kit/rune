@@ -112,6 +112,24 @@ Composite with crossfade transition (0.5s) at identified timestamps.
 | YouTube Shorts | 9:16 | 60s | 1080×1920 | H.264 |
 | Twitter/X | 16:9 or 1:1 | 2m20s | 1280×720 | H.264 |
 
+#### Mode B — Trailer or product-demo video (script → shots → deterministic render → encode)
+
+Use when the video is **made**, not cut from a source: a launch trailer, a product demo, a feature video, a hero loop. Mode A (Steps 1–7 above) stays for repurposing existing footage. Read the references on demand:
+
+**Step B1 — Brief, script, shot list.** Format, length, music, aspect ratios and CTA; script with a 3-second hook; one shot table (start, duration, bars, picture source, camera, text, VO, music cue) and a contact-sheet storyboard approved before rendering. → [references/trailer-pipeline.md](video-repurpose/references/trailer-pipeline.md)
+
+**Step B2 — Picture.** A 3D scene is built with `@rune/gamedev` → `cinematic-scenes` (look, post chain, shot table); a 3D product viewer or hero for the web with `@rune/ui` → `landing-patterns`; real app footage is captured from the actual UI with fixture data. → [references/ui-recording.md](video-repurpose/references/ui-recording.md)
+
+**Step B3 — Cut to the music.** Map the music (bars, drops, climax), snap cuts to the frame grid, use the audio clock as the master clock. Music is royalty-free or procedural only, and its licence file stays in the repo. → [references/trailer-pipeline.md](video-repurpose/references/trailer-pipeline.md)
+
+**Step B4 — Render deterministically.** Headless Chrome, page seeked to `i / fps`, fixed timestep, sub-frame motion blur, frames piped to ffmpeg. Determinism check before the long run. → [references/render-and-encode.md](video-repurpose/references/render-and-encode.md)
+
+**Step B5 — Encode and normalise.** H.264 web master, 16:9 / 9:16 / 1:1 exports, loop and WebM variants, two-pass loudness to −14 LUFS. → [references/render-and-encode.md](video-repurpose/references/render-and-encode.md)
+
+**Step B6 — Captions, thumbnail, poster.** Sidecar WebVTT/SRT for pages, burned captions for social, 1280×720 thumbnail, poster frame that matches frame 0. → [references/trailer-pipeline.md](video-repurpose/references/trailer-pipeline.md)
+
+**Step B7 — Verify and deliver.** Run the checklists at the end of each reference; keep the script, fixtures, shot list, music file and licence together so the video can be regenerated. A web page that embeds the video follows the `@rune/ui` budgets (poster as LCP, no autoplay under reduced motion).
+
 #### Example
 
 ```typescript

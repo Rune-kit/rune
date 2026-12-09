@@ -219,17 +219,17 @@ When user intent matches a domain-specific pattern or user explicitly invokes an
 
 | User Intent / Domain Signal | Route To | Pack File |
 |---|---|---|
-| Frontend UI, design system, a11y, animation | `@rune/ui` | `extensions/ui/PACK.md` |
+| Frontend UI, design system, a11y, animation, cinematic hero, scroll-driven 3D | `@rune/ui` | `extensions/ui/PACK.md` |
 | API design, auth, middleware, rate limiting | `@rune/backend` | `extensions/backend/PACK.md` |
 | Docker, CI/CD, monitoring, server setup | `@rune/devops` | `extensions/devops/PACK.md` |
 | React Native, Flutter, mobile app, app store | `@rune/mobile` | `extensions/mobile/PACK.md` |
 | OWASP, pentest, secrets, compliance | `@rune/security` | `extensions/security/PACK.md` |
 | Trading, fintech, charts, market data | `@rune/trading` | `extensions/trading/PACK.md` |
 | Multi-tenant, billing, SaaS subscription | `@rune/saas` | `extensions/saas/PACK.md` |
-| Shopify, payments, cart, inventory | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
+| Shopify, payments, cart, inventory, 3D product showcase | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
 | LLM, RAG, embeddings, fine-tuning, Heretic, abliteration | `@rune/ai-ml` | `extensions/ai-ml/PACK.md` |
 | Three.js, WebGL, game loop, physics, cinematic scene, trailer | `@rune/gamedev` | `extensions/gamedev/PACK.md` |
-| Blog, CMS, MDX, i18n, SEO | `@rune/content` | `extensions/content/PACK.md` |
+| Blog, CMS, MDX, i18n, SEO, promo/product video render | `@rune/content` | `extensions/content/PACK.md` |
 | Analytics, A/B testing, funnels, dashboards | `@rune/analytics` | `extensions/analytics/PACK.md` |
 | Chrome extension, manifest, service worker | `@rune/chrome-ext` | `extensions/chrome-ext/PACK.md` |
 | PRD, roadmap, KPI, release notes, product spec | `@rune-pro/product` | `extensions/pro-product/PACK.md` |
