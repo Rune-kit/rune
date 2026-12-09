@@ -85,3 +85,7 @@ camera.lerpSpeed = 8;
 // ... draw scene ...
 // ctx.setTransform(1, 0, 0, 1, 0, 0); // reset for HUD
 ```
+
+#### See also
+
+- [cinematic-scenes](cinematic-scenes.md) — the 3D film-camera counterpart: shot tables, rack focus in dioptres, focus breathing, operator hand-held motion, dolly-zoom and subject-following shots. This skill is the 2D gameplay camera (lerp follow, dead zone, shake decay).

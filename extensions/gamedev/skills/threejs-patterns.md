@@ -88,3 +88,7 @@ function buildLODMesh(
 // scene.add(buildLODMesh(highGeo, midGeo, lowGeo, mat));
 // lod.update(camera); // call once per frame
 ```
+
+#### See also
+
+- [cinematic-scenes](cinematic-scenes.md) — when the picture matters more than the frame rate: film-lens post chain, derived sun colour, volumetric sky and god rays, shots and trailers. This skill covers the scene graph, performance and disposal; that one covers the look. Its tuned values target a ≤1.45 MP desktop-GPU scene, not 60 fps gameplay.

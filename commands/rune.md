@@ -142,6 +142,7 @@ L4 packs provide domain-specific patterns. When invoked, read the pack's PACK.md
 #### Game Development (`extensions/gamedev/PACK.md`)
 - `/rune threejs-patterns` — Three.js / React Three Fiber scene optimization
 - `/rune webgl` — WebGL shader programming and buffer management
+- `/rune cinematic-scenes` — Reference image or look brief to a cinematic three.js scene or trailer (film post chain, atmosphere, shots, music)
 - `/rune game-loops` — Fixed timestep game loop with interpolation
 - `/rune physics-engine` — Rapier.js physics integration
 - `/rune asset-pipeline` — Game asset loading, compression, preloading

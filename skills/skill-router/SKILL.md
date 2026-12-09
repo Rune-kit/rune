@@ -228,7 +228,7 @@ When user intent matches a domain-specific pattern or user explicitly invokes an
 | Multi-tenant, billing, SaaS subscription | `@rune/saas` | `extensions/saas/PACK.md` |
 | Shopify, payments, cart, inventory | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
 | LLM, RAG, embeddings, fine-tuning, Heretic, abliteration | `@rune/ai-ml` | `extensions/ai-ml/PACK.md` |
-| Three.js, WebGL, game loop, physics | `@rune/gamedev` | `extensions/gamedev/PACK.md` |
+| Three.js, WebGL, game loop, physics, cinematic scene, trailer | `@rune/gamedev` | `extensions/gamedev/PACK.md` |
 | Blog, CMS, MDX, i18n, SEO | `@rune/content` | `extensions/content/PACK.md` |
 | Analytics, A/B testing, funnels, dashboards | `@rune/analytics` | `extensions/analytics/PACK.md` |
 | Chrome extension, manifest, service worker | `@rune/chrome-ext` | `extensions/chrome-ext/PACK.md` |

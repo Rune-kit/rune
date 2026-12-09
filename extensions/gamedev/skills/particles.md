@@ -103,3 +103,7 @@ const EMITTER_PRESETS = {
     sys.emit(x, y, 10, { r: 0.5, g: 0.5, b: 0.5, size: 12, maxLife: 3, vx: 0, vy: -30 }),
 };
 ```
+
+#### See also
+
+- [cinematic-scenes](cinematic-scenes.md) — for hero-shot dust, falling leaves and flames, `references/hero-and-life.md` uses seekable instanced billboards whose age is a pure function of trailer time `T` (renderable frame by frame), instead of a pooled CPU simulation. Pick the pool here for gameplay, that one for a trailer.

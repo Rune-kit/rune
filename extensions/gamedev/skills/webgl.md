@@ -69,3 +69,7 @@ void main() {
   fragColor = vec4(ambient + uBaseColor * diffuse + vec3(specular * 0.5), 1.0);
 }
 ```
+
+#### See also
+
+- [cinematic-scenes](cinematic-scenes.md) — GLSL recipes for a film look: replaced fog chunk with cloud shadows, depth-aware motion blur, oval-bokeh DOF, volumetric in-scattering, raymarched clouds. Use this skill for the buffer, VAO and texture plumbing they sit on.

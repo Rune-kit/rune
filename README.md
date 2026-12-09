@@ -382,6 +382,7 @@ Tests:             1,500+ (compiler, hooks, manifests, signals, scripts)
 ## Acknowledgments
 
 - **[UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** (MIT) — design intelligence databases behind Rune's `design` skill and `@rune/ui` pack.
+- **[Three.js Cinematic Skill for Agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents)** by Michael Heina (MIT) — the tuned film-look workflow behind `cinematic-scenes` in the `@rune/gamedev` pack. The licence notice ships in the pack.
 
 ## License
 

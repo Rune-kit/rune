@@ -1,9 +1,9 @@
 ---
 name: "@rune/gamedev"
-description: Game development patterns — Three.js, WebGL, game loops, physics engines, asset pipelines, multiplayer, audio, input, ECS, particles, camera, and scene management.
+description: Game development patterns — Three.js, WebGL, cinematic scenes and trailers, game loops, physics engines, asset pipelines, multiplayer, audio, input, ECS, particles, camera, and scene management.
 metadata:
   author: runedev
-  version: "0.2.0"
+  version: "0.3.0"
   layer: L4
   price: "$12"
   target: Game developers
@@ -12,6 +12,8 @@ metadata:
 
 # @rune/gamedev
 
+> `cinematic-scenes` is adapted from [threejs-cinematic-skill-for-agents](https://github.com/michaelheina/threejs-cinematic-skill-for-agents) by Michael Heina (MIT) — see `skills/cinematic-scenes/references/NOTICE.md`.
+
 ## Purpose
 
 Web game development hits performance walls that traditional web apps never encounter: 60fps render loops that stutter on garbage collection, physics simulations that diverge between clients, shaders that work on desktop but fail on mobile GPUs, and asset loading that blocks the first frame for 10 seconds. This pack provides patterns for the full web game stack — rendering, simulation, physics, assets, multiplayer, audio, input, ECS, particles, camera, and scene management — each optimized for the unique constraints of real-time interactive applications running in a browser.
@@ -19,8 +21,10 @@ Web game development hits performance walls that traditional web apps never enco
 ## Triggers
 
 - Auto-trigger: when `three`, `@react-three/fiber`, `pixi.js`, `phaser`, `cannon`, `rapier`, `*.glsl`, `*.wgsl` detected
+- Auto-trigger (cinematic): when the task says cinematic, trailer, film look, "looks filmed", hero shot, golden hour, god rays, volumetric clouds, depth of field, motion blur, or hands over a reference image to recreate as a three.js scene
 - `/rune threejs-patterns` — audit or optimize Three.js scene
 - `/rune webgl` — raw WebGL/shader development
+- `/rune cinematic-scenes` — reference image or look brief to a cinematic three.js scene or trailer
 - `/rune game-loops` — implement or audit game loop architecture
 - `/rune physics-engine` — set up or optimize physics simulation
 - `/rune asset-pipeline` — optimize asset loading and management
@@ -39,6 +43,7 @@ Web game development hits performance walls that traditional web apps never enco
 |-------|-------|-------------|
 | [threejs-patterns](skills/threejs-patterns.md) | sonnet | Three.js scene, React Three Fiber, PBR materials, LOD, post-processing, instanced rendering, and disposal patterns. |
 | [webgl](skills/webgl.md) | sonnet | Raw WebGL2, GLSL shaders, VAO buffer management, instanced rendering, and texture handling. |
+| [cinematic-scenes](skills/cinematic-scenes.md) | sonnet | Reference image to cinematic three.js scene or trailer — film-lens post chain, golden-hour atmosphere, volumetric clouds and god rays, hero materials, shot table cut to music, headless testing, offline 4K render. 7 reference files. |
 | [game-loops](skills/game-loops.md) | sonnet | Fixed timestep with accumulator, interpolation for smooth rendering, decoupled input handler, and frame budget monitoring. |
 | [physics-engine](skills/physics-engine.md) | sonnet | Rapier.js (WASM) setup with collision groups, sleep thresholds, event-driven collision callbacks, and raycasting. |
 | [asset-pipeline](skills/asset-pipeline.md) | sonnet | glTF/Draco loading, KTX2 texture compression, typed asset manifest, preloader with progress tracking. |
@@ -61,6 +66,7 @@ Web game development hits performance walls that traditional web apps never enco
 | VFX & atmosphere | particles → webgl → threejs-patterns → audio-system | visual polish sprint |
 | Game level editor | scene-management → asset-pipeline → ecs → camera-system | tooling sprint |
 | Performance audit | game-loops → webgl → particles → asset-pipeline | frame rate complaints |
+| Cinematic scene or trailer | cinematic-scenes → threejs-patterns → camera-system → audio-system | "recreate this image", launch trailer, hero shot, film look |
 
 ## Cross-Pack Connections
 
@@ -104,6 +110,11 @@ Called By ← review (L2): when game code under review
 6. MUST use authoritative server model for multiplayer — never trust client position data.
 7. MUST resume AudioContext on user gesture — browsers block autoplay audio.
 8. MUST call `input.flush()` at end of each fixed tick — prevents justPressed persisting across frames.
+9. MUST route every material through one shared patch when the fog chunks are replaced, and clamp pixel luminance before the MSAA resolve (cinematic scenes) — an unpatched material renders NaN blocks and unclamped glints flicker.
+10. MUST verify cinematic effects in motion with stepped frames at a real `dt`, not only in stills — blur halos, flicker and shimmer exist only there.
+11. MUST NOT overwrite a version the user approved, and MUST show a final render or video to the user before publishing it.
+12. MUST NOT apply cinematic-scenes values to a 60 fps gameplay scene on mobile hardware — they target a ≤1.45 MP desktop-GPU scene; take single effects and scale them down.
+13. MUST credit Michael Heina and keep the MIT notice (`skills/cinematic-scenes/references/NOTICE.md`) when copying cinematic-scenes text into another project.
 
 ## Sharp Edges
 
@@ -119,6 +130,8 @@ Called By ← review (L2): when game code under review
 | AudioContext locked until user gesture — no music on load | MEDIUM | Resume AudioContext in first click/keydown handler; show muted indicator |
 | Gamepad axes not zeroed when gamepad disconnects | LOW | Set axes to 0 in gamepaddisconnected handler |
 | Input justPressed persists to next frame if flush() skipped | HIGH | Always flush at end of fixed update, not render |
+| Motion blur gathers foreground into the background — ghost edges and coloured bands, visible only in motion | HIGH | Depth-aware reprojection gather; shutter from smoothed `dt`; check stepped sequences (cinematic-scenes) |
+| Cinematic look judged from stills or a 640 px contact sheet | MEDIUM | Render at real `dt`, crop and stack before/after, read the bug catalogue in `skills/cinematic-scenes/references/lessons.md` |
 
 ## Done When
 
@@ -135,8 +148,9 @@ Called By ← review (L2): when game code under review
 - Camera: smooth follow, dead zone, screen shake on impact
 - Scenes: transition with fade, preload assets before enter
 - Performance: quadtree spatial queries, frame budget monitoring active
+- Cinematic: full post chain in place, motion verified at real `dt`, approved version preserved, final render shown to the user before publishing
 - Structured report emitted for each skill invoked
 
 ## Cost Profile
 
-~10,000–20,000 tokens per full pack run (all skills). Individual skill: ~2,000–4,000 tokens. Sonnet default. Use haiku for asset detection scans and grep passes; sonnet for physics config, shader optimization, and multiplayer architecture; escalate to opus for full game architecture decisions spanning multiple systems.
+~12,000–24,000 tokens per full pack run (all skills). Individual skill: ~2,000–4,000 tokens. `cinematic-scenes` is the heavy one: ~4,000 tokens for the skill file plus 1,500–4,000 per reference file read (a look-dev audit reads two; a full trailer build reads all seven). Sonnet default. Use haiku for asset detection scans and grep passes; sonnet for physics config, shader optimization, and multiplayer architecture; escalate to opus for full game architecture decisions spanning multiple systems.

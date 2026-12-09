@@ -127,3 +127,7 @@ class AudioManager {
   setSfxVolume(v: number) { this.sfxGain.gain.value = Math.max(0, Math.min(1, v)); }
 }
 ```
+
+#### See also
+
+- [cinematic-scenes](cinematic-scenes.md) — for a music-driven trailer: the audio clock as master clock (`T = ctx.currentTime − outputLatency − …`), cued one-shots with peak offsets, ducking under the music, and why not to use `DynamicsCompressorNode`. This skill keeps the AudioManager, spatial SFX and autoplay handling.

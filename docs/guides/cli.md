@@ -447,7 +447,7 @@ Rune ships 14 free extension packs (L4 layer). Each adds domain-specific skills.
 | `@rune/saas` | 6 | Multi-tenancy, billing, onboarding, feature flags |
 | `@rune/ecommerce` | 7 | Cart, checkout, inventory, payments, tax |
 | `@rune/ai-ml` | 10 | LLM architecture, prompt patterns, RAG, agents |
-| `@rune/gamedev` | 12 | Game loops, ECS, physics, multiplayer, audio |
+| `@rune/gamedev` | 13 | Game loops, ECS, physics, multiplayer, audio, cinematic scenes |
 | `@rune/content` | 8 | CMS, SEO, i18n, MDX, video repurpose |
 | `@rune/analytics` | 7 | SQL patterns, A/B testing, funnels, dashboards |
 | `@rune/chrome-ext` | 6 | MV3 scaffold, messaging, storage, CWS publish |
