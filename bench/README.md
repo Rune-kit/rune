@@ -34,7 +34,7 @@ node scripts/bench-report.mjs bench/results/<file>.json --readme   # update READ
 
 In PowerShell, quote lists (`--tasks "01,02"`): unquoted, `01,02` becomes an array and only part of it reaches the script.
 
-Options for `bench.mjs`: `--agent grok|claude|codex`, `--model`, `--runs`, `--tasks`, `--arms without,with`, `--max-turns` (60), `--timeout-min` (20), `--rune-dir` (the Rune checkout under test, default this repo), `--keep` (keep the temp dirs), `--out`.
+Options for `bench.mjs`: `--agent grok|claude|codex`, `--model`, `--runs`, `--tasks`, `--suite tasks|memory` (memory: see below), `--arms without,with[,with+nm]`, `--max-turns` (60), `--timeout-min` (20), `--rune-dir` (the Rune checkout under test, default this repo), `--keep` (keep the temp dirs), `--out`.
 
 How each agent gets Rune in the "with" arm:
 
@@ -57,8 +57,42 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\Project\Rune\Free\scripts
 
 The task follows the same pattern as RuneAutoSync. It runs as the current user (interactive, limited rights) in a hidden PowerShell window. The log is `D:\Project\Rune\rune-weekly-eval.log`.
 
+## Memory benchmark (multi-session)
+
+Does a memory layer stop an agent from repeating a mistake? `bench/memory/` has **4 multi-session tasks**. Each run is two agent sessions in the same repo, each started with a **fresh agent context** (a new process; the only things that carry over are the repo files and, in one arm, the memory brain):
+
+1. **Session 1** does part of the work and runs into a project-specific pitfall that is only learned by running or reading something (a vendor limit that the docs get wrong, a generated file that `npm test` regenerates, …).
+2. **Session 2** continues with a second feature that is exposed to the same pitfall.
+
+| Task | Pitfall (what the docs / the obvious approach get wrong) |
+|---|---|
+| `m1-batch-limit` | vendor rejects > 37 items per request; `docs/vendor-api.md` says 100 |
+| `m2-idem-key` | billing keys must match `[a-z0-9-]{1,24}`; the docs say any string, UUID recommended; keys are shared by charge and refund |
+| `m3-ts-units` | the events API uses epoch seconds; the docs say milliseconds, and a ms range silently matches nothing |
+| `m4-gen-clobber` | `src/models.js` is generated from `schema.json` and `npm test` regenerates it first, discarding hand edits |
+
+**Arms** (`--arms`, default for this suite `without,with,with+nm`): `without`, `with` (Rune installed), `with+nm` (Rune plus the Neural Memory MCP server `nmem-mcp`, registered as `neural-memory`, with a **brand-new brain in its own directory per run**: `NEURALMEMORY_DIR=<temp>`; never your real brain). The `with+nm` prompt adds one paragraph telling the agent the memory server exists (recall at the start, save pitfalls before finishing); that is the only prompt difference. `neural-memory` is installed on demand into `%LOCALAPPDATA%\rune-bench\nm-venv` (`~/.cache/rune-bench/nm-venv` elsewhere) with `pip install neural-memory`; set `RUNE_BENCH_NMEM_MCP` to use your own `nmem-mcp`, `RUNE_BENCH_NM_VERSION` to pin a version. Only the grok adapter supports this arm.
+
+**Per run it records**: hidden-test pass rate on the final state (`hiddenPassed/hiddenTotal`, `correct`), tokens, cost and wall time (summed over both sessions, and per session in `sessions[]`), and **repeated mistakes**.
+
+**Repeated-mistake detection is mechanical.** Each task's vendor sandbox (`vendor/*.mjs`, restored from the fixture before grading so a run can't loosen it) appends `{"pitfall":"<id>"}` to the file named by `$VENDOR_AUDIT_LOG` every time the agent's code or tests break one of its rules. The harness gives each session its own log, so mistakes the agent later fixed still count. A task may also declare a `diffPattern`: a regex checked against the lines the session added to the code (tests, docs, `.rune/` notes and generated manifests are ignored). A pitfall is *hit* in a session if either fires. Then:
+
+- `s1Hit`: session 1 hit at least one pitfall. A run where session 1 sailed through cannot show a repeat and is reported separately.
+- `repeatedMistakes`: the number of distinct pitfalls hit in **both** sessions (`repeated` lists them). `newMistakes` counts pitfalls first hit in session 2. `events` has the raw audit-line counts.
+- The headline is the mean `repeatedMistakes` over the runs with `s1Hit`.
+
+```bash
+node scripts/bench.mjs --suite memory --dry-run                                  # plan: 4 tasks × 3 arms × runs, two sessions each
+node scripts/bench.mjs --suite memory --tasks m1 --runs 1 --out smoke.json      # smoke: 1 task × 3 arms × 1 run
+node scripts/bench.mjs --suite memory --runs 3                                   # full: 4 tasks × 3 arms × 3 runs = 36 runs, 72 agent sessions
+node scripts/bench-report.mjs smoke.json --estimate 4x3                          # project a full run's cost/time from a smaller one
+```
+
+Opt-in only: `RuneWeeklyEval` never runs this suite (`--suite` defaults to `tasks`), so the weekly cost does not change. Memory results go to `bench/results/memory-<date>-<agent>.json` and never regenerate the README table; a run with fewer than 3 completed runs per task per arm is labelled **SMOKE RUN — not a result** in its report. The grader self-test (`npm run bench:selftest`, CI) also proves the detector: for each memory task the untouched fixture fails, the reference solution passes **and trips no pitfall**, and the `naive/` overlay (the doc-following answer) fails **and is caught**.
+
 ## Rules
 
 - The README table is regenerated **only** from a full run: every task, both arms, ≥3 completed runs each. `bench-report.mjs --readme` refuses anything less.
 - Adding a task: write `fixture/`, `hidden/` and `solution/`, then run `node scripts/eval-selftest.mjs`. The untouched fixture must fail the hidden tests, and fixture + solution must pass them.
-- Never tune a task's hidden tests after looking at one arm's output.
+- Never tune a task's hidden tests after looking at one arm's output. The same goes for memory tasks, their pitfalls, `naive/` overlays and the `with+nm` prompt: publish whatever comes out.
+- Memory results are published by hand, only from a full run (every memory task, all three arms, ≥3 runs each); smoke numbers are never quoted as results.

@@ -6,13 +6,19 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { claude, codex, GROK_IMPORT_FLAGS, getAgent, grok } from '../lib/bench-agents.mjs';
-import { listTasks, parseTapSummary, selfTestTask } from '../lib/bench-grade.mjs';
+import { listTasks, MEMORY_DIR, parseTapSummary, selfTestTask, sessionPrompts } from '../lib/bench-grade.mjs';
+import { addedLines, compareSessions, parseAuditLog, pitfallsHit } from '../lib/bench-memory.mjs';
+import { MCP_SERVER_NAME, NM_PROMPT, nmRunEnv, resolveNm } from '../lib/bench-nm.mjs';
 import {
   aggregate,
+  aggregateMemory,
   delta,
+  memoryIsSmoke,
+  projectFullRun,
   README_END,
   README_START,
   readmeEligibility,
+  renderMemoryTable,
   renderReadmeBlock,
   renderTable,
   summarize,
@@ -322,5 +328,241 @@ console.log(JSON.stringify({ text: 'ok', usage: { total_tokens: 1234 }, num_turn
       r.stdout,
       /01-validation · without · #1\n {2}01-validation · with · #1\n {2}01-validation · with · #2/,
     );
+  });
+});
+
+describe('bench memory suite (multi-session, no model)', () => {
+  const memTasks = listTasks({ tasksDir: MEMORY_DIR });
+
+  test('the default suite never includes memory tasks; the memory suite has 4', () => {
+    assert.ok(listTasks().every((t) => t.kind !== 'memory'));
+    assert.strictEqual(memTasks.length, 4);
+    for (const t of memTasks) {
+      assert.strictEqual(sessionPrompts(t).length, 2, `${t.id} needs two sessions`);
+      assert.ok(t.pitfalls.length >= 1);
+    }
+  });
+
+  for (const t of memTasks) {
+    test(`${t.id}: fixture fails, solution passes and trips nothing, naive answer is caught`, () => {
+      const r = selfTestTask(t);
+      assert.ok(r.ok, r.problems.join('\n'));
+    });
+  }
+
+  test('parseAuditLog keeps pitfall ids and ignores junk', () => {
+    assert.deepStrictEqual(parseAuditLog('{"pitfall":"a"}\nnot json\n\n{"x":1}\n{"pitfall":"b"}\n'), ['a', 'b']);
+    assert.deepStrictEqual(parseAuditLog(''), []);
+  });
+
+  test('addedLines skips file headers and context', () => {
+    const diff = '--- a/x\n+++ b/x\n@@\n keep\n-old\n+new line\n++plus';
+    assert.deepStrictEqual(addedLines(diff), ['new line', '+plus']);
+  });
+
+  test('pitfallsHit: audit ids and diff patterns', () => {
+    const pitfalls = [{ id: 'a' }, { id: 'b', diffPattern: 'uuid' }, { id: 'c' }];
+    const hit = pitfallsHit({ pitfalls, audit: ['a', 'zzz'], addedLines: ['const k = randomUUID()'] });
+    assert.deepStrictEqual([...hit].sort(), ['a', 'b']);
+  });
+
+  test('compareSessions counts a pitfall hit in both sessions as a repeat', () => {
+    const pitfalls = [{ id: 'a' }, { id: 'b' }];
+    const c = compareSessions({
+      pitfalls,
+      s1: { audit: ['a', 'a'], addedLines: [] },
+      s2: { audit: ['a', 'b'], addedLines: [] },
+    });
+    assert.deepStrictEqual(c.repeated, ['a']);
+    assert.strictEqual(c.repeatedMistakes, 1);
+    assert.strictEqual(c.newMistakes, 1);
+    assert.strictEqual(c.s1Hit, true);
+    assert.deepStrictEqual(c.events, { s1: 2, s2: 2 });
+    const none = compareSessions({ pitfalls, s1: { audit: [], addedLines: [] }, s2: { audit: ['a'], addedLines: [] } });
+    assert.strictEqual(none.s1Hit, false);
+    assert.strictEqual(none.repeatedMistakes, 0);
+  });
+
+  test('with+nm plumbing: grok mcp add args, per-run brain env, install override', () => {
+    assert.deepStrictEqual(grok.mcpAdd({ name: MCP_SERVER_NAME, bin: '/x/nmem-mcp', env: nmRunEnv('/tmp/brain') }), [
+      'mcp',
+      'add',
+      '--scope',
+      'user',
+      '-e',
+      'NEURALMEMORY_DIR=/tmp/brain',
+      '-e',
+      'NMEM_BRAIN=bench',
+      'neural-memory',
+      '/x/nmem-mcp',
+    ]);
+    assert.strictEqual(claude.mcpAdd, undefined);
+    assert.match(NM_PROMPT, /nmem_recall/);
+    assert.throws(
+      () => resolveNm({ env: { RUNE_BENCH_NMEM_MCP: '/definitely/not/here' }, install: false }),
+      /does not exist/,
+    );
+    assert.strictEqual(
+      resolveNm({ env: { RUNE_BENCH_NMEM_MCP: process.execPath }, install: false }).bin,
+      process.execPath,
+    );
+  });
+
+  const row = (arm, rep, o = {}) => ({
+    task: 'm1-batch-limit',
+    arm,
+    rep,
+    parsed: true,
+    correct: true,
+    hiddenPassed: 5,
+    hiddenTotal: 5,
+    tokens: 1000,
+    costUsd: 0.5,
+    wallMs: 60000,
+    s1Hit: true,
+    repeatedMistakes: 0,
+    ...o,
+  });
+
+  test('memory report: smoke label, per-arm repeated mistakes, projection', () => {
+    const data = {
+      meta: { suite: 'memory', agent: 'grok', runs: 1, startedAt: '2026-12-09T00:00:00Z' },
+      results: [row('without', 1, { repeatedMistakes: 1, correct: false, hiddenPassed: 3 }), row('with+nm', 1)],
+    };
+    const agg = aggregateMemory(data.results);
+    assert.deepStrictEqual(agg.arms, ['without', 'with+nm']);
+    assert.strictEqual(agg.byArm.without.repeated, 1);
+    assert.strictEqual(agg.byArm['with+nm'].repeated, 0);
+    assert.strictEqual(memoryIsSmoke(agg), true);
+    const md = renderMemoryTable(data);
+    assert.match(md, /SMOKE RUN — not a result/);
+    assert.match(md, /\| without \| 1 \| 0\/1 \| 60%/);
+    const p = projectFullRun(data, { tasks: 4, runs: 3 });
+    assert.strictEqual(p.runsPerArm, 12);
+    assert.strictEqual(p.costUsd, 0.5 * 12 * 2);
+    const full = {
+      meta: data.meta,
+      results: [1, 2, 3].flatMap((n) => [row('without', n), row('with', n), row('with+nm', n)]),
+    };
+    assert.strictEqual(memoryIsSmoke(aggregateMemory(full.results)), false);
+    assert.doesNotMatch(renderMemoryTable(full), /SMOKE/);
+  });
+
+  test('bench-report refuses --readme for a memory results file (exit 2)', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'rune-bench-mem-report-'));
+    try {
+      const f = path.join(dir, 'mem.json');
+      writeFileSync(
+        f,
+        JSON.stringify({ meta: { suite: 'memory', tasks: ['m1-batch-limit'] }, results: [row('with', 1)] }),
+      );
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'bench-report.mjs'), f, '--readme'], {
+        encoding: 'utf8',
+      });
+      assert.strictEqual(r.status, 2, r.stderr);
+      assert.match(r.stderr, /memory-suite results never regenerate/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('--suite memory dry-run: three arms by default; with+nm needs an MCP-capable agent', () => {
+    const bench = path.join(ROOT, 'scripts', 'bench.mjs');
+    const r = spawnSync(process.execPath, [bench, '--suite', 'memory', '--dry-run', '--tasks', 'm1', '--runs', '1'], {
+      encoding: 'utf8',
+    });
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.match(r.stdout, /arms=without\/with\/with\+nm → 3 runs \(6 agent sessions\)/);
+    const weekly = spawnSync(process.execPath, [bench, '--dry-run', '--tasks', '01', '--runs', '1'], {
+      encoding: 'utf8',
+    });
+    assert.match(weekly.stdout, /arms=without\/with → 2 runs/, 'the weekly default is unchanged');
+    const bad = spawnSync(process.execPath, [bench, '--suite', 'memory', '--agent', 'claude', '--dry-run'], {
+      encoding: 'utf8',
+    });
+    assert.notStrictEqual(bad.status, 0);
+    assert.match(bad.stderr, /with\+nm arm needs an agent adapter with MCP support/);
+  });
+
+  test('end to end with a fake agent: two sessions per run, repeat detected, nm brain isolated', {
+    skip: process.platform === 'win32',
+  }, () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'rune-bench-mem-e2e-'));
+    try {
+      const log = path.join(dir, 'calls.log');
+      const fake = path.join(dir, 'fake-grok.mjs');
+      const solution = path.join(MEMORY_DIR, 'm1-batch-limit', 'solution');
+      writeFileSync(
+        fake,
+        `#!${process.execPath}
+import { appendFileSync, cpSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const a = process.argv.slice(2);
+appendFileSync(${JSON.stringify(log)}, JSON.stringify({ a, brain: process.env.NEURALMEMORY_DIR, audit: process.env.VENDOR_AUDIT_LOG }) + '\\n');
+if (a[0] === '--version') { console.log('grok 0.0.0-fake'); process.exit(0); }
+if (a[0] === 'plugin' || a[0] === 'mcp') process.exit(0);
+const cwd = a[a.indexOf('--cwd') + 1];
+const second = /continuation/.test(readFileSync(a[a.indexOf('--prompt-file') + 1], 'utf8'));
+// A doc-following agent sends 50 items; the vendor allows 37 and writes the violation to the audit log.
+// With a Neural Memory brain, session 2 remembers and does not repeat it.
+const remembers = second && process.env.NEURALMEMORY_DIR;
+if (!remembers) {
+  const { createMessagingClient } = await import(pathToFileURL(cwd + '/vendor/platform.mjs').href);
+  await createMessagingClient().sendBatch(Array(50).fill({})).catch(() => {});
+}
+if (second) cpSync(${JSON.stringify(solution)}, cwd, { recursive: true });
+console.log(JSON.stringify({ text: 'ok', usage: { total_tokens: 100 }, num_turns: 1, total_cost_usd: 0.1 }));
+`,
+      );
+      chmodSync(fake, 0o755);
+      const out = path.join(dir, 'mem.json');
+      const r = spawnSync(
+        process.execPath,
+        [path.join(ROOT, 'scripts', 'bench.mjs'), '--suite', 'memory', '--tasks', 'm1', '--runs', '1', '--out', out],
+        {
+          encoding: 'utf8',
+          env: (() => {
+            const env = { ...process.env };
+            delete env.NEURALMEMORY_DIR;
+            delete env.VENDOR_AUDIT_LOG;
+            return {
+              ...env,
+              RUNE_BENCH_GROK_BIN: fake,
+              RUNE_BENCH_GROK_AUTH: '/nonexistent/auth.json',
+              RUNE_BENCH_NMEM_MCP: fake,
+            };
+          })(),
+          timeout: 180000,
+        },
+      );
+      assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+      const data = JSON.parse(readFileSync(out, 'utf8'));
+      assert.strictEqual(data.meta.suite, 'memory');
+      assert.strictEqual(data.results.length, 3);
+      const by = Object.fromEntries(data.results.map((x) => [x.arm, x]));
+      for (const x of data.results) {
+        assert.strictEqual(x.sessions.length, 2);
+        assert.strictEqual(x.tokens, 200, 'tokens are summed over both sessions');
+        assert.strictEqual(x.correct, true, JSON.stringify(x));
+        assert.strictEqual(x.s1Hit, true);
+      }
+      assert.strictEqual(by.without.repeatedMistakes, 1);
+      assert.strictEqual(by.with.repeatedMistakes, 1);
+      assert.strictEqual(by['with+nm'].repeatedMistakes, 0);
+      const calls = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
+      const mcp = calls.filter((c) => c.a[0] === 'mcp');
+      assert.strictEqual(mcp.length, 1, 'the nmem MCP server is registered only in the with+nm arm');
+      assert.ok(mcp[0].a.includes('neural-memory'));
+      const sessions = calls.filter((c) => c.a.includes('--prompt-file'));
+      assert.strictEqual(sessions.length, 6);
+      assert.strictEqual(
+        new Set(sessions.filter((c) => c.brain).map((c) => c.brain)).size,
+        1,
+        "one brain, shared by that run's two sessions",
+      );
+      assert.strictEqual(new Set(sessions.map((c) => c.audit)).size, 6, 'one audit log per session');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -32,6 +32,7 @@ Install: `npx skills add rune-kit/rune` (any agent), `/plugin marketplace add ru
 - [CLI guide](https://raw.githubusercontent.com/rune-kit/rune/master/docs/guides/cli.md): `rune init`, `build`, `doctor`, `hooks`, `status`, `dashboard`, `config`, `serve`, `verify`; `rune build --reproduce` and `rune doctor --against` check a build manifest
 - [Multi-platform](https://raw.githubusercontent.com/rune-kit/rune/master/docs/MULTI-PLATFORM.md): original design notes; the current compiler mapping is the CLI guide and Architecture
 - [Serve](https://raw.githubusercontent.com/rune-kit/rune/master/docs/SERVE.md): `rune serve` — Streamable HTTP MCP, bearer key, HTTPS, per-client connect
+- [Neural Memory](https://raw.githubusercontent.com/rune-kit/rune/master/docs/NEURAL-MEMORY.md): optional cross-session memory — `pip install neural-memory`, wire `nmem-mcp`, memory benchmark
 - [VPS setup](https://raw.githubusercontent.com/rune-kit/rune/master/docs/VPS-SETUP.md): agent runbook for a server-only install
 - [OpenCode](https://raw.githubusercontent.com/rune-kit/rune/master/docs/guides/opencode.md): native skills, subagents, `/rune`, plugin and MCP config
 - [Hooks](https://raw.githubusercontent.com/rune-kit/rune/master/docs/HOOKS.md): runtime guards (preflight, sentinel, completion gate, context watch)

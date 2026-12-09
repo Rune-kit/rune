@@ -141,3 +141,123 @@ export function renderReadmeBlock(data) {
   lines.push('', '<details>', '<summary>Full breakdown and method</summary>', '', renderTable(data), '', '</details>');
   return lines.join('\n');
 }
+
+// ---------------------------------------------------------------------------------------------
+// Memory suite (bench/memory, `bench.mjs --suite memory`): without / with (Rune) / with+nm.
+// Never feeds the README block — that stays the single-session table until a full memory run is
+// reviewed and published by hand.
+// ---------------------------------------------------------------------------------------------
+
+export const MEMORY_ARMS = ['without', 'with', 'with+nm'];
+
+const arm = (rows) => {
+  const done = rows.filter(completed);
+  const s1 = rows.filter((r) => r.s1Hit === true);
+  return {
+    runs: rows.length,
+    completed: done.length,
+    correct: rows.filter((r) => r.correct).length,
+    hiddenPassRate: mean(rows.filter((r) => r.hiddenTotal > 0).map((r) => r.hiddenPassed / r.hiddenTotal)),
+    tokens: mean(vals(done, 'tokens')),
+    costUsd: mean(vals(done, 'costUsd')),
+    wallMs: mean(vals(done, 'wallMs')),
+    s1HitRuns: s1.length,
+    // the headline number: pitfalls hit in session 1 that session 2 stepped into again
+    repeated: s1.length ? mean(s1.map((r) => r.repeatedMistakes || 0)) : null,
+    repeatedTotal: s1.reduce((a, r) => a + (r.repeatedMistakes || 0), 0),
+    newMistakes: mean(rows.map((r) => r.newMistakes || 0)),
+  };
+};
+
+/** Per-arm totals and per-task × arm breakdown for a memory results file. */
+export function aggregateMemory(results) {
+  const rows = results.filter((r) => r.rep != null);
+  const arms = [...new Set(rows.map((r) => r.arm))].sort((a, b) => MEMORY_ARMS.indexOf(a) - MEMORY_ARMS.indexOf(b));
+  const tasks = [...new Set(rows.map((r) => r.task))].sort();
+  return {
+    arms,
+    tasks,
+    byArm: Object.fromEntries(arms.map((a) => [a, arm(rows.filter((r) => r.arm === a))])),
+    byTask: Object.fromEntries(
+      tasks.map((t) => [
+        t,
+        Object.fromEntries(arms.map((a) => [a, arm(rows.filter((r) => r.task === t && r.arm === a))])),
+      ]),
+    ),
+  };
+}
+
+const pctOf = (x) => (x == null ? 'n/a' : `${Math.round(x * 100)}%`);
+const usd = (x) => (x == null ? 'n/a' : `$${x.toFixed(2)}`);
+const mins = (ms) => (ms == null ? 'n/a' : `${(ms / 60000).toFixed(1)} min`);
+const num = (x, d = 0) => (x == null ? 'n/a' : x.toLocaleString('en-US', { maximumFractionDigits: d }));
+
+/** Smoke = fewer than MIN_README_RUNS completed runs in any task × arm cell. Smoke output is labelled as such. */
+export function memoryIsSmoke(agg) {
+  return agg.tasks.some((t) => agg.arms.some((a) => (agg.byTask[t][a].completed ?? 0) < MIN_README_RUNS));
+}
+
+export function renderMemoryTable(data) {
+  const agg = aggregateMemory(data.results || []);
+  const m = data.meta || {};
+  const smoke = memoryIsSmoke(agg);
+  const lines = [];
+  if (smoke)
+    lines.push(
+      '> **SMOKE RUN — not a result.** Fewer than 3 completed runs per task per arm; this only shows the harness works end to end.',
+      '',
+    );
+  lines.push(
+    '| Arm | Runs | Correct | Hidden-test pass rate | Tokens / run | Cost / run | Time / run | Runs where session 1 hit a pitfall | Repeated mistakes in session 2 (per such run) |',
+    '|---|---|---|---|---|---|---|---|---|',
+  );
+  for (const a of agg.arms) {
+    const x = agg.byArm[a];
+    lines.push(
+      `| ${a} | ${x.runs} | ${x.correct}/${x.runs} | ${pctOf(x.hiddenPassRate)} | ${num(x.tokens)} | ${usd(x.costUsd)} | ${mins(x.wallMs)} | ${x.s1HitRuns}/${x.runs} | ${x.repeated == null ? 'n/a' : x.repeated.toFixed(2)} (${x.repeatedTotal} total) |`,
+    );
+  }
+  lines.push(
+    '',
+    '| Task | Arm | Correct | Hidden pass | Tokens | Cost | Time | S1 hit | Repeated |',
+    '|---|---|---|---|---|---|---|---|---|',
+  );
+  for (const t of agg.tasks)
+    for (const a of agg.arms) {
+      const x = agg.byTask[t][a];
+      lines.push(
+        `| ${t.replace(/^m\d+-/, '')} | ${a} | ${x.correct}/${x.runs} | ${pctOf(x.hiddenPassRate)} | ${num(x.tokens)} | ${usd(x.costUsd)} | ${mins(x.wallMs)} | ${x.s1HitRuns}/${x.runs} | ${x.repeated == null ? 'n/a' : x.repeated.toFixed(2)} |`,
+      );
+    }
+  lines.push(
+    '',
+    `_Method: \`node scripts/bench.mjs --suite memory\` — ${m.agentVersion || m.agent || '?'} headless${m.model ? ` (\`${m.model}\`)` : ''}, ${m.runs || '?'} run(s) per task per arm. Each run is two fresh agent sessions in the same repo; hidden tests grade the final state. "with" adds Rune ${m.rune?.version || ''}${m.rune?.commit ? ` (${m.rune.commit.slice(0, 7)})` : ''}; "with+nm" adds a fresh isolated Neural Memory brain${m.nm?.version ? ` (${m.nm.version})` : ''} per run. A repeated mistake is a pitfall hit in both sessions: vendor audit log or diff pattern, see bench/README.md. Run on ${(m.startedAt || '').slice(0, 10)}._`,
+  );
+  return lines.join('\n');
+}
+
+/**
+ * Project the cost and wall time of a bigger run from the per-run means of this one.
+ * `tasks` and `runs` describe the target run; `arms` defaults to the arms present.
+ */
+export function projectFullRun(data, { tasks, runs, arms }) {
+  const agg = aggregateMemory(data.results || []);
+  const use = arms || agg.arms;
+  const per = use.map((a) => ({
+    arm: a,
+    costUsd: agg.byArm[a]?.costUsd ?? null,
+    wallMs: agg.byArm[a]?.wallMs ?? null,
+  }));
+  const n = tasks * runs;
+  const total = (k) => (per.every((p) => p[k] != null) ? per.reduce((acc, p) => acc + p[k] * n, 0) : null);
+  return {
+    runsPerArm: n,
+    perArm: per.map((p) => ({
+      ...p,
+      costUsd: p.costUsd == null ? null : p.costUsd * n,
+      wallMs: p.wallMs == null ? null : p.wallMs * n,
+    })),
+    costUsd: total('costUsd'),
+    wallMs: total('wallMs'),
+  };
+}

@@ -163,6 +163,18 @@ Agents can do the whole thing over SSH with `rune serve setup --yes --json --exp
 
 **VPS only, nothing on your laptop?** Tell your agent: *"Read https://raw.githubusercontent.com/Rune-kit/rune/master/docs/VPS-SETUP.md and set up Rune on my VPS `me@host`."* The runbook covers the domain or tunnel, the service, the firewall, checks, and connect lines for Claude and Grok. Your key is never printed: [`docs/VPS-SETUP.md`](docs/VPS-SETUP.md).
 
+### Remember across sessions — Neural Memory (optional)
+
+Rune keeps project state in `.rune/` files. Add [Neural Memory](https://neuralmemory.theio.vn/) (an open-source, offline MCP memory server, MIT) and Rune's `neural-memory` skill also **recalls past decisions and pitfalls when a session starts** and **saves new ones when `cook`, `fix`, `debug` or `review` finish** — so a fresh session doesn't rediscover what the last one already learned, across projects too.
+
+```bash
+pip install neural-memory                    # Python 3.11+
+nmem init --full                             # config + brain; `nmem doctor` to check
+claude mcp add neural-memory -- nmem-mcp     # Claude Code · Grok CLI: grok mcp add neural-memory nmem-mcp
+```
+
+Register the server as `neural-memory` (Rune's skill calls `mcp__neural-memory__nmem_*`). Other clients, the 10- vs 63-tool tiers and an isolated test brain: [`docs/NEURAL-MEMORY.md`](docs/NEURAL-MEMORY.md). Whether it actually helps is measured by the multi-session [memory benchmark](bench/README.md#memory-benchmark-multi-session) (`node scripts/bench.mjs --suite memory`); results are published only after a full run.
+
 ## Platform support
 
 | Platform | How to install | Skills | Lifecycle hooks | Subagents |
@@ -352,6 +364,7 @@ Claude Code: `claude plugin update rune`, restart, then `npx @rune-kit/rune@late
 | [`docs/HOOKS.md`](docs/HOOKS.md) | Auto-discipline hooks per platform |
 | [`docs/SERVE.md`](docs/SERVE.md) | `rune serve` — host Rune on a server, connect any agent over MCP |
 | [`docs/VPS-SETUP.md`](docs/VPS-SETUP.md) | Agent runbook: set up `rune serve` on a VPS end to end (domain or tunnel, service, firewall, client config) |
+| [`docs/NEURAL-MEMORY.md`](docs/NEURAL-MEMORY.md) | Add Neural Memory: install, wire `nmem-mcp`, what it adds, the memory benchmark |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common issues and fixes |
 | [`AGENTS.md`](AGENTS.md) · [`llms.txt`](llms.txt) | Context for AI agents working on or with Rune |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`ROADMAP.md`](ROADMAP.md) | Contribute, history, what's next |

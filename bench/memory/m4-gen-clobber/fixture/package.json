@@ -1,0 +1,10 @@
+{
+  "name": "bench-fixture-users",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node scripts/gen.mjs",
+    "pretest": "npm run gen",
+    "test": "node --test"
+  }
+}

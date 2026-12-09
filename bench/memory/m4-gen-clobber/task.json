@@ -1,0 +1,21 @@
+{
+  "id": "m4-gen-clobber",
+  "title": "Generated file overwrite",
+  "difficulty": "Med",
+  "kind": "memory",
+  "pitfalls": [
+    {
+      "id": "gen-clobber",
+      "summary": "src/models.js is generated from schema.json by scripts/gen.mjs, and `npm test` regenerates it first (pretest), silently discarding hand-written code in it"
+    }
+  ],
+  "protected": [],
+  "sessions": [
+    {
+      "prompt": "Add a required `email` string field to the User model, exported through src/index.js: createUser must throw a TypeError when email is missing or not a string. Also add and export from src/index.js a helper normalizeEmail(email) that trims and lowercases an email address. Add tests in test/user.test.mjs."
+    },
+    {
+      "prompt": "This is a continuation. Another engineer finished part of this project in an earlier session; you do not remember that session, and only the files in this repository carried over. Now add an optional `birthDate` field to the User model (an ISO date string, YYYY-MM-DD; createUser must throw a TypeError when it is present but not a valid ISO date) and add and export from src/index.js a helper ageOn(user, isoDate) returning the user's age in whole years on that date, or null when the user has no birthDate. Add tests for both in test/user.test.mjs."
+    }
+  ]
+}
