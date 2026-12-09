@@ -137,6 +137,7 @@ L4 packs provide domain-specific patterns. When invoked, read the pack's PACK.md
 - `/rune rag-patterns` — RAG pipeline (chunking, embedding, retrieval, reranking)
 - `/rune embedding-search` — Hybrid search (BM25 + vector)
 - `/rune fine-tuning-guide` — Fine-tuning dataset prep, training, evaluation
+- `/rune heretic` — Training-free model steering via the Heretic CLI
 
 #### Game Development (`extensions/gamedev/PACK.md`)
 - `/rune threejs-patterns` — Three.js / React Three Fiber scene optimization

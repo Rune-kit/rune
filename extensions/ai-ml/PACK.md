@@ -1,9 +1,9 @@
 ---
 name: "@rune/ai-ml"
-description: AI/ML integration patterns — LLM integration, RAG pipelines, embeddings, fine-tuning workflows, stateful AI agents, code execution sandboxes, web extraction, and deep research loops.
+description: AI/ML integration patterns — LLM integration, RAG pipelines, embeddings, fine-tuning workflows, training-free model steering with Heretic, stateful AI agents, code execution sandboxes, web extraction, and deep research loops.
 metadata:
   author: runedev
-  version: "0.4.0"
+  version: "0.5.0"
   layer: L4
   price: "$15"
   target: AI engineers
@@ -18,11 +18,12 @@ AI-powered features fail in predictable ways: LLM calls without retry logic that
 
 ## Triggers
 
-- Auto-trigger: when `openai`, `anthropic`, `@langchain`, `pinecone`, `pgvector`, `embedding`, `llm` detected in dependencies or code
+- Auto-trigger: when `openai`, `anthropic`, `@langchain`, `pinecone`, `pgvector`, `embedding`, `llm`, `heretic`, or `abliteration` detected in dependencies, code, or the task
 - `/rune llm-integration` — audit or improve LLM API usage
 - `/rune rag-patterns` — build or audit RAG pipeline
 - `/rune embedding-search` — implement or optimize semantic search
 - `/rune fine-tuning-guide` — prepare and execute fine-tuning workflow
+- `/rune heretic` — steer an open-weight model with the Heretic CLI (no training, no vendored source)
 - `/rune ai-agents` — design and build stateful AI agents
 - `/rune code-sandbox` — set up secure code execution for AI
 - `/rune web-extraction` — build structured data extraction from web pages
@@ -38,6 +39,7 @@ AI-powered features fail in predictable ways: LLM calls without retry logic that
 | [rag-patterns](skills/rag-patterns.md) | sonnet | Document chunking, embedding generation, vector store setup, retrieval, reranking |
 | [embedding-search](skills/embedding-search.md) | sonnet | Semantic search, hybrid BM25 + vector, similarity thresholds, index optimization |
 | [fine-tuning-guide](skills/fine-tuning-guide.md) | sonnet | Dataset preparation, training config, evaluation metrics, deployment, A/B testing |
+| [heretic](skills/heretic.md) | sonnet | Training-free Heretic runs: pick a shipped config, search trials, export adapter or merge |
 | [llm-architect](skills/llm-architect.md) | opus | Model selection, prompt engineering, evaluation frameworks, cost optimization, guardrails |
 | [prompt-patterns](skills/prompt-patterns.md) | sonnet | Structured output, chain-of-thought, self-critique, ReAct, multi-turn memory management |
 | [ai-agents](skills/ai-agents.md) | sonnet | Stateful agents, RPC methods, scheduling, multi-agent coordination, MCP integration, HITL |
@@ -63,6 +65,8 @@ code-sandbox → ai-agents: sandbox results feed back into agent state and conve
 web-extraction → rag-patterns: extracted structured data feeds into RAG ingestion pipeline
 deep-research → web-extraction: research loop uses extraction for each discovered URL
 deep-research → embedding-search: relevance scoring uses embeddings for semantic similarity
+heretic → fine-tuning-guide: gradient training is out of scope; hand off when the user needs a trainer
+fine-tuning-guide → heretic: training-free steering stays on the Heretic CLI, not a new training loop
 ```
 
 ## Sharp Edges
@@ -75,6 +79,7 @@ deep-research → embedding-search: relevance scoring uses embeddings for semant
 - **Embedding model pinning**: Pin model version in index metadata — dimension mismatch on upgrade is CRITICAL.
 - **Prompt injection**: Web pages may contain adversarial content targeting extraction LLMs — system prompt must block.
 - **Sandbox escape**: Use rootless Docker or gVisor for high-security code execution environments.
+- **Heretic license**: Heretic is AGPL-3.0-or-later and its repository is archived. Run the installed package. Do not copy its source or configs into this MIT tree. Do not enable its in-process shell.
 
 ## Done When
 
@@ -85,4 +90,4 @@ deep-research → embedding-search: relevance scoring uses embeddings for semant
 
 ## Cost Profile
 
-~24,000–40,000 tokens per full pack run (all 10 skills). Individual skill: ~2,500–5,000 tokens. Sonnet default. Use haiku for code detection scans; escalate to sonnet for pipeline design, extraction strategy, and research loop orchestration.
+~26,000–44,000 tokens per full pack run (all 11 skills). Individual skill: ~2,500–5,000 tokens. Sonnet default. Use haiku for code detection scans; escalate to sonnet for pipeline design, extraction strategy, and research loop orchestration. The Heretic skill does not run a GPU job inside the pack load.

@@ -27,7 +27,7 @@ If no `format: split` in PACK.md frontmatter, read the full PACK.md and extract 
 | Trading, charts, market data, `decimal.js` | `@rune/trading` | `extensions/trading/PACK.md` |
 | Multi-tenant, billing, `stripe`, subscription | `@rune/saas` | `extensions/saas/PACK.md` |
 | Cart, checkout, inventory, Shopify | `@rune/ecommerce` | `extensions/ecommerce/PACK.md` |
-| `openai`, `anthropic`, embeddings, RAG, LLM | `@rune/ai-ml` | `extensions/ai-ml/PACK.md` |
+| `openai`, `anthropic`, embeddings, RAG, LLM, heretic, abliteration | `@rune/ai-ml` | `extensions/ai-ml/PACK.md` |
 | `three`, `pixi`, `phaser`, `*.glsl`, game loop | `@rune/gamedev` | `extensions/gamedev/PACK.md` |
 | CMS, blog, MDX, `i18next`, SEO | `@rune/content` | `extensions/content/PACK.md` |
 | Analytics, tracking, A/B test, funnel | `@rune/analytics` | `extensions/analytics/PACK.md` |

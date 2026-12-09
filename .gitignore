@@ -56,3 +56,11 @@ docs/assets/thumbnail.html
 # Neural Memory MCP local artifacts
 .neuralmemory/
 .gitnexus
+
+# workspace hygiene 2026-12-07
+.next/
+target/
+__pycache__/
+.venv/
+*.sqlite-wal
+*.sqlite-shm
