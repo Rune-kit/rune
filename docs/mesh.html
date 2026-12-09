@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How the Rune skill mesh works — layers, tiers and workflows</title>
+  <meta name="description" content="How Rune connects 67 skills across five layers, how Pro and Business plug into the free core, and the cook, rescue and team workflows.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#ece4d6">
+  <link rel="canonical" href="https://rune-kit.github.io/rune/mesh.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:site_name" content="Rune">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How the Rune skill mesh works — layers, tiers and workflows">
+  <meta property="og:description" content="How Rune connects 67 skills across five layers, how Pro and Business plug into the free core, and the cook, rescue and team workflows.">
+  <meta property="og:url" content="https://rune-kit.github.io/rune/mesh.html">
+  <meta property="og:image" content="https://rune-kit.github.io/rune/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rune: less skills, deeper connections. A skill mesh for AI coding agents.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How the Rune skill mesh works — layers, tiers and workflows">
+  <meta name="twitter:description" content="How Rune connects 67 skills across five layers, how Pro and Business plug into the free core, and the cook, rescue and team workflows.">
+  <meta name="twitter:image" content="https://rune-kit.github.io/rune/assets/og-image.png">
+  <link rel="alternate" type="text/plain" href="https://rune-kit.github.io/rune/llms.txt" title="llms.txt">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css?v=2.10.0">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rune-kit.github.io/rune/#org",
+      "name": "Rune",
+      "url": "https://rune-kit.github.io/rune/",
+      "logo": "https://rune-kit.github.io/rune/favicon.svg",
+      "sameAs": [
+        "https://github.com/rune-kit/rune",
+        "https://www.npmjs.com/package/@rune-kit/rune",
+        "https://t.me/xlabs_updates"
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://rune-kit.github.io/rune/mesh.html",
+      "url": "https://rune-kit.github.io/rune/mesh.html",
+      "name": "How the Rune skill mesh works — layers, tiers and workflows",
+      "description": "How Rune connects 67 skills across five layers, how Pro and Business plug into the free core, and the cook, rescue and team workflows.",
+      "isPartOf": {
+        "@id": "https://rune-kit.github.io/rune/#site"
+      },
+      "publisher": {
+        "@id": "https://rune-kit.github.io/rune/#org"
+      },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Rune",
+      "item": "https://rune-kit.github.io/rune/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "How the mesh works",
+      "item": "https://rune-kit.github.io/rune/mesh.html"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- NAV -->
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-rune">&#9670;</span> Rune
+      </a>
+      <button class="nav-menu-btn" id="nav-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">&#9776;</button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html#benchmark">Benchmark</a>
+        <a href="index.html#architecture">Architecture</a>
+        <a href="business.html">Business</a>
+        <a href="pro.html">Pro</a>
+        <a href="serve.html">Serve</a>
+        <a href="guides/">Guides</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="changelog.html">Changelog</a>
+        <div class="nav-controls notranslate" translate="no">
+          <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle theme">&#9790;</button>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button class="lang-toggle" id="lang-btn" aria-label="Translate page" title="Translate page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+            </button>
+            <div class="lang-menu notranslate" id="lang-menu" translate="no" hidden>
+              <button data-lang="">English</button>
+              <button data-lang="vi">Tiếng Việt</button>
+              <button data-lang="ja">日本語</button>
+              <button data-lang="ko">한국어</button>
+              <button data-lang="zh-CN">中文(简)</button>
+              <button data-lang="zh-TW">中文(繁)</button>
+              <button data-lang="fr">Français</button>
+              <button data-lang="de">Deutsch</button>
+              <button data-lang="es">Español</button>
+              <button data-lang="pt">Português</button>
+              <button data-lang="ru">Русский</button>
+              <button data-lang="th">ไทย</button>
+              <button data-lang="id">Bahasa</button>
+            </div>
+          </div>
+        </div>
+        <a href="https://github.com/rune-kit/rune" class="btn btn-sm" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+  <header class="page-hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Rune</a> &rsaquo; <span aria-current="page">How the mesh works</span></nav>
+      <h1>How the mesh works</h1>
+      <p class="page-lead">Skills call each other, so workflows route around failures. See the tiers and the three main workflows.</p>
+    </div>
+  </header>
+
+  <!-- HOW THE MESH WORKS -->
+  <section class="section" id="mesh">
+    <div class="container">
+      <h2>How the Mesh Works</h2>
+      <p class="section-sub">Skills don't run in isolation. They call each other, forming resilient workflows that adapt when things go wrong.</p>
+
+      <!-- Mesh Diagram -->
+      <div class="mesh-diagram">
+        <div class="mesh-tier mesh-tier-free">
+          <div class="mesh-tier-header">
+            <span class="mesh-tier-badge mesh-badge-free">FREE</span>
+            <strong>Core Mesh</strong>
+            <span class="mesh-tier-stats">67 skills &bull; 248 connections + 46 signals</span>
+          </div>
+          <div class="mesh-layers">
+            <div class="mesh-layer">
+              <span class="mesh-layer-label">L0</span>
+              <div class="mesh-nodes">
+                <span class="mesh-node mesh-node-router" title="Routes every action to the right skill">skill-router</span>
+              </div>
+            </div>
+            <div class="mesh-layer">
+              <span class="mesh-layer-label">L1</span>
+              <div class="mesh-nodes">
+                <span class="mesh-node" title="Feature orchestrator &mdash; 70% of tasks flow through cook">cook</span>
+                <span class="mesh-node">team</span>
+                <span class="mesh-node">scaffold</span>
+                <span class="mesh-node">launch</span>
+                <span class="mesh-node">rescue</span>
+              </div>
+            </div>
+            <div class="mesh-layer">
+              <span class="mesh-layer-label">L2</span>
+              <div class="mesh-nodes">
+                <span class="mesh-node">plan</span>
+                <span class="mesh-node">ba</span>
+                <span class="mesh-node">debug</span>
+                <span class="mesh-node">fix</span>
+                <span class="mesh-node">test</span>
+                <span class="mesh-node">review</span>
+                <span class="mesh-node">sentinel</span>
+                <span class="mesh-node">deploy</span>
+                <span class="mesh-node mesh-node-more">+21 more</span>
+              </div>
+            </div>
+            <div class="mesh-layer">
+              <span class="mesh-layer-label">L3</span>
+              <div class="mesh-nodes">
+                <span class="mesh-node">scout</span>
+                <span class="mesh-node">research</span>
+                <span class="mesh-node">verification</span>
+                <span class="mesh-node">git</span>
+                <span class="mesh-node">docs</span>
+                <span class="mesh-node mesh-node-more">+20 more</span>
+              </div>
+            </div>
+            <div class="mesh-layer">
+              <span class="mesh-layer-label">L4</span>
+              <div class="mesh-nodes">
+                <span class="mesh-node">@rune/ui</span>
+                <span class="mesh-node">@rune/backend</span>
+                <span class="mesh-node">@rune/saas</span>
+                <span class="mesh-node">@rune/mobile</span>
+                <span class="mesh-node mesh-node-more">+10 packs</span>
+              </div>
+            </div>
+          </div>
+          <div class="mesh-flow-example">
+            <span class="mesh-flow-label">Example flow:</span>
+            <code class="mesh-flow">cook &rarr; plan &rarr; test <span class="mesh-flow-fail">&#10007;</span> &rarr; debug &rarr; fix &rarr; test <span class="mesh-flow-pass">&#10003;</span> &rarr; review &rarr; sentinel &rarr; git</code>
+          </div>
+        </div>
+
+        <!-- Connection arrows -->
+        <div class="mesh-arrows">
+          <div class="mesh-arrow-line"></div>
+          <div class="mesh-arrow-labels">
+            <span class="mesh-arrow-label">+57 new connections</span>
+            <span class="mesh-arrow-desc">Pro skills plug into cook, team, ba, sentinel, git, research</span>
+          </div>
+        </div>
+
+        <div class="mesh-tier mesh-tier-pro">
+          <div class="mesh-tier-header">
+            <span class="mesh-tier-badge mesh-badge-pro">PRO $49</span>
+            <strong>Department Skills</strong>
+            <span class="mesh-tier-stats">+58 pack skills &bull; +57 connections into core</span>
+          </div>
+          <div class="mesh-nodes mesh-nodes-grid">
+            <div class="mesh-pack mesh-pack-featured">
+              <strong>Context Intelligence</strong>
+              <span>Full native cockpit on Claude; built-in Codex footer plus an external Pro Pulse HUD &mdash; both preserve state before compact</span>
+            </div>
+            <div class="mesh-pack mesh-pack-featured">
+              <strong>Autopilot</strong>
+              <span>Autonomous multi-session execution &mdash; approve plan, walk away</span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Product</strong>
+              <span>PRDs, roadmaps, KPIs, release comms</span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Sales</strong>
+              <span>Pipeline, outreach, account research</span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Data Science</strong>
+              <span>SQL exploration, dashboards, ML eval</span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Support</strong>
+              <span>Ticket triage, KB, escalation</span>
+            </div>
+            <div class="mesh-pack mesh-pack-featured">
+              <strong>Growth</strong>
+              <span>Niche research, content pipeline, SEO, landing pages, CRO psychology, data moats</span>
+            </div>
+          </div>
+          <p class="mesh-tier-note">Autopilot wraps <code>cook</code> in autonomous mode with stricter quality gates. Domain packs register as <code>Called By &larr; cook</code> &mdash; same orchestrator, no config needed.</p>
+        </div>
+
+        <!-- Connection arrows -->
+        <div class="mesh-arrows">
+          <div class="mesh-arrow-line mesh-arrow-line-biz"></div>
+          <div class="mesh-arrow-labels">
+            <span class="mesh-arrow-label">+54 connections + 13 cross-tier</span>
+            <span class="mesh-arrow-desc">Business calls Pro data: finance uses sales pipeline, legal uses product specs</span>
+          </div>
+        </div>
+
+        <div class="mesh-tier mesh-tier-biz">
+          <div class="mesh-tier-header">
+            <span class="mesh-tier-badge mesh-badge-biz">BUSINESS $149</span>
+            <strong>Enterprise Skills</strong>
+            <span class="mesh-tier-stats">+28 pack skills + 4 orchestrators &bull; includes all Pro skills</span>
+          </div>
+          <div class="mesh-nodes mesh-nodes-grid">
+            <div class="mesh-pack">
+              <strong>Finance</strong>
+              <span>Budget from <em>sales pipeline</em> + <em>product roadmap</em></span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Legal</strong>
+              <span>Compliance via <em>product specs</em> + <em>support KB</em></span>
+            </div>
+            <div class="mesh-pack">
+              <strong>HR</strong>
+              <span>Recruiting, onboarding, role design</span>
+            </div>
+            <div class="mesh-pack">
+              <strong>Enterprise Search</strong>
+              <span>Cross-department knowledge from <em>support KB</em> + <em>product docs</em></span>
+            </div>
+          </div>
+          <p class="mesh-tier-note">Business includes Pro because it depends on Pro data. Finance can&rsquo;t forecast without sales pipeline. Legal can&rsquo;t audit without product specs. That&rsquo;s why they&rsquo;re bundled.</p>
+        </div>
+      </div>
+
+      <!-- Key Points -->
+      <div class="mesh-points">
+        <div class="mesh-point">
+          <div class="mesh-point-icon">&#9670;</div>
+          <h3>Free is complete</h3>
+          <p>The full development workflow &mdash; plan, build, test, review, deploy &mdash; runs entirely on Free. You never hit a paywall while coding.</p>
+        </div>
+        <div class="mesh-point">
+          <div class="mesh-point-icon">&#9726;</div>
+          <h3>Pro extends, not replaces</h3>
+          <p>Pro skills plug into the existing mesh via <code>cook</code> and <code>team</code>. Same orchestrator, same quality gates, new department capabilities.</p>
+        </div>
+        <div class="mesh-point">
+          <div class="mesh-point-icon">&#9726;</div>
+          <h3>Business needs Pro</h3>
+          <p>Finance pulls from sales pipeline. Legal checks product specs. Enterprise search indexes support KB. That&rsquo;s 13 cross-tier connections &mdash; and why Business includes Pro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOWS -->
+  <section class="section section-dark" id="workflows">
+    <div class="container">
+      <h2>Key Workflows</h2>
+      <p class="section-sub">Orchestrators coordinate the mesh into end-to-end workflows.</p>
+      <div class="workflow-grid">
+        <div class="workflow-card">
+          <h3><code>/rune cook</code></h3>
+          <p class="workflow-desc">Build any feature with TDD discipline</p>
+          <div class="workflow-phases">
+            <div class="phase"><span class="phase-num">0</span> RESUME &mdash; detect existing plans</div>
+            <div class="phase"><span class="phase-num">1</span> UNDERSTAND &mdash; scout + ba</div>
+            <div class="phase"><span class="phase-num">2</span> PLAN &mdash; master plan + phase files</div>
+            <div class="phase"><span class="phase-num">3</span> TEST &mdash; failing tests first</div>
+            <div class="phase"><span class="phase-num">4</span> IMPLEMENT &mdash; write code</div>
+            <div class="phase"><span class="phase-num">5</span> QUALITY &mdash; preflight + sentinel + review</div>
+            <div class="phase"><span class="phase-num">6</span> VERIFY &mdash; verification + hallucination-guard</div>
+            <div class="phase"><span class="phase-num">7</span> COMMIT &mdash; semantic git commit</div>
+          </div>
+        </div>
+        <div class="workflow-card">
+          <h3><code>/rune rescue</code></h3>
+          <p class="workflow-desc">Refactor legacy code safely</p>
+          <div class="workflow-phases">
+            <div class="phase"><span class="phase-num">0</span> RECON &mdash; autopsy health score</div>
+            <div class="phase"><span class="phase-num">1</span> SAFETY NET &mdash; characterization tests</div>
+            <div class="phase"><span class="phase-num">2</span> SURGERY &mdash; 1 module per session</div>
+            <div class="phase"><span class="phase-num">3</span> CLEANUP &mdash; remove legacy markers</div>
+            <div class="phase"><span class="phase-num">4</span> VERIFY &mdash; before vs after score</div>
+          </div>
+        </div>
+        <div class="workflow-card">
+          <h3><code>/rune team</code></h3>
+          <p class="workflow-desc">Parallel multi-agent execution</p>
+          <div class="workflow-phases">
+            <div class="phase"><span class="phase-num">1</span> DECOMPOSE &mdash; DAG analysis</div>
+            <div class="phase"><span class="phase-num">2</span> ASSIGN &mdash; worktree per stream</div>
+            <div class="phase"><span class="phase-num">3</span> EXECUTE &mdash; parallel agents</div>
+            <div class="phase"><span class="phase-num">4</span> MERGE &mdash; conflict resolution</div>
+            <div class="phase"><span class="phase-num">5</span> VALIDATE &mdash; completion-gate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <p class="footer-title"><span class="logo-rune">&#9670;</span> Rune</p>
+          <p>Less skills. Deeper connections. An open-source (MIT) skill mesh for AI coding agents.</p>
+        </div>
+        <nav class="footer-col" aria-label="Product">
+          <h2>Product</h2>
+          <a href="index.html#install">Install</a>
+          <a href="index.html#pricing">Pricing</a>
+          <a href="pro.html">Rune Pro</a>
+          <a href="business.html">Rune Business</a>
+          <a href="serve.html">Rune Serve</a>
+        </nav>
+        <nav class="footer-col" aria-label="Docs">
+          <h2>Docs</h2>
+          <a href="guides/">Guides</a>
+          <a href="skills/">Skill catalog</a>
+          <a href="mesh.html">How the mesh works</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="llms.txt">llms.txt</a>
+        </nav>
+        <nav class="footer-col" aria-label="Community">
+          <h2>Community</h2>
+          <a href="https://github.com/rune-kit/rune" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.npmjs.com/package/@rune-kit/rune" target="_blank" rel="noopener">npm</a>
+          <a href="https://github.com/rune-kit/rune/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="https://t.me/xlabs_updates" target="_blank" rel="noopener">Telegram Updates</a>
+          <a href="https://github.com/rune-kit/rune/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=2.10.0" defer></script>
+
+  <!-- Theme toggle -->
+  <script>
+    (function initTheme() {
+      const toggle = document.getElementById('theme-toggle');
+      const stored = localStorage.getItem('rune-theme');
+      const theme = stored || 'light'; // default light (warm cream)
+
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.innerHTML = '&#9790;'; // moon
+      } else {
+        toggle.innerHTML = '&#9728;'; // sun
+      }
+
+      toggle.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          toggle.innerHTML = '&#9728;'; // sun
+          localStorage.setItem('rune-theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          toggle.innerHTML = '&#9790;'; // moon
+          localStorage.setItem('rune-theme', 'dark');
+        }
+      });
+    })();
+  </script>
+
+  <!-- Language Switcher (Google Translate via cookie) -->
+  <script>
+    (() => {
+      const btn = document.getElementById('lang-btn');
+      const menu = document.getElementById('lang-menu');
+      const wrap = document.getElementById('lang-dropdown');
+
+      btn.addEventListener('click', () => {
+        const open = !menu.hidden;
+        menu.hidden = open;
+        btn.setAttribute('aria-expanded', String(!open));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) menu.hidden = true;
+      });
+
+      menu.addEventListener('click', (e) => {
+        const lang = e.target.dataset.lang;
+        if (lang === undefined) return;
+        menu.hidden = true;
+        if (!lang) {
+          // Reset to English
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.' + location.hostname;
+          location.reload();
+          return;
+        }
+        document.cookie = 'googtrans=/en/' + lang + '; path=/';
+        document.cookie = 'googtrans=/en/' + lang + '; path=/; domain=.' + location.hostname;
+        location.reload();
+      });
+    })();
+  </script>
+  <script>
+    // Google Translate is only fetched after a language was picked (cookie set by the menu above).
+    function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, '_gt_dummy'); }
+    if (/(?:^|;\s*)googtrans=/.test(document.cookie)) {
+      const s = document.createElement('script');
+      s.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+  </script>
+  <div id="_gt_dummy" style="display:none"></div>
+</body>
+</html>

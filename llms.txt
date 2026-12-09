@@ -2,7 +2,25 @@
 
 > Rune is a free, MIT-licensed 67-skill engineering mesh for AI coding agents. Skills are connected in a 5-layer architecture (248 connections, 46 event signals) so a request like "build X" flows through scout → plan → test → implement → review → security → verification instead of one prompt. It installs natively in Claude Code, OpenAI Codex, Cursor, Grok Build, Gemini CLI and OpenCode, and compiles to 16 platforms in total, including any Agent Skills runtime (`.agents/skills`). `rune serve` hosts those skills as a Streamable HTTP MCP server (bearer key) so another agent can use them without a local install.
 
-Install: `npx skills add rune-kit/rune` (any agent), `/plugin marketplace add rune-kit/rune` then `/plugin install rune@rune-kit` (Claude Code), `grok plugin install rune-kit/rune --trust` (Grok Build), `gemini extensions install https://github.com/rune-kit/rune` (Gemini CLI), `npx @rune-kit/rune init --platform opencode` (OpenCode), `npx @rune-kit/rune init --platform antigravity` (Antigravity IDE / CLI), or `npx @rune-kit/rune init` (auto-detects the platform). Rune Pro ($49 lifetime) and Rune Business ($149 lifetime) add domain packs: https://rune-kit.github.io/rune#pricing
+Install: `npx skills add rune-kit/rune` (any agent), `/plugin marketplace add rune-kit/rune` then `/plugin install rune@rune-kit` (Claude Code), `grok plugin install rune-kit/rune --trust` (Grok Build), `gemini extensions install https://github.com/rune-kit/rune` (Gemini CLI), `npx @rune-kit/rune init --platform opencode` (OpenCode), `npx @rune-kit/rune init --platform antigravity` (Antigravity IDE / CLI), or `npx @rune-kit/rune init` (auto-detects the platform).
+
+## Editions
+
+- **Rune Free** (MIT, `@rune-kit/rune` on npm): the full development workflow, 67 core skills, 14 domain packs, 16 platforms. Always free.
+- **Rune Pro** ($49 lifetime): Context Intelligence (context % and compaction ETA), Autopilot (autonomous multi-session execution) and 9 domain packs. https://rune-kit.github.io/rune/pro.html
+- **Rune Business** ($149 lifetime, includes Pro): finance, legal and compliance, HR and enterprise search packs, plus Vietnam tax and legal guidance for founders (VAT, CIT and PIT, e-invoices, paying foreign vendors, MoIT website and app registration, personal-data and data-localization rules when hosting abroad). A research and checklist aid, not legal or tax advice. https://rune-kit.github.io/rune/business.html
+- Pricing and comparison: https://rune-kit.github.io/rune/#pricing
+
+## Website
+
+- [Home](https://rune-kit.github.io/rune/): what Rune is, benchmark, install per agent, pricing, FAQ
+- [Rune Pro](https://rune-kit.github.io/rune/pro.html)
+- [Rune Business](https://rune-kit.github.io/rune/business.html)
+- [Rune Serve](https://rune-kit.github.io/rune/serve.html): one Rune for every agent and machine (MCP server)
+- [How the mesh works](https://rune-kit.github.io/rune/mesh.html): layers, tiers, cook / rescue / team workflows
+- [Guides](https://rune-kit.github.io/rune/guides/) and [skill catalog](https://rune-kit.github.io/rune/skills/)
+- [Changelog](https://rune-kit.github.io/rune/changelog.html)
+- [llms-full.txt](https://rune-kit.github.io/rune/llms-full.txt): longer plain-text description for agents
 
 ## Docs
 
