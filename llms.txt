@@ -16,6 +16,7 @@ Install: `npx skills add rune-kit/rune` (any agent), `/plugin marketplace add ru
 - [Home](https://rune-kit.github.io/rune/): what Rune is, benchmark, install per agent, pricing, FAQ
 - [Rune Pro](https://rune-kit.github.io/rune/pro.html)
 - [Rune Business](https://rune-kit.github.io/rune/business.html)
+- [Vietnam compliance guide](https://rune-kit.github.io/rune/vietnam-compliance.html): MoIT e-commerce notification or registration, data stored in Vietnam, DPIA and transfer dossier, VAT on software; official links, EN/VI
 - [Rune Serve](https://rune-kit.github.io/rune/serve.html): one Rune for every agent and machine (MCP server)
 - [How the mesh works](https://rune-kit.github.io/rune/mesh.html): layers, tiers, cook / rescue / team workflows
 - [Guides](https://rune-kit.github.io/rune/guides/) and [skill catalog](https://rune-kit.github.io/rune/skills/)

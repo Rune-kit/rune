@@ -1794,6 +1794,22 @@ details.fold.pricing-compare .compare-table { margin-top: 8px; }
 .vnc-verified:empty, .vnc-guides:empty { display: none; }
 .vnc-verified, .vnc-guides { background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 24px; font-size: 14.5px; }
 .vnc-verified ul, .vnc-guides ul { margin-left: 18px; display: grid; gap: 8px; }
+.vnc-verified-label { margin-bottom: 8px; }
+.vnc-more { margin-top: 10px; }
+.vng-body { max-width: 920px; }
+.vng-h { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin: 40px 0 10px; scroll-margin-top: 80px; }
+.vng-body h3 { font-family: var(--font-display); font-size: 18px; margin: 22px 0 10px; }
+.vng-body p, .vng-body li { color: var(--text-secondary); font-size: 15px; line-height: 1.65; }
+.vng-body p { margin-bottom: 12px; }
+.vng-vi { border-left: 3px solid #8b5cf6; padding-left: 12px; font-style: italic; }
+.vng-toc { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 8px; font-size: 14px; }
+.vng-table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+.vng-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vng-table th { text-align: left; font-family: var(--font-display); padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--text-primary); }
+.vng-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+.vng-steps, .vng-list { margin: 8px 0 16px 22px; display: grid; gap: 10px; }
+.vng-basis { display: inline-block; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.vng-note { font-size: 14px; color: var(--text-muted); }
 .vnc-disclaimer { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--text-muted); max-width: 680px; margin-left: auto; margin-right: auto; }
 
 /* FAQ */

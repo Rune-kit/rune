@@ -18,6 +18,7 @@ const PAGES = {
   'index.html': '',
   'pro.html': 'pro.html',
   'business.html': 'business.html',
+  'vietnam-compliance.html': 'vietnam-compliance.html',
   'serve.html': 'serve.html',
   'mesh.html': 'mesh.html',
   'guides/index.html': 'guides/',

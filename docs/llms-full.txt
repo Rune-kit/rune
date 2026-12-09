@@ -38,7 +38,7 @@ Paid tiers carry a 14-day money-back guarantee. Details and purchase: https://ru
 
 ## Vietnam compliance (Rune Business)
 
-For founders building SaaS, cloud or app products from Vietnam, Business helps an agent check, before launch: which taxes apply (VAT, CIT, PIT) and when to file, e-invoices, tax obligations when paying foreign vendors or contractors, notification or registration of websites and apps with the Ministry of Industry and Trade (Bo Cong Thuong) through https://online.gov.vn , and personal-data and data-localization rules when hosting on foreign servers. Rune Business is a research and checklist aid, not legal or tax advice; rules change, so confirm with a licensed accountant or lawyer. Page: https://rune-kit.github.io/rune/business.html
+For founders building SaaS, cloud or app products from Vietnam, Business helps an agent check, before launch: which taxes apply (VAT, CIT, PIT) and when to file, e-invoices, tax obligations when paying foreign vendors or contractors, notification or registration of websites and apps with the Ministry of Industry and Trade (Bo Cong Thuong) through https://online.gov.vn , and personal-data and data-localization rules when hosting on foreign servers. Rune Business is a research and checklist aid, not legal or tax advice; rules change, so confirm with a licensed accountant or lawyer. Page: https://rune-kit.github.io/rune/business.html . Step-by-step guide with official links (last verified 2026-12-09): https://rune-kit.github.io/rune/vietnam-compliance.html
 
 ## Frequently asked
 
