@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node compiler/bin/rune.js build",
-    "doctor": "node compiler/bin/rune.js doctor && node scripts/version-sync-check.js && node scripts/build-skill-index.js --check && node scripts/description-budget-check.js",
+    "doctor": "node compiler/bin/rune.js doctor && node scripts/version-sync-check.js && node scripts/build-skill-index.js --check && node scripts/description-budget-check.js && node scripts/description-budget-check.js --root .",
     "test": "node --test compiler/__tests__/*.test.js scripts/__tests__/*.test.js",
     "test:coverage": "c8 --reporter=text --reporter=lcov node --test compiler/__tests__/*.test.js scripts/__tests__/*.test.js",
     "lint": "biome check .",

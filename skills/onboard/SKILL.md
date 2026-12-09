@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: "Auto-generate project context for AI sessions. Use when starting on a new repo, when CLAUDE.md / AGENTS.md / .rune/ context is missing or stale, or to set up per-runtime agent config and hooks (Codex, Grok, Gemini, Cursor) in a multi-runtime repo. Scans the codebase so every future session starts with full context."
+description: "Auto-generate project context for AI sessions. Use when starting on a new repo, when CLAUDE.md / AGENTS.md / .rune/ context is missing or stale, or to set up per-runtime agent config and hooks (Codex, Grok, Gemini, Cursor). Scans the codebase so future sessions start with context."
 metadata:
   author: runedev
   version: "0.5.0"

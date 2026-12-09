@@ -1,6 +1,6 @@
 ---
 name: scope-guard
-description: "Detects scope creep by quantifying drift percentage. Auto-triggered by L1 orchestrators when files exceed the original plan. Compares git changes against plan, classifies drift into 4 tiers: ON_TRACK, MINOR_DRIFT, SIGNIFICANT_DRIFT, OUT_OF_CONTROL."
+description: "Detects scope creep by quantifying drift. Auto-triggered by L1 orchestrators when files exceed the original plan. Compares git changes against plan; drift tiers: ON_TRACK, MINOR_DRIFT, SIGNIFICANT_DRIFT, OUT_OF_CONTROL."
 user-invocable: false
 metadata:
   author: runedev

@@ -1,6 +1,6 @@
 ---
 name: "@rune/devops"
-description: DevOps patterns — Docker, CI/CD pipelines, monitoring setup, server configuration, SSL/domain management, edge/serverless deployment, and infrastructure-as-code.
+description: DevOps patterns — Docker, CI/CD pipelines, monitoring, server config, SSL/domains, edge/serverless deployment, infrastructure-as-code.
 metadata:
   author: runedev
   version: "0.3.0"

@@ -1,6 +1,6 @@
 ---
 name: sast
-description: "Static analysis tool runner. Wraps ESLint, Semgrep, Bandit, Clippy, and language-specific analyzers with unified severity output. Use when deeper code analysis needed beyond pattern matching."
+description: "Static analysis tool runner. Wraps ESLint, Semgrep, Bandit, Clippy, and language-specific analyzers with unified severity output. Use when deeper code analysis is needed beyond pattern matching."
 metadata:
   author: runedev
   version: "1.0.0"

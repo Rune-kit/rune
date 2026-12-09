@@ -1,6 +1,6 @@
 ---
 name: team
-description: "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these', or when the user asks to hand work to a CLI already on the machine. Decomposes large tasks into parallel workstreams, assigns to isolated cook instances, coordinates merging."
+description: "Multi-agent meta-orchestrator. Use when a task spans 5+ files or 3+ modules, when the user says 'parallel', 'split this up', 'do all of these', or wants work handed to a CLI already on the machine. Splits large tasks into parallel workstreams of isolated cook instances and coordinates merging."
 context: fork
 background: false
 agent: general-purpose

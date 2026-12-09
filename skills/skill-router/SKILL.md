@@ -1,6 +1,6 @@
 ---
 name: skill-router
-description: "Routing table that maps a request to the right Rune skill before acting. Use before starting a coding task to decide which skill applies (default for code changes: rune:cook), and whenever unsure which skill fits. Enforces check-before-act discipline and blocks rationalized shortcuts."
+description: "Routing table that maps a request to the right Rune skill before acting. Use before starting a coding task to decide which skill applies (default for code changes: rune:cook), and whenever unsure which skill fits."
 user-invocable: false
 metadata:
   author: runedev

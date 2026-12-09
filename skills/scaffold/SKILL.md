@@ -1,6 +1,6 @@
 ---
 name: scaffold
-description: "Autonomous project bootstrapper. Use when starting a new project from scratch ('new project', 'bootstrap', 'create a new app/API/library'). Generates structure, code, tests, docs, and config by orchestrating ba, plan, design, fix, test, docs, and git in one pipeline."
+description: "Autonomous project bootstrapper. Use when starting a new project from scratch ('new project', 'bootstrap', 'create a new app/API/library'). Generates structure, code, tests, docs, config via ba, plan, design, fix, test, docs, and git."
 metadata:
   author: runedev
   version: "0.1.0"

@@ -1,6 +1,6 @@
 ---
 name: cook
-description: "Feature implementation orchestrator — runs the TDD cycle understand → plan → test → implement → quality → verify → commit. Use when the user wants working code built or changed across more than a line or two: a new feature, a bug fix with an unknown blast radius, a refactor. Not for questions, reviews or trivial one-line edits; for a change that is already fully specified, use fix."
+description: "Feature implementation orchestrator — TDD cycle: understand → plan → test → implement → quality → verify → commit. Use when the user wants working code built or changed beyond a line or two: new feature, bug fix with unknown blast radius, refactor. Not for questions, reviews, trivial edits; fully specified change → fix."
 context: fork
 background: false
 agent: general-purpose

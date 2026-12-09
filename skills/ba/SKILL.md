@@ -1,6 +1,6 @@
 ---
 name: ba
-description: "Business Analyst agent. Use when starting a new feature requiring requirements elicitation BEFORE plan or cook. Asks probing questions, identifies hidden requirements, maps stakeholders, defines scope boundaries, and produces a structured Requirements Document that plan and cook consume."
+description: "Business Analyst agent. Use when starting a new feature requiring requirements elicitation before plan or cook. Asks probing questions, finds hidden requirements, maps stakeholders, defines scope, produces a Requirements Document that plan and cook consume."
 metadata:
   author: runedev
   version: "1.3.0"

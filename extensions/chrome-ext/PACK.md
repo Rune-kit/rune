@@ -1,6 +1,6 @@
 ---
 name: "@rune/chrome-ext"
-description: Chrome extension development patterns — Manifest V3 scaffolding, service worker lifecycle, message passing, storage patterns, Chrome Web Store compliance, and built-in AI integration.
+description: Chrome extension development — Manifest V3 scaffolding, service worker lifecycle, message passing, storage, Chrome Web Store compliance, built-in AI.
 metadata:
   author: runedev
   version: "0.1.0"

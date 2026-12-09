@@ -1,6 +1,6 @@
 ---
 name: "@rune/content"
-description: Content platform patterns — blog systems, CMS integration, MDX authoring, internationalization, SEO, video repurposing pipelines, and content scoring.
+description: Content platform patterns — blog systems, CMS integration, MDX authoring, i18n, SEO, video repurposing, content scoring.
 metadata:
   author: runedev
   version: "0.3.0"

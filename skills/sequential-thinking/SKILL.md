@@ -1,6 +1,6 @@
 ---
 name: sequential-thinking
-description: "Step-by-step reasoning for multi-variable problems. Use when the options are known but the decisions depend on each other, order matters, consequences are hard to reverse, or second-order effects need tracing. Ordered logical steps with reversibility classification and bias checks. Not for picking a framework for an ambiguous or strategic problem (problem-solver)."
+description: "Step-by-step reasoning for multi-variable problems. Use when the options are known but decisions depend on each other, order matters, consequences are hard to reverse, or second-order effects need tracing. Reversibility classification and bias checks. Not for picking a framework for an ambiguous problem (problem-solver)."
 metadata:
   author: runedev
   version: "0.3.0"
