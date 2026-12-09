@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { parseFrontmatter, validatePack } from '../validate-pack.js';
+import { hasWorkflowStep, parseFrontmatter, splitSkillLinks, validatePack } from '../validate-pack.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -158,12 +158,97 @@ describe('validate-pack', () => {
 
       assert.ok(packs.length >= 10, `Expected 10+ packs, got ${packs.length}`);
 
+      const failures = [];
       for (const pack of packs) {
-        const issues = validatePack(join(extDir, pack));
-        if (issues.length > 0) {
-          console.log(`  ${pack}: ${issues.length} issues (known)`);
-        }
+        failures.push(...validatePack(join(extDir, pack)));
       }
+      assert.deepStrictEqual(failures, [], `extension packs fail validate-pack:\n${failures.join('\n')}`);
+    });
+  });
+
+  describe('split packs', () => {
+    const splitPack = (skills) => `---
+name: split-pack
+description: A split pack
+metadata:
+  layer: L4
+  format: split
+---
+
+# split-pack
+
+## Purpose
+Test
+
+## Triggers
+Test
+
+## Skills Included
+
+| Skill | Model | Description |
+|-------|-------|-------------|
+${skills.map((s) => `| [${s}](skills/${s}.md) | sonnet | x |`).join('\n')}
+
+## Connections
+- None
+
+## Constraints
+- None
+
+## Sharp Edges
+- None
+
+## Done When
+- Tests pass
+
+## Cost Profile
+Low
+`;
+
+    function makePack(name, skills) {
+      const packDir = join(tempDir, name);
+      mkdirSync(join(packDir, 'skills'), { recursive: true });
+      writeFileSync(join(packDir, 'PACK.md'), splitPack(Object.keys(skills)));
+      for (const [skill, body] of Object.entries(skills)) {
+        writeFileSync(join(packDir, 'skills', `${skill}.md`), body);
+      }
+      return packDir;
+    }
+
+    test('passes when the index links skill files and a skill has steps', () => {
+      const dir = makePack('split-ok', {
+        alpha: '# alpha\n\n## Step 1 — Do it\n',
+        beta: '# beta\n\nNo numbered steps, shared patterns only.\n',
+      });
+      assert.deepStrictEqual(validatePack(dir), []);
+    });
+
+    test('fails when no linked skill file has workflow steps', () => {
+      const dir = makePack('split-nosteps', { alpha: '# alpha\n\nOverview only.\n' });
+      assert.ok(validatePack(dir).some((i) => i.includes('workflow steps')));
+    });
+
+    test('fails when a listed skill file is missing', () => {
+      const dir = makePack('split-missing', { alpha: '# alpha\n\n**Step 1**: Do it\n' });
+      rmSync(join(dir, 'skills', 'alpha.md'));
+      assert.ok(validatePack(dir).some((i) => i.includes('listed under "## Skills Included" but not found')));
+    });
+
+    test('fails when the Skills Included table links no skill files', () => {
+      const dir = makePack('split-empty', {});
+      assert.ok(validatePack(dir).some((i) => i.includes('No skills found')));
+    });
+
+    test('splitSkillLinks only reads the Skills Included section', () => {
+      const md = '## Skills Included\n\n| [a](skills/a.md) |\n\n## Connections\n\n[b](skills/b.md)\n';
+      assert.deepStrictEqual(splitSkillLinks(md), ['skills/a.md']);
+    });
+
+    test('hasWorkflowStep accepts bold and heading step markers, ignores code fences', () => {
+      assert.ok(hasWorkflowStep('**Step 1 — Name the goal**'));
+      assert.ok(hasWorkflowStep('## Step 2 — Send'));
+      assert.ok(!hasWorkflowStep('```\n**Step 1** inside a code sample\n```\n'));
+      assert.ok(!hasWorkflowStep('Steps to follow'));
     });
   });
 });

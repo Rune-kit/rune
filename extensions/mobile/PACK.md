@@ -75,6 +75,17 @@ Inter-skill: ios-build-pipeline → app-store-connect (upload build → attach t
 | Flutter | Riverpod / BLoC | GoRouter | Flutter CLI | Shorebird |
 | Native iOS (Swift) | SwiftUI @Observable | NavigationStack | xcodebuild | — |
 
+## Constraints
+
+1. MUST audit all native deps against `reactnative.directory` before upgrading to the New Architecture — legacy `NativeModules.X` and `setNativeProps` silently break.
+2. MUST NOT deploy an OTA update across React Native version boundaries — use a `fingerprintExperimental` runtime version.
+3. MUST serve the AASA endpoint at its exact path with no redirect — Universal Links silently break on HTTP→HTTPS redirects.
+4. MUST NOT use Firebase Dynamic Links (`page.link`) — shut down August 2025; migrate to Branch.io or standard App Links.
+5. MUST ship `PrivacyInfo.xcprivacy` — its absence triggers App Store auto-rejection (mandatory since April 2025).
+6. MUST use FCM v1 with a service account JSON — the FCM Legacy API shut down June 2024.
+7. MUST use the `-legacy` flag for OpenSSL 3.x `.p12` export on macOS 14+.
+8. MUST implement auto-refresh and exponential backoff for the ASC API — 200 req/min rate limit, JWT expires in 20 min.
+
 ## Sharp Edges
 
 Critical failures to know before using this pack:

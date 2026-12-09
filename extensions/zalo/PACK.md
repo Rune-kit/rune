@@ -143,3 +143,7 @@ This pack was originally inspired by and incorporates patterns from:
 - MCP server operational: agent can read and send Zalo messages
 - Rate limiting active on all outbound API calls
 - Track B: QR login + personal/group messaging working with risk gate shown
+
+## Cost Profile
+
+~16,000–28,000 tokens per full pack run (all 7 skills). Individual skill: ~2,000–5,000 tokens. Sonnet default. Use haiku for config and dependency detection; escalate to sonnet for OAuth2/PKCE flows, webhook servers, MCP server wiring, and rate-guard logic.

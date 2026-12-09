@@ -73,6 +73,19 @@ Inter-skill: async-pipeline → background-jobs (pipeline stages use job queue f
 Inter-skill: async-pipeline → caching-patterns (pipeline results cached by content hash)
 ```
 
+## Constraints
+
+1. MUST NOT emit a JWT without expiry — hard-cap access tokens at 15min, refresh at 7d.
+2. MUST emit a Redis `SET NX` mutex lock on cache miss for hot keys — prevents cache stampede.
+3. MUST use a deterministic domain key as job ID (e.g., `email:welcome:${userId}`) — never a random UUID.
+4. MUST check ORM `lazy: true` defaults (Sequelize, TypeORM) for N+1 — not caught by loop scan alone.
+5. Every migration MUST include both `up()` and `down()` — flag any missing rollback.
+6. MUST set both `max` entries AND `ttl` on LRU caches — unbounded LRU grows to OOM.
+7. MUST flag `origin: '*'` in production CORS configs; check `NODE_ENV` before emitting.
+8. MUST send an SSE heartbeat comment every 30s (`:\n\n`) — prevents proxy/LB 60s timeout drops.
+9. MUST emit an alert on DLQ depth > 0 for critical queues — never silently drop failed jobs.
+10. MUST use integer cents internally and `Math.ceil()` the final cost — avoids float drift.
+
 ## Sharp Edges
 
 - **Auth**: Never emit JWT without expiry; hard-cap access tokens at 15min, refresh at 7d.

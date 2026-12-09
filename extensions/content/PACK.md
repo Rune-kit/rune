@@ -71,6 +71,17 @@ Called By ← marketing (L2): when creating blog content
 | `@rune/saas` | Auth-gated content (members-only posts), subscription paywalls | Premium content model |
 | `@rune/ecommerce` | Product-linked blog posts, shoppable content, affiliate links | Commerce + content hybrid sites |
 
+## Constraints
+
+1. MUST implement a redirect map for CMS slug changes — old URLs otherwise 404.
+2. MUST configure a fallback to the default locale — a missing translation key otherwise shows the raw key string.
+3. MUST register a fallback component for MDX — a removed custom component otherwise crashes the build.
+4. MUST update the search index in the CMS publish webhook — otherwise the index drifts from published content.
+5. MUST preprocess audio for silence before Whisper large-v3 — silence > 2s causes hallucinations.
+6. MUST use exponential backoff for yt-dlp — YouTube bot detection returns HTTP 429.
+7. MUST exclude draft/unpublished pages from the sitemap and add `noindex` to draft previews.
+8. MUST generate `hreflang` tags from route params, not hardcoded values.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |

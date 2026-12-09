@@ -26,6 +26,32 @@ const REQUIRED_SECTIONS = [
 // Required YAML frontmatter fields
 const REQUIRED_FRONTMATTER = ['name:', 'description:', 'layer:'];
 
+export function isSplitPack(frontmatter) {
+  return Boolean(frontmatter && /^\s*format:\s*["']?split["']?\s*$/m.test(frontmatter));
+}
+
+// Body of "## Skills Included" up to the next "## " heading (null if absent).
+function skillsIncludedBody(content) {
+  const m = /^## Skills Included[ \t]*$/m.exec(content);
+  if (!m) return null;
+  const rest = content.slice(m.index + m[0].length);
+  const next = rest.search(/\n## /);
+  return next < 0 ? rest : rest.slice(0, next);
+}
+
+// `skills/<file>.md` link targets inside the "## Skills Included" section, de-duplicated.
+export function splitSkillLinks(content) {
+  const body = skillsIncludedBody(content) ?? '';
+  const links = [...body.matchAll(/\]\((?:\.\/)?(skills\/[^)\s#]+\.md)(?:#[^)]*)?\)/g)].map((m) => m[1]);
+  return [...new Set(links)];
+}
+
+// `**Step 1**`, `**Step 1 — ...**`, `## Step 1 — ...`, `Step 2: ...` outside code fences.
+export function hasWorkflowStep(text) {
+  const prose = text.replace(/\r\n/g, '\n').replace(/^```[\s\S]*?^```/gm, '');
+  return /^[ \t>]*(?:#{1,6}[ \t]*)?(?:\*\*)?Step[ \t]+\d+\b/im.test(prose);
+}
+
 export function parseFrontmatter(content) {
   const match = content.match(/^---\n([\s\S]*?)\n---/);
   if (!match) return null;
@@ -67,15 +93,41 @@ export function validatePack(packDir) {
     }
   }
 
-  // Check for at least one skill
-  const skillHeaders = content.match(/### \w/g);
-  if (!skillHeaders || skillHeaders.length === 0) {
-    issues.push(`${packName}: No skills found under "## Skills Included" (expected ### headers)`);
-  }
+  // Split packs (`format: split`, used by every pack under extensions/ since 039370c)
+  // keep an index in PACK.md — a table under "## Skills Included" linking
+  // `skills/<skill>.md` — and the skill bodies, with their workflow steps, in
+  // those files. Monolithic packs keep `### skill` headers and steps inline.
+  const split = isSplitPack(frontmatter);
 
-  // Check for workflow steps in skills
-  if (!content.includes('**Step 1')) {
-    issues.push(`${packName}: Skills should have workflow steps (Step 1, Step 2, ...)`);
+  if (split) {
+    const linked = splitSkillLinks(content);
+    if (linked.length === 0) {
+      issues.push(
+        `${packName}: No skills found under "## Skills Included" (expected a table linking skills/<skill>.md)`,
+      );
+    }
+    const missing = linked.filter((rel) => !existsSync(join(packDir, rel)));
+    for (const rel of missing) {
+      issues.push(`${packName}: skill file "${rel}" listed under "## Skills Included" but not found`);
+    }
+    // Pack-level, like the monolithic check: at least one skill has numbered steps.
+    const hasSteps = linked
+      .filter((rel) => !missing.includes(rel))
+      .some((rel) => hasWorkflowStep(readFileSync(join(packDir, rel), 'utf-8')));
+    if (linked.length > 0 && !hasSteps) {
+      issues.push(`${packName}: Skills should have workflow steps (Step 1, Step 2, ...)`);
+    }
+  } else {
+    // Check for at least one skill
+    const skillHeaders = content.match(/### \w/g);
+    if (!skillHeaders || skillHeaders.length === 0) {
+      issues.push(`${packName}: No skills found under "## Skills Included" (expected ### headers)`);
+    }
+
+    // Check for workflow steps in skills
+    if (!content.includes('**Step 1')) {
+      issues.push(`${packName}: Skills should have workflow steps (Step 1, Step 2, ...)`);
+    }
   }
 
   return issues;

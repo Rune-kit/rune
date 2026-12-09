@@ -69,6 +69,19 @@ heretic → fine-tuning-guide: gradient training is out of scope; hand off when 
 fine-tuning-guide → heretic: training-free steering stays on the Heretic CLI, not a new training loop
 ```
 
+## Constraints
+
+1. MUST implement exponential backoff retry on all LLM API calls — guaranteed at scale.
+2. MUST validate LLM output with Zod/Pydantic — never trust raw text parsing.
+3. MUST separate training and evaluation datasets — leakage invalidates all metrics.
+4. MUST set thresholds on vector search — unrestricted results degrade quality.
+5. MUST NOT embed sensitive data without consent — not easily deletable from vector stores.
+6. MUST pin the embedding model version in index metadata — dimension mismatch on upgrade is CRITICAL.
+7. MUST defend extraction prompts against prompt injection from web pages.
+8. MUST use rootless Docker or gVisor for high-security code execution environments.
+9. MUST run the installed `heretic-llm` package and keep Heretic source, configs, and prompt sets in the user's Heretic checkout — Heretic is AGPL-3.0-or-later, this tree is MIT.
+10. MUST NOT launch a no-config Heretic run unless the user asked for refusal suppression, and MUST keep `enable_shell` false.
+
 ## Sharp Edges
 
 - **Rate limits**: MUST implement exponential backoff retry on all LLM API calls — guaranteed at scale.

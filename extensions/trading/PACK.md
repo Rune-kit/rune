@@ -55,6 +55,15 @@ Called By ← launch (L1): pre-flight check for financial dashboards
 Called By ← logic-guardian (L2): when project is classified as trading domain
 ```
 
+## Constraints
+
+1. MUST use Decimal.js for price, quantity, and fee arithmetic — float arithmetic (`0.1 + 0.2 !== 0.3`) silently corrupts PnL.
+2. MUST attach an `onclose` handler and reconnect logic to WebSockets — they silently stop receiving after a network blip.
+3. MUST remove chart series on symbol change (`chart.removeSeries(s)` in cleanup) — otherwise memory leaks and ghost lines.
+4. MUST feed Decimal-converted values to indicators only at the indicator boundary and document precision loss.
+5. MUST NOT store auth tokens or balance caches in `localStorage` — XSS exposure; use `httpOnly` cookies or in-memory store.
+6. MUST normalize candlestick timestamps to UTC unix seconds at the WebSocket boundary — local timezones cause DST gaps.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |

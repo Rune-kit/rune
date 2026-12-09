@@ -65,6 +65,15 @@ Called By ← launch (L1): pre-flight check before CWS submission
 Called By ← preflight (L2): runs cws-preflight as part of broader pre-deploy audit
 ```
 
+## Constraints
+
+1. MUST register event listeners (`onMessage.addListener`) at module top level — listeners inside `addEventListener('load', ...)` or an async IIFE are silently ignored after SW termination.
+2. MUST NOT rely on the service worker staying alive — use `chrome.alarms` for periodic work and `chrome.storage.session` for state, never the `setTimeout` keepalive hack (broken on Chrome 119+).
+3. MUST check `chrome.runtime.lastError` when `sendMessage` returns `undefined` — no responding listener is not success.
+4. MUST compute deltas from cumulative streaming AI text: `const delta = chunk.slice(prev.length); prev = chunk`.
+5. MUST wrap `chrome.tabs.sendMessage` in try/catch and inject the content script first if needed — it throws when the content script is not yet injected or the tab is restricted.
+6. MUST scan bundled dependencies for `eval()` before CWS submission — `eval()` in `node_modules` fails CWS review.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |

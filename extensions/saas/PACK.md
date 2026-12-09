@@ -81,6 +81,21 @@ Called By ← audit (L2): SaaS architecture health dimension
 Called By ← ba (L2): translating business requirements into SaaS implementation patterns
 ```
 
+## Constraints
+
+1. MUST make webhook handlers idempotent — store processed event IDs and skip duplicates.
+2. MUST enforce tenant isolation on ALL query paths, including admin, cron jobs, and reporting — use RLS as a safety net.
+3. MUST enforce server-side that a user can only assign roles ≤ their own — prevents permission escalation.
+4. MUST evaluate feature flags once outside hot loops.
+5. MUST NOT delete data on plan downgrade — implement a read-only grace period (30 days).
+6. MUST sync trial state from billing provider webhooks, not from a timer.
+7. MUST enforce a unique constraint on `(userId, orgId, teamId)` for memberships.
+8. MUST enforce feature gates in API middleware, not just UI components.
+9. MUST block any role change that would leave an org with zero Owners.
+10. MUST pass a user identifier in checkout metadata — the webhook handler cannot look up the user without it.
+11. MUST check the invite API response status and mark the order `partial` if any repo invite fails.
+12. MUST reject webhooks whose timestamp is older than 5 minutes — prevents replay attacks.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |

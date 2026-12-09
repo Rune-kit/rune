@@ -73,6 +73,15 @@ infra-as-code → ci-cd: IaC changes flow through CI/CD with plan-and-apply pipe
 infra-as-code → monitoring: IaC provisions monitoring infrastructure (alerts, dashboards)
 ```
 
+## Constraints
+
+1. MUST validate that `COPY --from=` stage names match defined stages in multi-stage Docker builds — a wrong stage name yields an empty final image.
+2. MUST detect the actual package manager from lockfile presence before emitting CI cache config.
+3. MUST constrain monitoring label values to bounded sets (method, route, status) — never use IDs as labels (Prometheus OOM).
+4. MUST emit SSH hardening and key setup in the correct order, with rollback instructions — key-only auth before the key is added locks the user out.
+5. MUST emit a renewal test (`certbot renew --dry-run`) and cron verification for SSL certificates.
+6. MUST emit `nginx -t` before any Nginx reload — a syntax error takes down the production proxy.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |

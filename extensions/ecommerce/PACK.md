@@ -77,6 +77,22 @@ Called By ← review (L2): when payment or cart code under review
 Called By ← ba (L2): requirements elicitation for e-commerce features
 ```
 
+## Constraints
+
+1. MUST use an idempotency key derived from `cartId-v${version}` for Payment Intents — a retried intent without one double-charges.
+2. MUST verify webhook signatures against the raw request bytes — parsed JSON breaks verification.
+3. MUST prevent negative stock — optimistic locking with a version field; serializable isolation for high-contention items.
+4. MUST wrap payment and order creation in a transaction and reconcile payment intents to orders — money taken with no order record is HIGH.
+5. MUST store webhook `event.id` and skip duplicates — the same webhook processed twice creates duplicate orders.
+6. MUST merge guest and server carts on login.
+7. MUST explicitly set `proration_behavior` on mid-cycle subscription changes.
+8. MUST require a payment method at trial signup.
+9. MUST recalculate tax at payment creation time using the shipping address.
+10. MUST escape user-generated metafield values in Liquid templates (`| escape`) — XSS.
+11. MUST release stock reservations on cancellation and expire abandoned reservations (default TTL 15 minutes).
+12. MUST apply fraud scoring before confirmation and hold high-risk orders for manual review.
+13. MUST cache FX rates max 15 minutes and always charge in the store base currency.
+
 ## Sharp Edges
 
 | Failure Mode | Severity | Mitigation |
