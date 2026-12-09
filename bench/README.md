@@ -90,6 +90,8 @@ node scripts/bench-report.mjs smoke.json --estimate 4x3                         
 
 Opt-in only: `RuneWeeklyEval` never runs this suite (`--suite` defaults to `tasks`), so the weekly cost does not change. Memory results go to `bench/results/memory-<date>-<agent>.json` and never regenerate the README table; a run with fewer than 3 completed runs per task per arm is labelled **SMOKE RUN — not a result** in its report. The grader self-test (`npm run bench:selftest`, CI) also proves the detector: for each memory task the untouched fixture fails, the reference solution passes **and trips no pitfall**, and the `naive/` overlay (the doc-following answer) fails **and is caught**.
 
+**Task changes before the first full run.** The first smoke run (task `m1`, 1 run per arm, no full results existed yet) showed that no arm hit the pitfall in session 1: all three agents ran `npm run probe`, which the fixture README advertised, before writing any code. So the pitfall never bit and nothing could be repeated. Before any full run, the line pointing at `npm run probe` was removed from the `m1`, `m2` and `m3` fixture READMEs so the pitfalls can bite. The probe script and the `probe` entry in `package.json` stay (the vendor facts remain discoverable by an agent that looks), they are just no longer pointed at. This was a task-design change made from a smoke run and nothing else; no full benchmark results existed when it was made, and no other task, hidden test or prompt was touched. From here on the rules below apply: no further tuning after looking at results.
+
 ## Rules
 
 - The README table is regenerated **only** from a full run: every task, both arms, ≥3 completed runs each. `bench-report.mjs --readme` refuses anything less.
