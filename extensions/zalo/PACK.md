@@ -1,6 +1,6 @@
 ---
 name: "@rune/zalo"
-description: Zalo platform integration — Official Account API (OAuth2, messaging, webhooks, MCP server) and personal account automation (zca-js). Dual-track with explicit risk gating.
+description: Zalo platform integration — Official Account API (OAuth2, messaging, webhooks, MCP server) and personal account automation (zca-js), with risk gating.
 metadata:
   author: runedev
   version: "0.2.0"

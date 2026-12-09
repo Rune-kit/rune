@@ -1,6 +1,6 @@
 ---
 name: "@rune/trading"
-description: Fintech and trading patterns — real-time data, financial dashboards, technical indicators, WebSocket architecture, and experiment-driven strategy development.
+description: Fintech and trading patterns — real-time data, financial dashboards, technical indicators, WebSocket architecture, experiment-driven strategies.
 metadata:
   author: runedev
   version: "0.3.0"

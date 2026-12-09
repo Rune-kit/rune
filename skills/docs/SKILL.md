@@ -1,6 +1,6 @@
 ---
 name: docs
-description: "Generate and maintain project documentation. Use when a project needs a README, API docs, architecture docs, or a changelog, or when docs must be synced after a feature ships ('update the docs', 'write a README'). Creates the docs and keeps them in sync with code changes."
+description: "Generate and maintain project documentation. Use when a project needs a README, API docs, architecture docs, or a changelog, or when docs must be synced after a feature ships ('update the docs', 'write a README')."
 metadata:
   author: runedev
   version: "0.3.0"

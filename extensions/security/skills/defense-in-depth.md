@@ -1,7 +1,7 @@
 ---
 name: "defense-in-depth"
 pack: "@rune/security"
-description: "Multi-layer validation strategy — add validation at EVERY layer data passes through, not just the entry point. Prevents single-point-of-failure in input handling."
+description: "Multi-layer validation strategy — add validation at every layer data passes through, not just the entry point. Prevents single-point-of-failure in input handling."
 model: sonnet
 tools: [Read, Edit, Write, Grep, Glob, Bash]
 ---

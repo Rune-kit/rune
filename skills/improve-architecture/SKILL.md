@@ -1,6 +1,6 @@
 ---
 name: improve-architecture
-description: "Find architectural friction in a codebase and propose deepening opportunities. Use when user wants to improve architecture, find refactor candidates, consolidate shallow modules, or make a codebase more testable. Outputs scored proposals (depth/leverage/locality) that surgeon and review can consume."
+description: "Find architectural friction in a codebase and propose deepening opportunities. Use when the user wants to improve architecture, find refactor candidates, consolidate shallow modules, or make code more testable. Outputs scored proposals (depth/leverage/locality) for surgeon and review."
 metadata:
   author: runedev
   version: "0.1.0"

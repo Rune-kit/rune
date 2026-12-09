@@ -1,6 +1,6 @@
 ---
 name: "@rune/ai-ml"
-description: AI/ML integration patterns — LLM integration, RAG pipelines, embeddings, fine-tuning workflows, training-free model steering with Heretic, stateful AI agents, code execution sandboxes, web extraction, and deep research loops.
+description: AI/ML integration patterns — LLMs, RAG pipelines, embeddings, fine-tuning, training-free model steering with Heretic, stateful AI agents, code sandboxes, web extraction, deep research.
 metadata:
   author: runedev
   version: "0.5.0"

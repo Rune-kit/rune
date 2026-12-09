@@ -1,6 +1,6 @@
 ---
 name: "@rune/mobile"
-description: Mobile development patterns — React Native, Flutter, deep linking, push notifications, OTA updates, app store preparation, native bridge integration, iOS build pipeline, and App Store Connect automation.
+description: Mobile development patterns — React Native, Flutter, deep linking, push notifications, OTA updates, app store preparation, native bridge, iOS builds, App Store Connect.
 metadata:
   author: runedev
   version: "0.3.0"

@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Web search and external knowledge lookup. Use when an answer depends on facts outside the codebase: comparing technologies or libraries, current best practices, or how others solved a problem. Searches multiple sources and returns triangulated findings with citations. Not for one library's version-correct API or an error message (docs-seeker) or market and competitor scans (trend-scout)."
+description: "Web search and external knowledge lookup. Use when an answer depends on facts outside the codebase: comparing technologies or libraries, current best practices, or how others solved a problem. Triangulated findings with citations. Not for one library's API or an error message (docs-seeker), or market scans (trend-scout)."
 metadata:
   author: runedev
   version: "0.4.0"

@@ -1,6 +1,6 @@
 ---
 name: converge
-description: "Spec↔code convergence scan. Use after implementation to verify the ACTUAL codebase matches the spec/plan — detects missing backends, dead buttons, partial wiring, scope creep. Classifies gaps (missing/partial/contradicts/unrequested), appends remediation tasks, loops until converged. The direct answer to 'the UI renders but nothing works' syndrome."
+description: "Spec↔code convergence scan. Use after implementation to verify the codebase matches the spec/plan — missing backends, dead buttons, partial wiring, scope creep ('the UI renders but nothing works'). Classifies gaps (missing/partial/contradicts/unrequested), appends remediation tasks, loops until converged."
 metadata:
   author: runedev
   version: "0.2.0"

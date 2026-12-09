@@ -1,6 +1,6 @@
 ---
 name: autopsy
-description: "Full codebase health assessment. Use when diagnosing project health or starting a rescue workflow on legacy code — OR when evaluating an external GitHub repo for dependency / fork / contribution decisions (--external mode). Analyzes complexity, dependencies, dead code, tech debt, and git hotspots. Produces a health score and rescue plan."
+description: "Codebase health assessment. Use when diagnosing project health, starting a rescue workflow on legacy code, or evaluating an external GitHub repo for dependency / fork / contribution decisions (--external mode). Analyzes complexity, dependencies, dead code, tech debt, git hotspots; health score and rescue plan."
 metadata:
   author: runedev
   version: "0.5.0"

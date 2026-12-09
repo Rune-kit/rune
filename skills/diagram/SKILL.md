@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: "Use when a reader needs an editorial architecture, flowchart, sequence, state, ER, swimlane, loop, layer-stack, data-flow, or process diagram as self-contained HTML/SVG. Symptoms: 'draw the system', 'architecture diagram', 'sequence of calls', 'state machine visual'. Not for logos, OG images, or Marp decks."
+description: "Use when a reader needs an editorial architecture, flowchart, sequence, state, ER, swimlane, loop, layer-stack, data-flow, or process diagram as self-contained HTML/SVG ('draw the system', 'architecture diagram', 'sequence of calls'). Not for logos, OG images, Marp decks."
 metadata:
   author: runedev
   version: "0.3.0"

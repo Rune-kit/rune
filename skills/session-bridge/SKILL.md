@@ -1,6 +1,6 @@
 ---
 name: session-bridge
-description: "Universal context persistence across sessions. Auto-saves decisions, conventions, and progress to .rune/ files. Loads state at session start. Use when any skill makes architectural decisions or establishes patterns that must survive session boundaries."
+description: "Context persistence across sessions. Auto-saves decisions, conventions, and progress to .rune/ files and loads state at session start. Use when any skill makes architectural decisions or establishes patterns that must survive sessions."
 metadata:
   author: runedev
   version: "0.8.0"

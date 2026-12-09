@@ -1,6 +1,6 @@
 ---
 name: debug
-description: "Root cause analysis for bugs and unexpected behavior. Use when something fails and the cause is unclear: a stack trace, a failing test, 'why is this broken', or an error during implementation. Traces errors through code with structured reasoning and hands off to fix once the cause is found. Escalates memory leaks in long-running processes to perf for cost-impact framing."
+description: "Root cause analysis for bugs and unexpected behavior. Use when something fails and the cause is unclear: a stack trace, a failing test, 'why is this broken', or an error during implementation. Hands off to fix once the cause is found; escalates memory leaks to perf."
 metadata:
   author: runedev
   version: "1.5.0"

@@ -1,6 +1,6 @@
 ---
 name: "@rune/ecommerce"
-description: E-commerce patterns — Shopify development, payment integration, subscription billing, shopping cart, inventory management, order lifecycle, and tax compliance.
+description: E-commerce patterns — Shopify, payment integration, subscription billing, shopping cart, inventory, order lifecycle, tax compliance.
 metadata:
   author: runedev
   version: "0.3.0"

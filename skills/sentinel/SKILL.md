@@ -1,6 +1,6 @@
 ---
 name: sentinel
-description: "Automated security gatekeeper. Use before every commit or deploy, and whenever auth, secrets, .env files, permissions, or other security-critical code change. Blocks unsafe code: secret scanning, OWASP Top 10, dependency audit, permission checks. A GATE, not a suggestion."
+description: "Automated security gatekeeper. Use before a commit or deploy, and whenever auth, secrets, .env files, permissions, or other security-critical code change. Blocks unsafe code: secret scanning, OWASP Top 10, dependency audit, permission checks."
 metadata:
   author: runedev
   version: "1.1.0"

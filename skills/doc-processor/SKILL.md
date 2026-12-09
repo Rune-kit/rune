@@ -1,6 +1,6 @@
 ---
 name: doc-processor
-description: "Generate and parse office documents — PDF, DOCX, XLSX, PPTX, CSV. Use when creating reports, exporting tabular data, or processing uploaded office files. NOT for project documentation (use docs)."
+description: "Generate and parse office documents — PDF, DOCX, XLSX, PPTX, CSV. Use when creating reports, exporting tabular data, or processing uploaded office files. Not for project documentation (use docs)."
 metadata:
   author: runedev
   version: "0.2.0"

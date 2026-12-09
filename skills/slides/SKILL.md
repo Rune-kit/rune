@@ -1,6 +1,6 @@
 ---
 name: slides
-description: "Generate Marp-compatible slide decks from a structured JSON schema. Use when the user asks for slides, a presentation, a demo deck, sprint review slides, or a tech talk. Converts project context into presentations for talks, demos, and tutorials."
+description: "Generate Marp-compatible slide decks from a structured JSON schema. Use when the user asks for slides, a presentation, a demo deck, sprint review slides, or a tech talk."
 metadata:
   author: runedev
   version: "0.1.0"

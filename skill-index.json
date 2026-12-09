@@ -29,14 +29,14 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "media",
-      "description": "Creates code-based visual assets — SVG icons, OG image HTML templates, social banners, and icon sets. Use when generating visuals as code (vector/HTML), NOT raster images — for raster generation see @",
+      "description": "Creates code-based visual assets — SVG icons, OG image HTML templates, social banners, icon sets. Use when generating visuals as code (vector/HTML), not raster images — for raster see @rune-pro/media.",
       "connections": []
     },
     "audit": {
       "layer": "L2",
       "model": "opus",
       "group": "quality",
-      "description": "Comprehensive project audit — security, dependencies, code quality, architecture, performance, infra, docs, and mesh analytics. Use when needing a full 8-dimension health-score snapshot before a major",
+      "description": "Comprehensive project audit — security, dependencies, code quality, architecture, performance, infra, docs, mesh analytics. Use for a full 8-dimension health-score snapshot before a major release, M&A",
       "connections": [
         "retro",
         "scout",
@@ -57,7 +57,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "rescue",
-      "description": "Full codebase health assessment. Use when diagnosing project health or starting a rescue workflow on legacy code — OR when evaluating an external GitHub repo for dependency / fork / contribution decis",
+      "description": "Codebase health assessment. Use when diagnosing project health, starting a rescue workflow on legacy code, or evaluating an external GitHub repo for dependency / fork / contribution decisions (--exter",
       "connections": [
         "scout",
         "journal",
@@ -68,7 +68,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "creation",
-      "description": "Business Analyst agent. Use when starting a new feature requiring requirements elicitation BEFORE plan or cook. Asks probing questions, identifies hidden requirements, maps stakeholders, defines scope",
+      "description": "Business Analyst agent. Use when starting a new feature requiring requirements elicitation before plan or cook. Asks probing questions, finds hidden requirements, maps stakeholders, defines scope, pro",
       "connections": [
         "plan",
         "scout"
@@ -85,7 +85,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "creation",
-      "description": "Creative ideation and solution exploration. Use when a task is vague or open-ended, several approaches are viable, or the current approach has fundamentally failed ('ideas', 'explore options', 'what a",
+      "description": "Creative ideation and solution exploration. Use when a task is vague or open-ended, several approaches are viable, or the current approach failed ('ideas', 'explore options', 'what are the ways to'). ",
       "connections": [
         "research",
         "trend-scout",
@@ -113,21 +113,21 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "validation",
-      "description": "Validates agent claims against evidence trail. Use when verifying an agent has actually done what it claims — auto-fires at workflow end. Catches 'done' without proof, 'tests pass' without output, 'fi",
+      "description": "Validates agent claims against evidence. Use when verifying an agent did what it claims — auto-fires at workflow end. Catches 'done' without proof, 'tests pass' without output, 'fixed' without verific",
       "connections": []
     },
     "constraint-check": {
       "layer": "L3",
       "model": "sonnet",
       "group": "validation",
-      "description": "Meta-validator for HARD-GATEs. Use when auditing whether a skill's mandatory constraints were actually followed during a workflow (not just claimed). Called by cook, team, and audit for discipline com",
+      "description": "Meta-validator for HARD-GATEs. Use when auditing whether a skill's mandatory constraints were followed during a workflow (not just claimed). Called by cook, team, and audit. Checks process rules; outp",
       "connections": []
     },
     "context-engine": {
       "layer": "L3",
       "model": "sonnet",
       "group": "state",
-      "description": "Context window management. Auto-triggered when context is filling up. Triggers smart compaction and preserves critical information across compaction boundaries. Called by L1 orchestrators at context t",
+      "description": "Context window management. Auto-triggered when context is filling up. Smart compaction that preserves critical information across compaction boundaries. Called by L1 orchestrators at context threshold",
       "connections": [
         "session-bridge"
       ],
@@ -152,7 +152,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "verification",
-      "description": "Spec↔code convergence scan. Use after implementation to verify the ACTUAL codebase matches the spec/plan — detects missing backends, dead buttons, partial wiring, scope creep. Classifies gaps (missing",
+      "description": "Spec↔code convergence scan. Use after implementation to verify the codebase matches the spec/plan — missing backends, dead buttons, partial wiring, scope creep ('the UI renders but nothing works'). Cl",
       "connections": [],
       "signals": {
         "emit": [
@@ -168,7 +168,7 @@
       "layer": "L1",
       "model": "sonnet",
       "group": "orchestrator",
-      "description": "Feature implementation orchestrator — runs the TDD cycle understand → plan → test → implement → quality → verify → commit. Use when the user wants working code built or changed across more than a line",
+      "description": "Feature implementation orchestrator — TDD cycle: understand → plan → test → implement → quality → verify → commit. Use when the user wants working code built or changed beyond a line or two: new featu",
       "connections": [
         "deploy",
         "fix",
@@ -231,7 +231,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "development",
-      "description": "Database workflow specialist. Use when a change touches the schema, migrations, or raw queries, and before deploying migrations. Generates migration files with rollback scripts, detects breaking schem",
+      "description": "Database workflows. Use when a change touches the schema, migrations, or raw queries, and before deploying migrations. Generates migration files with rollback scripts, detects breaking schema changes,",
       "connections": [],
       "signals": {
         "emit": [
@@ -244,7 +244,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "development",
-      "description": "Root cause analysis for bugs and unexpected behavior. Use when something fails and the cause is unclear: a stack trace, a failing test, 'why is this broken', or an error during implementation. Traces ",
+      "description": "Root cause analysis for bugs and unexpected behavior. Use when something fails and the cause is unclear: a stack trace, a failing test, 'why is this broken', or an error during implementation. Hands o",
       "connections": [
         "fix",
         "problem-solver",
@@ -270,7 +270,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "deps",
-      "description": "Dependency health management. Use when adding, upgrading, or auditing packages, after a dependency manifest changes, or when 'outdated' / vulnerability warnings appear. Detects the package manager, ch",
+      "description": "Dependency health management. Use when adding, upgrading, or auditing packages, after a manifest changes, or when 'outdated' / vulnerability warnings appear. Detects the package manager, checks outdat",
       "connections": [
         "docs-seeker",
         "verification"
@@ -280,7 +280,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "delivery",
-      "description": "Deploy application to target platform. Use when user explicitly says 'deploy', 'push to production', 'ship it'. Handles Vercel, Netlify, AWS, GCP, DigitalOcean, and VPS with pre-deploy verification an",
+      "description": "Deploy application to target platform. Use when user explicitly says 'deploy', 'push to production', 'ship it'. Handles Vercel, Netlify, AWS, GCP, DigitalOcean, and VPS with pre-deploy verification, h",
       "connections": [
         "verification",
         "sentinel",
@@ -307,7 +307,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "creation",
-      "description": "Design system reasoning. Use when starting UI work in a project with no .rune/design-system.md, when UI looks generic or inconsistent, or when choosing style, palette, and typography. Maps product dom",
+      "description": "Design system reasoning. Use when starting UI work in a project with no .rune/design-system.md, when UI looks generic or inconsistent, or when choosing style, palette, and typography. Generates .rune/",
       "connections": [
         "review"
       ]
@@ -316,7 +316,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "media",
-      "description": "Use when a reader needs an editorial architecture, flowchart, sequence, state, ER, swimlane, loop, layer-stack, data-flow, or process diagram as self-contained HTML/SVG. Symptoms: 'draw the system', '",
+      "description": "Use when a reader needs an editorial architecture, flowchart, sequence, state, ER, swimlane, loop, layer-stack, data-flow, or process diagram as self-contained HTML/SVG ('draw the system', 'architectu",
       "connections": [],
       "signals": {
         "emit": [
@@ -329,7 +329,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "utility",
-      "description": "Generate and parse office documents — PDF, DOCX, XLSX, PPTX, CSV. Use when creating reports, exporting tabular data, or processing uploaded office files. NOT for project documentation (use docs).",
+      "description": "Generate and parse office documents — PDF, DOCX, XLSX, PPTX, CSV. Use when creating reports, exporting tabular data, or processing uploaded office files. Not for project documentation (use docs).",
       "connections": []
     },
     "docs": {
@@ -353,14 +353,14 @@
       "layer": "L3",
       "model": "haiku",
       "group": "knowledge",
-      "description": "Find documentation for APIs, libraries, and error messages. Use when you need the current, version-correct API of a library, the meaning of an error message, or a migration guide, instead of relying o",
+      "description": "Find documentation for APIs, libraries, and error messages. Use when you need the current, version-correct API of a library, the meaning of an error message, or a migration guide, not memory. Looks up",
       "connections": []
     },
     "fix": {
       "layer": "L2",
       "model": "sonnet",
       "group": "development",
-      "description": "Apply code changes and fixes. Use when the change to make is already known: implementing code to pass written tests, applying a diagnosed bug fix, or addressing review findings. Writes the implementat",
+      "description": "Apply code changes and fixes. Use when the change is already known: implementing code to pass written tests, applying a diagnosed bug fix, or addressing review findings. Writes the implementation and ",
       "connections": [
         "debug",
         "scout",
@@ -388,7 +388,7 @@
       "layer": "L3",
       "model": "haiku",
       "group": "utility",
-      "description": "Specialized git operations: semantic commits, PR descriptions, branch naming, changelogs, and conflict-resolution guidance. Use when committing, opening a PR, creating a branch, tagging a release, or ",
+      "description": "Git operations with conventions: semantic commits, PR descriptions, branch naming, changelogs, conflict-resolution guidance. Use when committing, opening a PR, creating a branch, tagging a release, or",
       "connections": []
     },
     "graft": {
@@ -415,7 +415,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "validation",
-      "description": "Verify AI-generated imports, API calls, and packages actually exist. Use when finishing AI-generated code that introduces new imports or external API calls — auto-fires after fix/cook to catch phantom",
+      "description": "Verify AI-generated imports, API calls, and packages exist. Use when finishing AI-generated code with new imports or external API calls — auto-fires after fix/cook to catch phantom functions, non-exis",
       "connections": [
         "research",
         "docs-seeker"
@@ -425,7 +425,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "quality",
-      "description": "Find architectural friction in a codebase and propose deepening opportunities. Use when user wants to improve architecture, find refactor candidates, consolidate shallow modules, or make a codebase mo",
+      "description": "Find architectural friction in a codebase and propose deepening opportunities. Use when the user wants to improve architecture, find refactor candidates, consolidate shallow modules, or make code more",
       "connections": [
         "improve-architecture",
         "brainstorm",
@@ -446,7 +446,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "delivery",
-      "description": "Structured incident response. Use when user reports an outage, production error, or says 'incident', 'something is down', 'users are affected'. Triage severity, contain blast radius, root-cause, docum",
+      "description": "Structured incident response. Use when user reports an outage, production error, or says 'incident', 'something is down', 'users are affected'. Triage severity, contain blast radius, root-cause, timel",
       "connections": [
         "journal"
       ],
@@ -489,7 +489,7 @@
       "layer": "L1",
       "model": "opus",
       "group": "orchestrator",
-      "description": "Deploy + marketing orchestrator. Use when user says 'launch', 'ship to production', 'deploy and announce', or 'go live'. Runs the full pipeline — pre-flight tests, deployment, live verification, marke",
+      "description": "Deploy + marketing orchestrator. Use when user says 'launch', 'ship to production', 'deploy and announce', or 'go live'. Pipeline: pre-flight tests, deployment, live verification, marketing asset crea",
       "connections": [
         "verification",
         "sentinel",
@@ -511,7 +511,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "quality",
-      "description": "Protects complex business logic from accidental deletion or overwrite. Use when editing payment, trading, state-machine, or other load-bearing business logic where a single deleted line can cause sile",
+      "description": "Protects complex business logic from accidental deletion or overwrite. Use when editing payment, trading, state-machine, or other load-bearing logic where one deleted line can cause silent data corrup",
       "connections": [],
       "signals": {
         "emit": [],
@@ -524,7 +524,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "delivery",
-      "description": "Create marketing assets and execute launch strategy. Use when crafting landing copy, social banners, SEO meta, blog posts, or video scripts — coordinates with launch (deploy + announce) and the @rune-",
+      "description": "Create marketing assets and execute launch strategy. Use when crafting landing copy, social banners, SEO meta, blog posts, or video scripts — works with launch and the @rune-pro/growth pack (research ",
       "connections": [
         "scout",
         "trend-scout",
@@ -545,7 +545,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "creation",
-      "description": "Build Model Context Protocol servers from specifications. Use when creating an MCP server for a tool, resource, or service that AI agents should access. Generates tool definitions, resource handlers, ",
+      "description": "Build Model Context Protocol servers from specifications. Use when creating an MCP server for a tool, resource, or service AI agents should access. Generates tool definitions, resource handlers, and t",
       "connections": [
         "verification"
       ]
@@ -554,7 +554,7 @@
       "layer": "L3",
       "model": "haiku",
       "group": "state",
-      "description": "Cross-session cognitive persistence via Neural Memory MCP. Use when needing semantic recall of past decisions / errors / insights across projects — distinct from session-bridge (file-based, project-sc",
+      "description": "Cross-session persistence via Neural Memory MCP. Use when needing semantic recall of past decisions / errors / insights across projects — distinct from session-bridge (file-based, project-scoped). Hyp",
       "connections": []
     },
     "onboard": {
@@ -587,7 +587,7 @@
       "layer": "L2",
       "model": "opus",
       "group": "creation",
-      "description": "Create structured implementation plans from requirements. Use when a task touches more than one file, needs architecture decisions, or the user asks to 'plan', 'design', or 'break this down'. Produces",
+      "description": "Create structured implementation plans from requirements. Use when a task touches more than one file, needs architecture decisions, or the user asks to 'plan', 'design', or 'break this down'. Master p",
       "connections": [
         "ba",
         "scout",
@@ -633,7 +633,7 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "reasoning",
-      "description": "Structured reasoning frameworks for complex, ambiguous problems. Use when the hard part is choosing how to think: many competing factors, a non-technical question (strategy, prioritization, trade-offs",
+      "description": "Structured reasoning frameworks for complex, ambiguous problems. Use when the hard part is choosing how to think: competing factors, a non-technical question (strategy, prioritization, trade-offs), or",
       "connections": [
         "council"
       ]
@@ -642,7 +642,7 @@
       "layer": "L3",
       "model": "opus",
       "group": "security",
-      "description": "Advisory wrap for tool results from untrusted external surfaces. Appends `[QUARANTINE-NOTICE]` to next-turn context after `mcp__*`, `WebFetch`, and `Read` of `**/uploads/**` so prior tool output is tr",
+      "description": "Advisory wrap for untrusted tool results. Use when the session ingests MCP user-content (Zendesk, Intercom, support tickets), fetched HTML, or operator-uploaded files. Appends `[QUARANTINE-NOTICE]` af",
       "connections": [],
       "signals": {
         "emit": [
@@ -657,7 +657,7 @@
       "layer": "L1",
       "model": "opus",
       "group": "orchestrator",
-      "description": "Legacy refactoring orchestrator. Use when user says 'refactor', 'modernize', 'clean up this mess', 'rescue', or when dealing with old/messy/legacy code. Multi-session workflow — autopsy, safety net, i",
+      "description": "Legacy refactoring orchestrator. Use when user says 'refactor', 'modernize', 'clean up this mess', 'rescue', or when dealing with old or messy legacy code. Multi-session: autopsy, safety net, incremen",
       "connections": [
         "autopsy",
         "onboard",
@@ -673,21 +673,21 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "knowledge",
-      "description": "Web search and external knowledge lookup. Use when an answer depends on facts outside the codebase: comparing technologies or libraries, current best practices, or how others solved a problem. Searche",
+      "description": "Web search and external knowledge lookup. Use when an answer depends on facts outside the codebase: comparing technologies or libraries, current best practices, or how others solved a problem. Triangu",
       "connections": []
     },
     "retro": {
       "layer": "L2",
       "model": "sonnet",
       "group": "knowledge",
-      "description": "Engineering retrospective. Analyzes commit history, work patterns, and code quality metrics with trend tracking. Per-person breakdowns, shipping streaks, and actionable improvements. Use when asked fo",
+      "description": "Engineering retrospective. Analyzes commit history, work patterns, and code quality metrics with trends, per-person breakdowns, and shipping streaks. Use when asked for \"retro\", \"weekly review\", \"what",
       "connections": []
     },
     "review": {
       "layer": "L2",
       "model": "sonnet",
       "group": "development",
-      "description": "Code quality review: patterns, security, performance, correctness. Use after implementation, before merging, or when the user asks to 'review' or 'check this code'. Finds bugs with file:line evidence,",
+      "description": "Code review: patterns, security, performance, correctness. Use after implementation, before merging, or when the user asks to 'review' or 'check this code'. Finds bugs with file:line evidence, suggest",
       "connections": [
         "fix",
         "test",
@@ -714,7 +714,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "quality",
-      "description": "Use when receiving external input that needs structured intake before action — PR review feedback, code review comments, OR issue tracker items (bug reports, feature requests). PR Review Mode (default",
+      "description": "Use when external input needs structured intake — PR review feedback, code review comments, or issue tracker items (bug reports, feature requests). PR Review Mode (default) verifies suggestions before",
       "connections": [],
       "signals": {
         "emit": [
@@ -730,7 +730,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "rescue",
-      "description": "Build safety nets before refactoring. Use when running surgeon or any risky refactor that needs a rollback point. Creates characterization tests, boundary markers, config freezes, and rollback points.",
+      "description": "Build safety nets before refactoring. Use when running surgeon or any risky refactor that needs a rollback point. Creates characterization tests, boundary markers, config freezes, rollback points.",
       "connections": [
         "scout",
         "verification",
@@ -741,14 +741,14 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "validation",
-      "description": "Static analysis tool runner. Wraps ESLint, Semgrep, Bandit, Clippy, and language-specific analyzers with unified severity output. Use when deeper code analysis needed beyond pattern matching.",
+      "description": "Static analysis tool runner. Wraps ESLint, Semgrep, Bandit, Clippy, and language-specific analyzers with unified severity output. Use when deeper code analysis is needed beyond pattern matching.",
       "connections": []
     },
     "scaffold": {
       "layer": "L1",
       "model": "sonnet",
       "group": "orchestrator",
-      "description": "Autonomous project bootstrapper. Use when starting a new project from scratch ('new project', 'bootstrap', 'create a new app/API/library'). Generates structure, code, tests, docs, and config by orches",
+      "description": "Autonomous project bootstrapper. Use when starting a new project from scratch ('new project', 'bootstrap', 'create a new app/API/library'). Generates structure, code, tests, docs, config via ba, plan,",
       "connections": [
         "ba",
         "research",
@@ -767,14 +767,14 @@
       "layer": "L3",
       "model": "haiku",
       "group": "monitoring",
-      "description": "Detects scope creep by quantifying drift percentage. Auto-triggered by L1 orchestrators when files exceed the original plan. Compares git changes against plan, classifies drift into 4 tiers: ON_TRACK,",
+      "description": "Detects scope creep by quantifying drift. Auto-triggered by L1 orchestrators when files exceed the original plan. Compares git changes against plan; drift tiers: ON_TRACK, MINOR_DRIFT, SIGNIFICANT_DRI",
       "connections": []
     },
     "scout": {
       "layer": "L2",
       "model": "haiku",
       "group": "creation",
-      "description": "Fast codebase scanner. Use when any skill needs codebase context. Finds files, patterns, dependencies, project structure. Pure read-only — never modifies files.",
+      "description": "Fast codebase scanner. Use when any skill needs codebase context. Finds files, patterns, dependencies, project structure. Read-only; never modifies files.",
       "connections": [],
       "signals": {
         "emit": [
@@ -789,7 +789,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "quality",
-      "description": "Automated security gatekeeper. Use before every commit or deploy, and whenever auth, secrets, .env files, permissions, or other security-critical code change. Blocks unsafe code: secret scanning, OWAS",
+      "description": "Automated security gatekeeper. Use before a commit or deploy, and whenever auth, secrets, .env files, permissions, or other security-critical code change. Blocks unsafe code: secret scanning, OWASP To",
       "connections": [
         "quarantine",
         "integrity-check"
@@ -809,21 +809,21 @@
       "layer": "L3",
       "model": "haiku",
       "group": "validation",
-      "description": "Environment-aware pre-flight check. Use when starting work in a new environment, switching machines, or when 'works on my machine' bugs surface. Validates OS, runtime versions, installed tools, port a",
+      "description": "Environment-aware pre-flight check. Use when starting work in a new environment, switching machines, or when 'works on my machine' bugs surface. Validates OS, runtime versions, installed tools, ports,",
       "connections": []
     },
     "sequential-thinking": {
       "layer": "L3",
       "model": "sonnet",
       "group": "reasoning",
-      "description": "Step-by-step reasoning for multi-variable problems. Use when the options are known but the decisions depend on each other, order matters, consequences are hard to reverse, or second-order effects need",
+      "description": "Step-by-step reasoning for multi-variable problems. Use when the options are known but decisions depend on each other, order matters, consequences are hard to reverse, or second-order effects need tra",
       "connections": []
     },
     "session-bridge": {
       "layer": "L3",
       "model": "haiku",
       "group": "state",
-      "description": "Universal context persistence across sessions. Auto-saves decisions, conventions, and progress to .rune/ files. Loads state at session start. Use when any skill makes architectural decisions or establ",
+      "description": "Context persistence across sessions. Auto-saves decisions, conventions, and progress to .rune/ files and loads state at session start. Use when any skill makes architectural decisions or establishes p",
       "connections": [
         "integrity-check"
       ],
@@ -906,14 +906,14 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "media",
-      "description": "Generate Marp-compatible slide decks from a structured JSON schema. Use when the user asks for slides, a presentation, a demo deck, sprint review slides, or a tech talk. Converts project context into ",
+      "description": "Generate Marp-compatible slide decks from a structured JSON schema. Use when the user asks for slides, a presentation, a demo deck, sprint review slides, or a tech talk.",
       "connections": []
     },
     "surgeon": {
       "layer": "L2",
       "model": "sonnet",
       "group": "rescue",
-      "description": "Incremental refactorer. Use when refactoring ONE module at a time within a rescue workflow after safeguard has set up safety nets — never as a standalone refactor for greenfield code. Applies proven p",
+      "description": "Incremental refactorer. Use when refactoring one module at a time within a rescue workflow after safeguard has set up safety nets — not for greenfield code. Patterns: Strangler Fig, Branch by Abstract",
       "connections": [
         "scout",
         "safeguard",
@@ -929,7 +929,7 @@
       "layer": "L1",
       "model": "opus",
       "group": "orchestrator",
-      "description": "Multi-agent meta-orchestrator. Use when task spans 5+ files or 3+ modules, or when user says 'parallel', 'split this up', 'do all of these', or when the user asks to hand work to a CLI already on the ",
+      "description": "Multi-agent meta-orchestrator. Use when a task spans 5+ files or 3+ modules, when the user says 'parallel', 'split this up', 'do all of these', or wants work handed to a CLI already on the machine. Sp",
       "connections": [
         "scout",
         "plan",
@@ -950,7 +950,7 @@
       "layer": "L2",
       "model": "sonnet",
       "group": "development",
-      "description": "TDD test writer. Use before implementing any feature or fix (write the failing test first), when the user asks to 'write tests', or when coverage is missing. Writes failing tests FIRST (red), then ver",
+      "description": "TDD test writer. Use before implementing any feature or fix (write the failing test first), when the user asks to 'write tests', or when coverage is missing. Writes failing tests (red), then verifies ",
       "connections": [
         "fix",
         "debug",
@@ -972,7 +972,7 @@
       "layer": "L3",
       "model": "haiku",
       "group": "knowledge",
-      "description": "Scan market trends, competitor activity, and emerging patterns. Use when evaluating a product idea, positioning against competitors, or picking what to build next. Monitors Product Hunt, GitHub Trendi",
+      "description": "Scan market trends, competitor activity, and emerging patterns. Use when evaluating a product idea, positioning against competitors, or picking what to build next. Scans Product Hunt, GitHub Trending,",
       "connections": []
     },
     "verification": {
@@ -995,14 +995,14 @@
       "layer": "L3",
       "model": "sonnet",
       "group": "media",
-      "description": "Video content planning. Use when a launch, demo, or tutorial needs a video: narration script, storyboard, shot list, and asset checklist. Saves the plan to marketing/video-plan.md.",
+      "description": "Video content planning. Use when a launch, demo, or tutorial needs a video: narration script, storyboard, shot list, asset checklist. Saves the plan to marketing/video-plan.md.",
       "connections": []
     },
     "watchdog": {
       "layer": "L3",
       "model": "haiku",
       "group": "monitoring",
-      "description": "Post-deploy monitoring. Use when verifying a deployed app is healthy after deploy or launch — auto-fires from launch/deploy. Checks HTTP status, response times, error detection, and smoke test report.",
+      "description": "Post-deploy monitoring. Use when verifying a deployed app is healthy after deploy or launch — auto-fires from launch/deploy. Checks HTTP status, response times, errors, smoke test report.",
       "connections": [],
       "signals": {
         "emit": [
@@ -1017,7 +1017,7 @@
       "layer": "L3",
       "model": "haiku",
       "group": "utility",
-      "description": "Git worktree lifecycle management. Use when team needs parallel isolated workspaces for multi-stream development, or when an experiment must not touch the main working tree. Creates isolated workspace",
+      "description": "Git worktree lifecycle management. Use when a team needs parallel isolated workspaces for multi-stream development, or an experiment must not touch the main working tree. Creates workspaces, manages b",
       "connections": []
     }
   },

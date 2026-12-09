@@ -1,6 +1,6 @@
 ---
 name: docs-seeker
-description: "Find documentation for APIs, libraries, and error messages. Use when you need the current, version-correct API of a library, the meaning of an error message, or a migration guide, instead of relying on memory. Looks up official docs, llms.txt, changelogs, and migration guides. Not for open-ended comparisons or best practices across sources (research)."
+description: "Find documentation for APIs, libraries, and error messages. Use when you need the current, version-correct API of a library, the meaning of an error message, or a migration guide, not memory. Looks up official docs, llms.txt, changelogs. Not for open-ended comparisons or best practices (research)."
 context: fork
 agent: general-purpose
 background: false

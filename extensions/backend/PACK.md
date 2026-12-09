@@ -1,6 +1,6 @@
 ---
 name: "@rune/backend"
-description: Backend patterns — API design, authentication, database patterns, middleware architecture, caching strategies, background job processing, CLI generation, and async processing pipelines.
+description: Backend patterns — API design, authentication, database patterns, middleware, caching, background jobs, CLI generation, async pipelines.
 metadata:
   author: runedev
   version: "0.3.0"
