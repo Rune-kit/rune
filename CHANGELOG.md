@@ -3,7 +3,7 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.37.0] - 2026-12-16
 
 ### Added
 - **`rune verify --checks`** runs the project's own typecheck, lint and test commands, detected from `package.json` (npm/pnpm/yarn/bun), Python (ruff, mypy, pytest), Go (`go vet`, `go test`) and Rust (`cargo clippy`, `cargo test`), or set in `.rune/checks.json`. A tool that isn't installed is reported as SKIP, never as a pass. A test command that exits 0 after running zero tests is a FAIL. Results are cached per working-tree hash, computed through a throwaway git index (your index is never touched, `.rune/` is excluded). Exit 0 green, 2 red.
