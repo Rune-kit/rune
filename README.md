@@ -210,7 +210,9 @@ Every route ships all 67 core skills and the 14 free extension packs. Where a ru
 
 Outside Claude Code, pick a skill from your agent's skill or slash-command menu (compiled skills are named `rune-<skill>`, e.g. `$rune-cook` in Codex), or just describe the task — each skill's description tells the agent when to use it.
 
-## What's New (v2.36.0 — Serve)
+## What's New (v2.37.0 — Serve)
+
+> **v2.37.0 (2026-12-16):** **`rune verify --checks`** runs the project's own typecheck, lint and test commands, detected from `package.json` (npm/pnpm/yarn/bun), Python (ruff, mypy, pytest), Go (`go vet`, `go test`) and Rust (`cargo clippy`, `cargo test`), or set in `.rune/checks.json`. A tool that isn't installed is reported as SKIP, never as a pass. A test command that exits 0 after running zero tests is a FAIL. Results are cached per working-tree hash, computed through a throwaway git index (your index is never touched, `.rune/` is excluded). Exit 0 green, 2 red.
 
 > **v2.36.0 (2026-12-04):** "Console" — Rune Business gets a management console (`rune console`, `rune serve --console`, a public sample page), OpenCode 2 is compiled natively, builds are reproducible (manifests, config explain, golden tests), and `rune serve` is hardened (proxy rate limits, flaky-tunnel retries).
 

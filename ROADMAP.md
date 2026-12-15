@@ -1,6 +1,6 @@
 # Rune Roadmap
 
-> Last updated: November 2026 | Version: 2.36.0
+> Last updated: November 2026 | Version: 2.37.0
 
 ---
 
@@ -16,7 +16,7 @@ Rune is a **mesh**, not a plugin store. Every addition must deepen connections, 
 
 ---
 
-## Current State (v2.36.0 — "Console")
+## Current State (v2.37.0 — "Checks")
 
 | Area | Count | Status |
 |-------|-------|--------|
