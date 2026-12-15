@@ -44,19 +44,23 @@ export const PACKAGE_VERSION = (() => {
 export const DISPATCH_CMD = `npx --yes @rune-kit/rune@${PACKAGE_VERSION} hook-dispatch`;
 
 /**
- * Regex that matches the exact dispatch invocation Rune writes.
- * Matches: `npx [--yes] @rune-kit/rune[@<version>] hook-dispatch` or
- *          `node ... @rune-kit/rune hook-dispatch` as word boundary.
- * Does NOT match arbitrary strings that merely contain those words.
+ * Regex that matches the dispatch invocation Rune writes or a local fast path.
+ * Matches:
+ *   `npx [--yes] @rune-kit/rune[@<version>] hook-dispatch`
+ *   `rune hook-dispatch` / `rune.cmd` / `rune.exe` (optional path prefix)
+ * A later `rune hooks install` must replace that entry, not append `npx` beside it.
+ * Does NOT match strings that merely contain those words (`my-rune`, `hook-dispatch-runner`, echo).
  */
-const RUNE_DISPATCH_RE = /(^|\s)npx(\s+--yes)?\s+@rune-kit\/rune(@[\w.-]+)?\s+hook-dispatch\b/;
+const RUNE_DISPATCH_RE =
+  /(?:^|\s)(?:npx(?:\s+--yes)?\s+@rune-kit\/rune(?:@[\w.-]+)?|(?:[^\s"']*[/\\])?rune(?:\.cmd|\.exe)?)\s+hook-dispatch(?![\w-])/;
 
 /**
- * Regex that matches tier-emitted commands — they substitute a tier env var
- * (e.g. `${RUNE_PRO_ROOT}`, `${RUNE_BUSINESS_ROOT}`). These are Rune-managed
- * because only `rune hooks install --tier <name>` writes them.
+ * Regex that matches tier-emitted commands. Install keeps `${RUNE_*_ROOT}` on
+ * hosts that expand it. Grok's PowerShell runner does not, so the Grok adapter
+ * writes `node "<absolute>/hooks/run-hook.cjs"` instead. Both shapes are
+ * Rune-managed so the next install replaces them.
  */
-const RUNE_TIER_RE = /\$\{RUNE_[A-Z][A-Z0-9_]*_ROOT\}/;
+const RUNE_TIER_RE = /\$\{RUNE_[A-Z][A-Z0-9_]*_ROOT\}|(?:^|\s)node\s+["'][^"']*[/\\]hooks[/\\]run-hook\.cjs["']/;
 
 /**
  * Build a preset hooks block for merging into `.claude/settings.json`.
@@ -155,8 +159,8 @@ export const WIRED_SKILLS = ['preflight', 'sentinel', 'dependency-doctor', 'comp
 
 /**
  * Detect if a hook command entry is Rune-managed.
- * Matches only the exact `npx [--yes] @rune-kit/rune hook-dispatch` invocation
- * to avoid false-positives on user commands that merely contain those words.
+ * Matches `npx [--yes] @rune-kit/rune hook-dispatch`, a bare `rune hook-dispatch`,
+ * and tier `run-hook.cjs` commands. Rejects user commands that merely contain those words.
  *
  * @param {Object} entry — single hook entry { type, command, ... }
  */

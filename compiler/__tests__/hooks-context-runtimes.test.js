@@ -214,6 +214,11 @@ describe('installHooks --tier pro writes native context hooks', () => {
     assert.ok(grokOnly.hooks.PreCompact);
     assert.ok(grokOnly.hooks.SessionStart);
     assert.equal(grokOnly.hooks.statusLine, undefined);
+    // Grok PowerShell does not expand ${RUNE_PRO_ROOT}; the written command is absolute.
+    const sessionCmd = grokOnly.hooks.SessionStart[0].hooks[0].command;
+    assert.doesNotMatch(sessionCmd, /\$\{RUNE_PRO_ROOT\}/);
+    assert.match(sessionCmd, /\/hooks\/run-hook\.cjs" context-reset$/);
+    assert.ok(sessionCmd.includes(tierRoot.replace(/\\/g, '/')), sessionCmd);
 
     await mkdir(path.join(tmpRoot, '.cursor'), { recursive: true });
     const result = await installHooks(tmpRoot, { preset: 'gentle', tier: 'pro', platform: 'cursor,grok' });

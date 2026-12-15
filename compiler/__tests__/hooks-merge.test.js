@@ -22,10 +22,36 @@ describe('isRuneManaged', () => {
       'npx --yes @rune-kit/rune hook-dispatch preflight',
       'npx @rune-kit/rune hook-dispatch sentinel',
       'npx --yes @rune-kit/rune hook-dispatch completion-gate --gentle',
+      'npx --yes @rune-kit/rune@2.35.0 hook-dispatch preflight --gentle',
+      'rune hook-dispatch preflight --gentle',
+      'rune.cmd hook-dispatch sentinel',
+      'C:/tools/rune.exe hook-dispatch quarantine',
+      'node "${' + 'RUNE_PRO_ROOT}/hooks/run-hook.cjs" context-reset',
+      'node "D:/Project/Rune/Pro/hooks/run-hook.cjs" context-reset',
     ];
     for (const cmd of truePositives) {
       assert.strictEqual(isRuneManaged({ command: cmd }), true, `should match: ${cmd}`);
     }
+  });
+
+  test('setup replaces a fast rune hook-dispatch entry instead of keeping npx beside it', () => {
+    const merged = mergePreset(
+      {
+        hooks: {
+          PreToolUse: [
+            {
+              matcher: 'Edit|Write',
+              hooks: [{ type: 'command', command: 'rune hook-dispatch preflight --gentle' }],
+            },
+          ],
+        },
+      },
+      buildPreset('gentle'),
+    );
+    const cmds = merged.hooks.PreToolUse.find((g) => g.matcher === 'Edit|Write').hooks.map((h) => h.command);
+    const preflight = cmds.filter((c) => c.includes('preflight'));
+    assert.strictEqual(preflight.length, 1);
+    assert.match(preflight[0], /npx --yes @rune-kit\/rune@\S+ hook-dispatch preflight --gentle/);
   });
 });
 

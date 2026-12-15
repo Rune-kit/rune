@@ -151,9 +151,42 @@ function buildGrokTierBlock(manifest, opts = {}) {
       group = { matcher, hooks: [] };
       hooks[entry.event].push(group);
     }
-    group.hooks.push({ type: 'command', command: entry.command });
+    group.hooks.push({ type: 'command', command: expandGrokTierCommand(entry.command, manifest) });
   }
   return { ...normalizeBlock({ hooks }), skipped };
+}
+
+/**
+ * Grok expands only runner and plugin variables (`CLAUDE_PLUGIN_ROOT`, …).
+ * `${RUNE_PRO_ROOT}` is not one of them. On Windows PowerShell it becomes
+ * empty, and `node "/hooks/run-hook.cjs"` resolves to `<drive>:\hooks\run-hook.cjs`
+ * (MODULE_NOT_FOUND, exit 1). Write the tier root that was resolved at install.
+ */
+export function expandGrokTierCommand(command, manifest) {
+  if (typeof command !== 'string' || !command.includes('${RUNE_')) return command;
+  const roots = resolveTierRoots(manifest);
+  return command.replace(/\$\{(RUNE_[A-Z0-9_]+_ROOT)\}/g, (token, name) => {
+    const root = roots[name];
+    if (!root || root.includes('"')) return token;
+    return root.replace(/\\/g, '/');
+  });
+}
+
+function resolveTierRoots(manifest) {
+  const roots = {};
+  const requires = (manifest?.requires || []).filter(
+    (name) => typeof name === 'string' && /^RUNE_[A-Z0-9_]+_ROOT$/.test(name),
+  );
+  const source = manifest?.source;
+  const fromSource =
+    typeof source === 'string' && /[/\\]hooks[/\\]manifest\.json$/i.test(source)
+      ? path.resolve(path.dirname(path.dirname(source)))
+      : null;
+  for (const name of requires) {
+    if (process.env[name]) roots[name] = path.resolve(process.env[name]);
+    else if (fromSource && requires.length === 1) roots[name] = fromSource;
+  }
+  return roots;
 }
 
 async function claudeHasRuneHooks(projectRoot) {
