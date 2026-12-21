@@ -164,6 +164,7 @@ Determines whether two voices made "the same claim" — meaningless until define
 6. MUST NOT retry a malformed or off-topic voice mid-run — drop it via GATE and move on; retries reintroduce correlation with the prompt that just failed
 7. MUST NOT dispatch an external CLI without going through `references/dispatch-protocol.md` safety properties (authorization, read-only sandbox, stdin-not-args, binary preflight)
 8. MUST operate in JUDGMENT mode only (critique/review/judge) — `generate` mode is declared in the contract but deferred; if a caller requests `mode: generate`, respond with `NOT_IMPLEMENTED` rather than improvising artifact generation across voices
+9. MUST reserve the estimated fan-out spend with the budget guard before dispatching paid voices and settle with the measured cost after (`docs/BUDGET-GUARD.md`; cap `RUNE_BUDGET_USD`, default $5) — a refused reservation stops the dispatch; check `snapshot().degraded` and settle a failed voice with 0 or its measured partial cost
 
 ## Mesh Gates
 

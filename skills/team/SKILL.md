@@ -426,6 +426,7 @@ Mark todo[4] `completed`.
 5. MUST collect and review all agent outputs before merging — no blind merge
 6. MUST NOT skip the integration verification after merge
 7. MUST show the installed-CLI card and wait for a yes before an external CLI starts — a yes for one task does not yes the next
+8. MUST reserve the estimated fan-out spend with the budget guard before dispatching paid agents and settle with the measured cost after (`docs/BUDGET-GUARD.md`; cap `RUNE_BUDGET_USD`, default $5) — a refused reservation stops the dispatch; check `snapshot().degraded` and settle a failed agent with 0 or its measured partial cost
 
 ## Mesh Gates
 
