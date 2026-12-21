@@ -220,6 +220,83 @@ describe('serve connect instructions', () => {
   });
 });
 
+describe('serve connect: --print-config and --write', () => {
+  const url = 'http://127.0.0.1:9999/mcp';
+  let home;
+  let env;
+  before(async () => {
+    home = await mkdtemp(path.join(tmpdir(), 'rune-connect-'));
+    env = { ...process.env, HOME: home, USERPROFILE: home };
+  });
+  after(async () => {
+    await rm(home, { recursive: true, force: true });
+  });
+
+  test('--print-config prints parseable JSON only, with env placeholders', async () => {
+    const r = await cli(['connect', 'opencode', '--print-config', '--url', url], env);
+    assert.strictEqual(r.code, 0, r.stderr);
+    const cfg = JSON.parse(r.stdout);
+    assert.strictEqual(cfg.mcp.servers.rune.url, url);
+    assert.strictEqual(cfg.mcp.servers.rune.headers.Authorization, 'Bearer {env:RUNE_KEY}');
+    assert.doesNotMatch(r.stdout, KEY_RE);
+
+    const c = await cli(['connect', 'cursor', '--print-config', '--url', url], env);
+    assert.strictEqual(c.code, 0, c.stderr);
+    assert.strictEqual(JSON.parse(c.stdout).mcpServers.rune.url, url);
+
+    const v1 = await cli(['connect', 'opencode', '--print-config', '--url', url, '--opencode-version', '1'], env);
+    assert.strictEqual(v1.code, 0, v1.stderr);
+    const cfg1 = JSON.parse(v1.stdout);
+    assert.strictEqual(cfg1.mcp.rune.url, url);
+    assert.strictEqual(cfg1.mcp.servers, undefined);
+  });
+
+  test('--write --global merges into the host config, preserves other servers, is idempotent', async () => {
+    const cfgPath = path.join(home, '.config', 'opencode', 'opencode.json');
+    await mkdir(path.dirname(cfgPath), { recursive: true });
+    await writeFile(cfgPath, JSON.stringify({ theme: 'dark', mcp: { servers: { keep: { type: 'local' } } } }));
+
+    const r = await cli(['connect', 'opencode', '--write', '--global', '--url', url], env);
+    assert.strictEqual(r.code, 0, r.stderr);
+    const cfg = JSON.parse(await readFile(cfgPath, 'utf8'));
+    assert.strictEqual(cfg.theme, 'dark');
+    assert.deepStrictEqual(cfg.mcp.servers.keep, { type: 'local' });
+    assert.strictEqual(cfg.mcp.servers.rune.url, url);
+
+    const again = await cli(['connect', 'opencode', '--write', '--global', '--url', url], env);
+    assert.strictEqual(again.code, 0, again.stderr);
+    assert.match(again.stdout, /Already connected/);
+  });
+
+  test('--write refuses non-JSON hosts and "all"', async () => {
+    for (const args of [
+      ['connect', 'claude', '--write', '--url', url],
+      ['connect', 'all', '--write', '--url', url],
+    ]) {
+      const r = await cli(args, env);
+      assert.strictEqual(r.code, 1);
+      assert.match(r.stdout + r.stderr, /writable host/);
+    }
+  });
+
+  test('--write without --url falls back to the default when no server runs', async () => {
+    const r = await cli(['connect', 'cursor', '--write', '--global'], env);
+    assert.strictEqual(r.code, 0, r.stderr);
+    const cfg = JSON.parse(await readFile(path.join(home, '.cursor', 'mcp.json'), 'utf8'));
+    assert.strictEqual(cfg.mcpServers.rune.url, 'http://127.0.0.1:8787/mcp');
+  });
+
+  test('--write refuses to clobber an invalid config', async () => {
+    const cfgPath = path.join(home, '.cursor', 'mcp.json');
+    await mkdir(path.dirname(cfgPath), { recursive: true });
+    await writeFile(cfgPath, '{not json');
+    const r = await cli(['connect', 'cursor', '--write', '--global', '--url', url], env);
+    assert.strictEqual(r.code, 1);
+    assert.match(r.stdout + r.stderr, /Cannot parse/);
+    assert.strictEqual(await readFile(cfgPath, 'utf8'), '{not json');
+  });
+});
+
 describe('serve health check (real server)', () => {
   let tmp;
   let running;

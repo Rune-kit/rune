@@ -24,7 +24,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { detectTiers } from '../commands/setup.js';
-import { mergeOpencodeConfig } from '../lib/opencode-artifacts.js';
+import { mergeOpencodeConfig, OPENCODE_SERVE_URL } from '../lib/opencode-artifacts.js';
+import { hostConfigPath, mergeMcpEntry, runeEntry, WRITABLE_HOSTS, writeConfigAtomic } from '../lib/mcp-connect.js';
 import { resolveOpenCodeVersion } from '../lib/opencode-version.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey, writeServeConfig } from './auth.js';
 import { installService } from './install.js';
@@ -903,19 +904,70 @@ export async function cmdServeSetup({
 
   if (sub === 'connect') {
     const client = positional[2] || 'all';
-    const st = await serveStatus({ configPath });
-    const url = typeof args.url === 'string' ? args.url : st.publicUrl || st.localUrl;
-    if (!url) {
-      out('  ✗ No URL known — the server is not running. Run `rune serve start` (or pass --url).');
-      process.exitCode = 1;
-      return;
-    }
     const clients = client === 'all' ? CLIENTS : [client];
     if (!clients.every((c) => CLIENTS.includes(c))) {
       out(`  ✗ Unknown client "${client}". One of: all, ${CLIENTS.join(', ')}`);
       process.exitCode = 1;
       return;
     }
+    const printConfig = Boolean(args['print-config']);
+    const doWrite = Boolean(args.write);
+    const hasUrl = typeof args.url === 'string';
+    // Prefer the running server's URL when --url is not given.
+    const st = hasUrl ? null : await serveStatus({ configPath });
+    const url = hasUrl ? args.url : st?.publicUrl || st?.localUrl;
+    if (!url && !printConfig && !doWrite) {
+      out('  ✗ No URL known — the server is not running. Run `rune serve start` (or pass --url).');
+      process.exitCode = 1;
+      return;
+    }
+    const targetUrl = url || OPENCODE_SERVE_URL;
+
+    if (printConfig || doWrite) {
+      if (clients.length !== 1 || !WRITABLE_HOSTS.includes(client)) {
+        out(`  ✗ ${printConfig ? '--print-config' : '--write'} needs one writable host: ${WRITABLE_HOSTS.join(', ')}`);
+        process.exitCode = 1;
+        return;
+      }
+      const opencodeVersion = client === 'opencode' ? resolveOpenCodeVersion({ flag: args['opencode-version'] }) : 2;
+      // Same shape the text path prints: OpenCode goes through its own merger
+      // (v1 = mcp.rune, v2 = mcp.servers.rune), Cursor through the generic one.
+      const merged = (existing) =>
+        client === 'opencode'
+          ? mergeOpencodeConfig(structuredClone(existing), opencodeVersion, targetUrl)
+          : mergeMcpEntry(existing, client, runeEntry(client, targetUrl)).config;
+
+      if (printConfig) {
+        write(`${JSON.stringify(merged({}), null, 2)}\n`);
+        return;
+      }
+
+      const hostPath = hostConfigPath(client, { projectRoot, global: Boolean(args.global) });
+      let existing = {};
+      if (existsSync(hostPath)) {
+        try {
+          existing = JSON.parse(readFileSync(hostPath, 'utf8'));
+        } catch (err) {
+          out(`  ✗ Cannot parse ${hostPath}: ${err.message}`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+      const config = merged(existing);
+      const changed = JSON.stringify(config) !== JSON.stringify(existing);
+      try {
+        if (changed) writeConfigAtomic(hostPath, config);
+      } catch (err) {
+        if (json) write(`${JSON.stringify({ ok: false, host: client, path: hostPath, error: err.message }, null, 2)}\n`);
+        else out(`  ✗ ${hostPath}: ${err.message}`);
+        process.exitCode = 1;
+        return;
+      }
+      if (json) write(`${JSON.stringify({ url: targetUrl, host: client, path: hostPath, changed }, null, 2)}\n`);
+      else out(`  ${changed ? '✓ Wrote' : '✓ Already connected:'} ${hostPath}`);
+      return;
+    }
+
     const opencodeVersion = resolveOpenCodeVersion({ flag: args['opencode-version'] });
     if (json)
       write(

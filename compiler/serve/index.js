@@ -382,6 +382,8 @@ export const USAGE = `
   rune serve status | doctor [--json]             running? URLs, skills; doctor also probes local + public
   rune serve connect [client|all] [--url <url>]   copy-paste connect steps: grok-bot claude grok codex
                                                   cursor gemini antigravity opencode (never prints the key)
+             [--print-config | --write [--global]] JSON hosts (opencode, cursor): print the snippet or
+                                                  merge it into the host config, atomically
              [--opencode-version 1|2]             OpenCode snippet shape (default: detect, else 2)
   rune serve install [--print] [serve flags]      EXPERIMENTAL: systemd unit (user unit, or --print)
   rune serve key rotate [--key-out <file>]        mint a new key, print it once (to a 0600 file when

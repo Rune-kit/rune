@@ -92,7 +92,7 @@ The output ends like this:
 | **Cursor** | `~/.cursor/mcp.json`: `{"mcpServers":{"rune":{"url":"https://…/mcp","headers":{"Authorization":"Bearer ${env:RUNE_KEY}"}}}}` |
 | **Gemini CLI** | `gemini mcp add --transport http --scope user rune https://…/mcp -H "Authorization: Bearer $RUNE_KEY"` |
 | **Antigravity** | Settings → MCP servers → remote server, same URL and `Authorization` header |
-| **OpenCode** | `rune serve connect opencode` prints `opencode.json`. OpenCode 2 uses `mcp.servers.rune`; OpenCode 1 uses a flat `mcp.rune`. The command detects `opencode --version` (override with `--opencode-version 1` or `RUNE_OPENCODE_VERSION=1`). The header value is `{env:RUNE_KEY}`. |
+| **OpenCode** | `rune serve connect opencode` prints `opencode.json`. OpenCode 2 uses `mcp.servers.rune`; OpenCode 1 uses a flat `mcp.rune`. The command detects `opencode --version` (override with `--opencode-version 1` or `RUNE_OPENCODE_VERSION=1`). The header value is `{env:RUNE_KEY}`. Add `--write [--global]` to merge it into the config yourself (only the Rune entry and its `rune-*` permission rules change), or `--print-config` to print just the JSON. Cursor's `mcp.json` is writable too. |
 
 (`export RUNE_KEY=rune_sk_…` first, in the shell you run those commands from. **Windows PowerShell:** `$env:RUNE_KEY = "rune_sk_…"` for this window, `setx RUNE_KEY "rune_sk_…"` for new ones — and use `"Bearer $env:RUNE_KEY"` in the headers. `rune serve connect` prints the PowerShell form automatically on Windows.)
 
@@ -278,6 +278,8 @@ rune serve status | doctor [--json]             state; doctor also probes local 
 rune serve connect [client|all] [--url <url>] [--opencode-version 1|2]
                                                 connect steps, never the key. Clients: grok-bot claude grok
                                                 codex cursor gemini antigravity opencode
+           [--print-config | --write [--global]] JSON hosts only (opencode, cursor): print the snippet,
+                                                or merge it into the host config (atomic, other keys kept)
 rune serve [--port 8787] [--host 127.0.0.1]     run in the foreground: Streamable HTTP at /mcp (bearer key)
            [--skills-dir <dir>[,<dir>]]         extra skill folders (tier "custom")
            [--pro-root <dir>] [--business-root <dir>] [--no-tiers]
