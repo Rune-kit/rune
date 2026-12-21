@@ -39,6 +39,7 @@ import {
   runDoctor,
 } from '../doctor.js';
 import { buildAll } from '../emitter.js';
+import { routeCapabilities } from '../lib/capability-route.js';
 import { assembleGovernance } from '../governance-collector.js';
 import { createManifest, MANIFEST_FILE, writeManifest } from '../lib/build-manifest.js';
 import { formatConfigExplain, getPath, migrateConfig, resolveConfig } from '../lib/config.js';
@@ -481,6 +482,35 @@ async function cmdDoctor(projectRoot, args) {
     return;
   }
   if (!results.healthy) process.exitCode = 1;
+}
+
+/** `rune route` — capability-based model role routing (advisory). */
+function cmdRoute(args) {
+  const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
+  let result;
+  try {
+    result = routeCapabilities({
+      requires: list(args.requires),
+      available: typeof args.available === 'string' ? list(args.available) : undefined,
+      preferLocal: Boolean(args['prefer-local']),
+    });
+  } catch (err) {
+    if (args.json) log(JSON.stringify({ ok: false, reason: err.message }, null, 2));
+    else log(`  ✗ ${err.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (args.json) {
+    log(JSON.stringify(result, null, 2));
+  } else if (!result.ok) {
+    log(`  ✗ ${result.reason}`);
+    if (result.closest) log(`    closest: ${result.closest.role} (missing: ${result.closest.missing.join(', ')})`);
+  } else {
+    for (const r of result.routes) {
+      log(`  ${r.role.padEnd(12)} ${r.model.padEnd(14)} ${r.disclosure.padEnd(6)} weight ${r.weight}`);
+    }
+  }
+  if (!result.ok) process.exitCode = 1;
 }
 
 async function cmdConfig(projectRoot, args, subcommand, positional = []) {
@@ -1162,6 +1192,9 @@ async function main() {
         process.exitCode = 1;
       }
       break;
+    case 'route':
+      cmdRoute(args);
+      break;
     case 'config': {
       await cmdConfig(projectRoot, args, subcommand, positional);
       break;
@@ -1234,6 +1267,8 @@ async function main() {
       log('             --no-manifest            Skip the manifest');
       log('             --reproduce <manifest>   Rebuild in a temp dir and verify it matches');
       log('    doctor   Validate compiled output + mesh integrity');
+    log('    route    Route a task to a model role by capability');
+    log('             --requires a,b [--available a,b] [--prefer-local] [--json]');
       log('             --mesh   Mesh integrity only (reciprocals, versions, sections)');
       log('             --hooks  Hook drift report — compare installed vs canonical preset (reporter, exit 0)');
       log('             --against <manifest>  Hash the output and diff it against a build manifest');

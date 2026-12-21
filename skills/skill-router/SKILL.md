@@ -420,6 +420,7 @@ This is NOT optional formatting. It is evidence that routing occurred. If this l
 - **Skill**: rune:[skill-name]
 - **Confidence**: HIGH | MEDIUM | LOW
 - **Override**: [routing override applied, if any]
+- **Route**: [role (model hint, local|cloud)] when a model is chosen — see [capability routing](references/capability-routing.md)
 - **Reason**: [one-line justification for skill selection]
 ```
 
