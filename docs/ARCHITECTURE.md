@@ -647,3 +647,20 @@ L4: domain-filtered subset
 - **Business** — Full Govern: compliance coverage, gate ledger, decision provenance.
 
 XSS safety: all data embedded via `safeJson` (every `<` → `<`, U+2028/U+2029 escaped — prevents `</script>` breakout). Self-contained: no `<link>`, no `@import`, no external fonts.
+
+## Where to Extend
+
+| I want to... | Edit | Test |
+|---|---|---|
+| Add a hook gate | `compiler/commands/hook-dispatch.js` (helper + `runGate`) + `compiler/commands/hooks/presets.js` (event wiring) | `compiler/__tests__/hook-dispatch.test.js`, `compiler/__tests__/hooks-merge.test.js` |
+| Change the loop guard | `compiler/lib/loop-guard.js` | `compiler/__tests__/loop-guard.test.js` |
+| Change secret hygiene | `compiler/lib/secret-hygiene.js` | `compiler/__tests__/secret-hygiene.test.js` |
+| Add a CLI command or flag | `compiler/bin/rune.js` | `compiler/__tests__/<command>*.test.js` |
+| Add a serve feature | `compiler/serve/` (`setup.js` for `connect`) | `compiler/__tests__/serve-*.test.js` |
+| Add MCP host registration | `compiler/lib/mcp-connect.js` | `compiler/__tests__/mcp-connect.test.js` |
+| Add a Rune skill | `skills/<name>/SKILL.md` (+ `references/`) | `npm test` + `rune doctor` |
+| Add a domain pack | `extensions/<pack>/PACK.md` (+ `skills/`) | `npm test` + golden build |
+| Add a platform adapter | `compiler/adapters/<id>.js` + `adapters/index.js` (+ platform count in README/AGENTS.md) | `compiler/__tests__/adapters.test.js`, `compiler/__tests__/scripts-bundling.test.js` |
+
+Compiled output is a golden fingerprint: if an adapter or template changes, refresh with
+`RUNE_UPDATE_GOLDEN=1 node --test compiler/__tests__/golden-build.test.js` and review the diff before committing.

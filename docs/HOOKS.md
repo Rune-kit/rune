@@ -141,6 +141,8 @@ Presets:
 | sentinel | `secrets-scan` — secrets in a `git commit`. Also **test-integrity** on the staged test-file diff. | **yes, under `strict`** |
 | quarantine | `quarantine` — marks fetched / MCP content as data | no (advisory context) |
 | dependency-doctor | built in — notes a manifest edit (`package.json`, `requirements.txt`, …) | no |
+| loop guard | built in (preflight for non-shell tools, sentinel for shell tools) — per-session fingerprint of (tool, arguments) under `.rune/cache/loop-guard/`; warns at 3 identical calls, blocks at 5. Read-only tools reset the streak. | **yes, under `strict`** |
+| secret hygiene | built in (dependency-doctor) — after a write under `.rune/`, scans the file (2 MB cap) and reports rule ids + line numbers, never the value. | no (advisory) |
 | completion-gate | built in — at the end of a turn with uncommitted changes, runs the project's own typecheck / lint / test (`rune verify --checks`, cached per working tree). Red → blocks the stop **once per tree** (loop guard: `stop_hook_active`, or a tree it already blocked, only gets an advisory). No checks detected → reminder only. `RUNE_CHECKS=0` turns the checks off. | **yes, under `strict`** |
 
 On Claude Code (and runtimes that read its settings), `strict` also adds a separate `Read` matcher group that runs only preflight, so a private key is stopped before it is read into context, not just before it is edited. Tier hooks that join `Edit|Write` never run on reads.
@@ -150,6 +152,8 @@ Every verdict is appended to `.rune/metrics/gate-outcomes.jsonl` (`blocked`, `by
 Under `gentle` a would-be block is printed as `would block (strict preset)` and the call goes through (for completion-gate the red check results are still shown). The completion-gate hook is installed with a 600 s timeout because it runs the project's checks; the checks themselves get 300 s each and 540 s in total (`RUNE_CHECKS_TIMEOUT_MS`, `RUNE_CHECKS_BUDGET_MS`), and a check that runs out of time is reported as a timeout, never as a pass or a block. Cursor's `stop` hook cannot fail a turn, so a block there continues the agent with a `followup_message`; Antigravity has no continue contract and stays advisory. If a script crashes or takes longer than 20 s the dispatcher allows the call (fail-open) — a broken hook must never wedge the agent. Hooks only enforce on runtimes that run them; on Windsurf (and anywhere Rune compiles to rules) the same checks are guidance the model may ignore.
 
 Installed commands pin the Rune version (`npx --yes @rune-kit/rune@<version> hook-dispatch …`, e.g. `@2.33.0`), so a hook never silently picks up a newer release; `rune doctor --hooks` reports drift after an upgrade.
+
+Loop guard and secret hygiene are stateful but fail-open: loop state is one file per session, pruned after 24 h or 64 entries, and a secret finding is advisory only — the hook never rewrites the file it scanned.
 
 ## Test-integrity gate
 

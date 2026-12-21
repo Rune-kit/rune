@@ -23,8 +23,9 @@
 - `/rune cook`: build a feature with TDD discipline (understand, plan, test, implement, quality, verify, commit)
 - `/rune rescue`: refactor legacy code safely (recon, safety net, surgery, cleanup, verify)
 - `/rune team`: parallel multi-agent execution in separate worktrees
-- `rune doctor`, `rune status`, `rune verify`, `rune build`, `rune hooks install`: see https://rune-kit.github.io/rune/guides/
-- `rune serve`: host Rune skills as a Streamable HTTP MCP server (bearer key, localhost by default). https://rune-kit.github.io/rune/serve.html
+- `rune doctor` prints a health report; `--json` prints one machine-readable document (each check with a `fix` hint when known, plus warnings, errors and the mesh), `--mesh` / `--hooks` narrow it, and `--against <manifest>` embeds a manifest diff. `rune status`, `rune verify`, `rune build`, `rune hooks install`: see https://rune-kit.github.io/rune/guides/
+- `rune serve`: host Rune skills as a Streamable HTTP MCP server (bearer key, localhost by default). `rune serve connect <client>` prints per-client setup, `--print-config` prints only the JSON snippet, and `--write [--global]` merges the Rune entry into an OpenCode or Cursor config without touching other keys (env placeholder, never the key). https://rune-kit.github.io/rune/serve.html
+- Runtime guards (hooks): preflight and sentinel block unsafe actions, the completion gate runs the project's own checks at turn end, the loop guard stops repeated identical tool calls (warn at 3, block at 5 in the strict preset), and secret hygiene flags credentials written under `.rune/` by rule id and line, never by value.
 
 ## Editions
 
