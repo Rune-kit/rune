@@ -7,9 +7,27 @@
 
 import { existsSync } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { ADAPTERS, detectPlatforms, getAdapter, PLATFORM_KEYS } from '../../adapters/hooks/index.js';
 import { checkManifestRequires, resolveTier } from './tiers.js';
+
+/**
+ * Where a hooks command should operate.
+ *
+ * `--global` targets the USER-level config of the requested platform
+ * (`~/.claude/settings.json`, `~/.grok/hooks/`, `~/.cursor/hooks.json`, …), not
+ * always Claude. When no platform is given, Claude stays the default so the old
+ * `rune hooks install --global` invocation keeps its meaning.
+ *
+ * @param {string} projectRoot
+ * @param {{global?: boolean, platform?: string|string[], home?: string}} [options]
+ * @returns {{targetRoot: string, platform: string|string[]|undefined}}
+ */
+export function resolveHookTarget(projectRoot, { global = false, platform, home = homedir() } = {}) {
+  if (!global) return { targetRoot: projectRoot, platform };
+  return { targetRoot: home, platform: platform ?? 'claude' };
+}
 
 /**
  * @param {string} projectRoot

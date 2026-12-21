@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { installHooks } from '../commands/hooks/install.js';
+import { installHooks, resolveHookTarget } from '../commands/hooks/install.js';
 import { SETTINGS_REL_PATH } from '../commands/hooks/presets.js';
 import { hookStatus } from '../commands/hooks/status.js';
 import { uninstallHooks } from '../commands/hooks/uninstall.js';
@@ -302,6 +302,43 @@ describe('hookStatus (claude adapter)', () => {
       const r = result.results.find((x) => x.platform === id);
       assert.ok(r, `result for ${id} must be present`);
       assert.ok(r.capability, `capability matrix for ${id} must be present`);
+    }
+  });
+});
+
+describe('resolveHookTarget (--global)', () => {
+  test('--global keeps the requested platform and targets the user home', () => {
+    assert.deepStrictEqual(resolveHookTarget('D:/proj', { global: true, platform: 'grok', home: 'C:/Users/x' }), {
+      targetRoot: 'C:/Users/x',
+      platform: 'grok',
+    });
+  });
+
+  test('--global without a platform stays on claude (backward compatible)', () => {
+    assert.deepStrictEqual(resolveHookTarget('D:/proj', { global: true, home: 'C:/Users/x' }), {
+      targetRoot: 'C:/Users/x',
+      platform: 'claude',
+    });
+  });
+
+  test('without --global the project root and platform are unchanged', () => {
+    assert.deepStrictEqual(resolveHookTarget('D:/proj', { platform: ['grok', 'claude'] }), {
+      targetRoot: 'D:/proj',
+      platform: ['grok', 'claude'],
+    });
+  });
+
+  test('global install for grok writes ~/.grok/hooks/rune.json, never ~/.claude', async () => {
+    const home = await mkdtemp(path.join(tmpdir(), 'rune-home-'));
+    try {
+      await mkdir(path.join(home, '.grok'), { recursive: true });
+      const { targetRoot, platform } = resolveHookTarget('ignored', { global: true, platform: 'grok', home });
+      const result = await installHooks(targetRoot, { preset: 'gentle', platform });
+      assert.deepStrictEqual(result.platforms, ['grok']);
+      assert.ok(existsSync(path.join(home, '.grok', 'hooks', 'rune.json')));
+      assert.ok(!existsSync(path.join(home, '.claude', 'settings.json')), 'must not touch Claude settings');
+    } finally {
+      await rm(home, { recursive: true, force: true });
     }
   });
 });
