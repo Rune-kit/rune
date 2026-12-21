@@ -276,6 +276,7 @@ function dispatchSource() {
     '    input: JSON.stringify(event),',
     '    encoding: "utf8",',
     '    shell,',
+    '    windowsHide: true,',
     '    timeout: 20000,',
     '    maxBuffer: 8 * 1024 * 1024,',
     '  });',

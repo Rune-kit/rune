@@ -208,6 +208,7 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
       'opencode',
     ]);
     assert.strictEqual(call.opts.shell, process.platform === 'win32');
+    assert.strictEqual(call.opts.windowsHide, true);
     assert.deepStrictEqual(JSON.parse(call.opts.input), {
       hook_event_name: 'PreToolUse',
       tool_name: 'Bash',
@@ -234,6 +235,7 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
     assert.strictEqual(call.command, 'node');
     assert.strictEqual(call.args[0], path.join(dir, 'rune-bin.js'));
     assert.strictEqual(call.opts.shell, false);
+    assert.strictEqual(call.opts.windowsHide, true);
   });
 
   test('RUNE_NODE overrides the interpreter used with RUNE_BIN', async () => {
