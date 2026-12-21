@@ -3,7 +3,7 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.38.1] - 2026-12-21
 
 ### Fixed
 - **`rune hooks install --global --platform <name>` targets that platform's user config.** It always wrote `~/.claude/settings.json` and ignored `--platform`, while `rune hooks uninstall --global` removed entries from the project's `.claude/settings.json` instead. Both now resolve the same target (`~/.claude/settings.json`, `~/.grok/hooks/`, …); Claude stays the default when no platform is given.
