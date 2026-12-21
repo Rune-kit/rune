@@ -30,7 +30,14 @@ import { formatUpdateResult, runUpdate } from '../commands/update.js';
 import { runVerify } from '../commands/verify.js';
 import { generateComprehensionHTML } from '../comprehension.js';
 import { generateDashboardHTML } from '../dashboard.js';
-import { checkMeshIntegrity, doctorToJson, formatDoctorResults, formatMeshResults, meshToJson, runDoctor } from '../doctor.js';
+import {
+  checkMeshIntegrity,
+  doctorToJson,
+  formatDoctorResults,
+  formatMeshResults,
+  meshToJson,
+  runDoctor,
+} from '../doctor.js';
 import { buildAll } from '../emitter.js';
 import { assembleGovernance } from '../governance-collector.js';
 import { createManifest, MANIFEST_FILE, writeManifest } from '../lib/build-manifest.js';

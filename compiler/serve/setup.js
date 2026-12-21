@@ -24,8 +24,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { detectTiers } from '../commands/setup.js';
-import { mergeOpencodeConfig, OPENCODE_SERVE_URL } from '../lib/opencode-artifacts.js';
 import { hostConfigPath, mergeMcpEntry, runeEntry, WRITABLE_HOSTS, writeConfigAtomic } from '../lib/mcp-connect.js';
+import { mergeOpencodeConfig, OPENCODE_SERVE_URL } from '../lib/opencode-artifacts.js';
 import { resolveOpenCodeVersion } from '../lib/opencode-version.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey, writeServeConfig } from './auth.js';
 import { installService } from './install.js';
@@ -958,7 +958,8 @@ export async function cmdServeSetup({
       try {
         if (changed) writeConfigAtomic(hostPath, config);
       } catch (err) {
-        if (json) write(`${JSON.stringify({ ok: false, host: client, path: hostPath, error: err.message }, null, 2)}\n`);
+        if (json)
+          write(`${JSON.stringify({ ok: false, host: client, path: hostPath, error: err.message }, null, 2)}\n`);
         else out(`  ✗ ${hostPath}: ${err.message}`);
         process.exitCode = 1;
         return;

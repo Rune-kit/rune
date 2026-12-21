@@ -5,7 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
-import { dispatchHook, GATE_LOG_REL, gateOutcome, mergeGates, normalizeEvent, translate } from '../commands/hook-dispatch.js';
+import {
+  dispatchHook,
+  GATE_LOG_REL,
+  gateOutcome,
+  mergeGates,
+  normalizeEvent,
+  translate,
+} from '../commands/hook-dispatch.js';
 
 // Plain (non-git) dir so completion-gate stays quiet in the contract tests.
 const QUIET_CWD = mkdtempSync(path.join(os.tmpdir(), 'rune-dispatch-'));
@@ -120,9 +127,7 @@ describe('dispatchHook', () => {
     });
     await dispatchHook(['preflight'], makeIO({ stdinData: payload, cwd }));
     await dispatchHook(['sentinel'], makeIO({ stdinData: payload, cwd }));
-    const state = JSON.parse(
-      readFileSync(path.join(cwd, '.rune', 'cache', 'loop-guard', 'sess-s3.json'), 'utf8'),
-    );
+    const state = JSON.parse(readFileSync(path.join(cwd, '.rune', 'cache', 'loop-guard', 'sess-s3.json'), 'utf8'));
     assert.deepStrictEqual(
       Object.values(state.entries).map((e) => e.count),
       [1],
@@ -151,7 +156,11 @@ describe('dispatchHook', () => {
     const inside = path.join(cwd, '.rune', 'memory.md');
     writeFileSync(inside, `token: ghp_${'a'.repeat(36)}\n`);
     const io = makeIO({
-      stdinData: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: inside } }),
+      stdinData: JSON.stringify({
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Write',
+        tool_input: { file_path: inside },
+      }),
       cwd,
     });
     assert.strictEqual(await dispatchHook(['dependency-doctor'], io), 0);
@@ -164,7 +173,11 @@ describe('dispatchHook', () => {
     mkdirSync(path.dirname(outside), { recursive: true });
     writeFileSync(outside, `token: ghp_${'a'.repeat(36)}\n`);
     const quiet = makeIO({
-      stdinData: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: outside } }),
+      stdinData: JSON.stringify({
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Write',
+        tool_input: { file_path: outside },
+      }),
       cwd,
     });
     await dispatchHook(['dependency-doctor'], quiet);

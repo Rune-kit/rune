@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
@@ -18,10 +18,7 @@ const call = (sessionID, tool, input) => evaluateLoop({ sessionID, tool, input, 
 
 describe('stableStringify', () => {
   test('sorts object keys recursively and keeps array order', () => {
-    assert.strictEqual(
-      stableStringify({ b: 1, a: [2, { d: 4, c: 3 }] }),
-      '{"a":[2,{"c":3,"d":4}],"b":1}',
-    );
+    assert.strictEqual(stableStringify({ b: 1, a: [2, { d: 4, c: 3 }] }), '{"a":[2,{"c":3,"d":4}],"b":1}');
   });
   test('handles primitives, null and nested empties', () => {
     assert.strictEqual(stableStringify(null), 'null');
@@ -79,7 +76,11 @@ describe('evaluateLoop', () => {
     assert.strictEqual(res.level, 'ok');
     const names = await readdir(dir);
     assert.ok(names.includes('sess-evil.json'), `expected sess-evil.json, got ${names.join(', ')}`);
-    assert.strictEqual(existsSync(path.join(dir, '..', 'evil.json')), false, 'nothing may be written above the state dir');
+    assert.strictEqual(
+      existsSync(path.join(dir, '..', 'evil.json')),
+      false,
+      'nothing may be written above the state dir',
+    );
   });
 
   test('session ids are case-insensitive and share one file', () => {

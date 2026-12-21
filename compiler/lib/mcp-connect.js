@@ -7,7 +7,19 @@
  * placeholders only).
  */
 
-import { chmodSync, closeSync, fsyncSync, lstatSync, mkdirSync, openSync, realpathSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
+import {
+  chmodSync,
+  closeSync,
+  fsyncSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -46,6 +58,7 @@ export function runeEntry(host, url) {
       headers: { Authorization: 'Bearer {env:RUNE_KEY}' },
     };
   }
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor expands ${env:…} itself
   return { url, headers: { Authorization: 'Bearer ${env:RUNE_KEY}' } };
 }
 

@@ -46,8 +46,7 @@ export const SECRET_RULES = Object.freeze([
     severity: 'medium',
     // Linear match, then filter: 32+ chars, mixed upper/lower/digit, not a hex hash.
     re: /[A-Za-z0-9_-]{32,}/g,
-    accept: (match) =>
-      /[A-Z]/.test(match) && /[a-z]/.test(match) && /[0-9]/.test(match) && !/^[0-9a-f]+$/i.test(match),
+    accept: (match) => /[A-Z]/.test(match) && /[a-z]/.test(match) && /[0-9]/.test(match) && !/^[0-9a-f]+$/i.test(match),
   },
 ]);
 
@@ -96,9 +95,7 @@ export function scanText(text, { rules = SECRET_RULES } = {}) {
   }
   candidates.sort(
     (a, b) =>
-      (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9) ||
-      a.index - b.index ||
-      b.length - a.length,
+      (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9) || a.index - b.index || b.length - a.length,
   );
   const kept = [];
   for (const c of candidates) {
@@ -114,9 +111,7 @@ export function scanText(text, { rules = SECRET_RULES } = {}) {
 export function redactText(text, { rules = SECRET_RULES } = {}) {
   let out = String(text ?? '');
   for (const rule of rules) {
-    out = out.replace(rule.re, (match) =>
-      rule.accept && !rule.accept(match) ? match : `[REDACTED:${rule.id}]`,
-    );
+    out = out.replace(rule.re, (match) => (rule.accept && !rule.accept(match) ? match : `[REDACTED:${rule.id}]`));
   }
   return out;
 }

@@ -1,15 +1,9 @@
 import assert from 'node:assert';
-import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import {
-  hostConfigPath,
-  mergeMcpEntry,
-  removeMcpEntry,
-  runeEntry,
-  writeConfigAtomic,
-} from '../lib/mcp-connect.js';
+import { hostConfigPath, mergeMcpEntry, removeMcpEntry, runeEntry, writeConfigAtomic } from '../lib/mcp-connect.js';
 
 const URL_ = 'http://127.0.0.1:8787/mcp';
 let dir;
@@ -31,6 +25,7 @@ describe('runeEntry', () => {
   });
 
   test('cursor uses its env expansion syntax', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor expands ${env:…} itself
     assert.strictEqual(runeEntry('cursor', URL_).headers.Authorization, 'Bearer ${env:RUNE_KEY}');
   });
 

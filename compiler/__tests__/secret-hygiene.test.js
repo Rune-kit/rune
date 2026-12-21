@@ -3,12 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import {
-  isRuneStatePath,
-  redactText,
-  scanRuneStateFile,
-  scanText,
-} from '../lib/secret-hygiene.js';
+import { isRuneStatePath, redactText, scanRuneStateFile, scanText } from '../lib/secret-hygiene.js';
 
 let dir;
 beforeEach(async () => {
@@ -65,13 +60,13 @@ describe('scanText', () => {
   });
 
   test('assignment rule ignores paths, env placeholders and redacted markers', () => {
-    for (const text of ['token = /home/user/x', 'token = ${env:RUNE_KEY}', 'token = [REDACTED:github-token]']) {
+    for (const text of ['token = /home/user/x', `token = ${'$'}{env:RUNE_KEY}`, 'token = [REDACTED:github-token]']) {
       assert.ok(!scanText(text).some((f) => f.id === 'secret-assignment'), text);
     }
   });
 
   test('entropy rule accepts mixed-class blobs and rejects hex hashes', () => {
-    assert.ok(scanText('x aB3'.repeat(1) + 'aB3_' + 'x'.repeat(30)).some((f) => f.id === 'high-entropy'));
+    assert.ok(scanText('aB3_xY9'.repeat(5)).some((f) => f.id === 'high-entropy'));
     assert.ok(!scanText('0123456789abcdef0123456789abcdef01234567').some((f) => f.id === 'high-entropy'));
   });
 

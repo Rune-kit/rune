@@ -67,9 +67,9 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criticalReminder, loadCritical, pathsFromPorcelain, touchedZones } from '../lib/critical-zones.js';
+import { runJunkForEvent } from '../lib/junk-match.js';
 import { evaluateLoop, pruneLoopState, resetLoopState } from '../lib/loop-guard.js';
 import { scanRuneStateFile } from '../lib/secret-hygiene.js';
-import { runJunkForEvent } from '../lib/junk-match.js';
 import { runIntegrityForEvent } from '../lib/test-integrity.js';
 import {
   changedFiles,
@@ -277,7 +277,7 @@ function dependencyGate(event) {
  * unrelated repo, and state lives per session under `.rune/cache/loop-guard/`.
  * Fails open on any error: a broken guard must never wedge the agent.
  */
-function loopGuardGate(event, cwd, { skill, gentle = false } = {}) {
+function loopGuardGate(event, cwd, { skill } = {}) {
   const silent = { status: 0, stdout: '', stderr: '' };
   const tool = String(event.tool_name || '');
   if (!tool) return silent;
