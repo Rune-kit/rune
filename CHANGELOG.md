@@ -3,7 +3,7 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.39.1] - 2026-12-21
 
 ### Fixed
 - **OpenCode `AGENTS.md` keeps the real skill counts.** `rune hooks install` and `rune update` regenerated the managed block without build stats and wrote "0 core skills"; the counts are now derived from the source tree (67 core skills + 14 packs) and real build stats still override them.

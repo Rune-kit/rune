@@ -210,7 +210,9 @@ Every route ships all 67 core skills and the 14 free extension packs. Where a ru
 
 Outside Claude Code, pick a skill from your agent's skill or slash-command menu (compiled skills are named `rune-<skill>`, e.g. `$rune-cook` in Codex), or just describe the task — each skill's description tells the agent when to use it.
 
-## What's New (v2.39.0 — Serve)
+## What's New (v2.39.1 — Serve)
+
+> **v2.39.1 (2026-12-21):** **OpenCode `AGENTS.md` keeps the real skill counts.** `rune hooks install` and `rune update` regenerated the managed block without build stats and wrote "0 core skills"; the counts are now derived from the source tree (67 core skills + 14 packs) and real build stats still override them.
 
 > **v2.39.0 (2026-12-21):** **Loop guard in the hook runtime.** Repeating the same tool call with the same arguments warns after 3 consecutive calls and blocks after 5 under the strict preset (advisory in gentle). Shell calls are counted by sentinel, other tools by preflight; read-only tools reset the streak. State is one hash-only file per session under `.rune/cache/loop-guard/`, pruned after 24 h or 64 entries, and any error fails open. `cook`'s loop-detection reference documents it.
 
