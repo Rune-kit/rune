@@ -238,6 +238,13 @@ describe('generated plugin behaviour (v2 runtime contract)', () => {
     assert.strictEqual(call.opts.windowsHide, true);
   });
 
+  test('forwards the runtime session id to the hook payload', async () => {
+    const { child, registered } = await setupPlugin();
+    child.responses.push({ status: 0, stdout: '', stderr: '' });
+    await registered[0].callback({ sessionID: 'ses_abc', tool: 'read', input: { path: 'README.md' } });
+    assert.strictEqual(JSON.parse(child.calls[0].opts.input).session_id, 'ses_abc');
+  });
+
   test('RUNE_NODE overrides the interpreter used with RUNE_BIN', async () => {
     const { child, registered } = await setupPlugin({
       runeBin: true,

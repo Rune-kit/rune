@@ -71,6 +71,80 @@ describe('dispatchHook', () => {
     assert.match(io.getErr(), /enforcing/);
   });
 
+  test('loop guard blocks the 5th identical call in strict and only warns in gentle', async () => {
+    const cwd = mkdtempSync(path.join(os.tmpdir(), 'rune-loop-dispatch-'));
+    mkdirSync(path.join(cwd, '.rune'), { recursive: true });
+    const payload = JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 's1',
+      tool_name: 'Edit',
+      tool_input: { file_path: 'src/a.js' },
+    });
+    for (let i = 0; i < 4; i++) {
+      const io = makeIO({ stdinData: payload, cwd });
+      assert.strictEqual(await dispatchHook(['preflight'], io), 0, `call ${i + 1} must not block`);
+    }
+    const fifth = makeIO({ stdinData: payload, cwd });
+    assert.strictEqual(await dispatchHook(['preflight'], fifth), 2);
+    assert.match(fifth.getErr(), /loop-guard/);
+
+    const gentle = makeIO({ stdinData: payload, cwd });
+    assert.strictEqual(await dispatchHook(['preflight', '--gentle'], gentle), 0);
+    assert.match(gentle.getErr(), /loop-guard/);
+    assert.match(gentle.getErr(), /advisory/);
+  });
+
+  test('sentinel guards repeated shell calls', async () => {
+    const cwd = mkdtempSync(path.join(os.tmpdir(), 'rune-loop-shell-'));
+    mkdirSync(path.join(cwd, '.rune'), { recursive: true });
+    const payload = JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 's4',
+      tool_name: 'Bash',
+      tool_input: { command: 'npm test' },
+    });
+    for (let i = 0; i < 4; i++) {
+      assert.strictEqual(await dispatchHook(['sentinel'], makeIO({ stdinData: payload, cwd })), 0);
+    }
+    assert.strictEqual(await dispatchHook(['sentinel'], makeIO({ stdinData: payload, cwd })), 2);
+  });
+
+  test('loop guard counts one call once when preflight and sentinel both run', async () => {
+    const cwd = mkdtempSync(path.join(os.tmpdir(), 'rune-loop-once-'));
+    mkdirSync(path.join(cwd, '.rune'), { recursive: true });
+    const payload = JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 's3',
+      tool_name: 'Bash',
+      tool_input: { command: 'npm test' },
+    });
+    await dispatchHook(['preflight'], makeIO({ stdinData: payload, cwd }));
+    await dispatchHook(['sentinel'], makeIO({ stdinData: payload, cwd }));
+    const state = JSON.parse(
+      readFileSync(path.join(cwd, '.rune', 'cache', 'loop-guard', 'sess-s3.json'), 'utf8'),
+    );
+    assert.deepStrictEqual(
+      Object.values(state.entries).map((e) => e.count),
+      [1],
+    );
+  });
+
+  test('loop guard ignores read-only tools', async () => {
+    const cwd = mkdtempSync(path.join(os.tmpdir(), 'rune-loop-read-'));
+    mkdirSync(path.join(cwd, '.rune'), { recursive: true });
+    const payload = JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 's2',
+      tool_name: 'Read',
+      tool_input: { file_path: 'a.md' },
+    });
+    for (let i = 0; i < 6; i++) {
+      const io = makeIO({ stdinData: payload, cwd });
+      assert.strictEqual(await dispatchHook(['preflight'], io), 0);
+      assert.doesNotMatch(io.getErr(), /loop-guard/);
+    }
+  });
+
   // Cursor: invalid JSON from a permission hook blocks the action (cursor.com/docs/hooks)
   for (const event of ['preToolUse', 'beforeShellExecution', 'beforeMCPExecution', 'beforeReadFile', 'subagentStart']) {
     test(`--format cursor: ${event} prints {"permission":"allow"}`, async () => {

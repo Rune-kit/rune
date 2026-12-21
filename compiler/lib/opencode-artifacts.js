@@ -299,6 +299,7 @@ function toEventSource() {
     '  const input = event?.input || event?.args || {};',
     '  return {',
     '    hook_event_name: hookEventName,',
+    '    session_id: event?.sessionID || event?.sessionId || event?.properties?.sessionID,',
     '    tool_name: TOOL_NAMES[String(event?.tool || "").toLowerCase()] || event?.tool,',
     '    tool_input: {',
     '      file_path: input.filePath || input.file_path || input.path,',

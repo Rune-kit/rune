@@ -67,6 +67,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criticalReminder, loadCritical, pathsFromPorcelain, touchedZones } from '../lib/critical-zones.js';
+import { evaluateLoop, pruneLoopState, resetLoopState } from '../lib/loop-guard.js';
 import { runJunkForEvent } from '../lib/junk-match.js';
 import { runIntegrityForEvent } from '../lib/test-integrity.js';
 import {
@@ -112,6 +113,12 @@ const MANIFESTS = new Set([
   'build.gradle.kts',
   'pubspec.yaml',
 ]);
+
+/**
+ * Tools that cannot make progress by themselves: repeating them is never a loop.
+ * A 5x identical read is the paralysis guard's business, not the loop guard's.
+ */
+const READ_ONLY_TOOLS = new Set(['read', 'glob', 'grep', 'webfetch', 'websearch']);
 
 // Cursor events whose output is NOT a permission decision. Anything else —
 // including a missing/unparsed hook_event_name — gets the permission form,
@@ -257,6 +264,50 @@ function dependencyGate(event) {
   );
 }
 
+/**
+ * loop-guard: the same (tool, arguments) call repeats with no change.
+ * Warn at 3, block at 5 in the strict preset. Only active in projects with a
+ * `.rune/` directory (same rule as the gate log) so hooks never litter an
+ * unrelated repo, and state lives per session under `.rune/cache/loop-guard/`.
+ * Fails open on any error: a broken guard must never wedge the agent.
+ */
+function loopGuardGate(event, cwd, { skill, gentle = false } = {}) {
+  const silent = { status: 0, stdout: '', stderr: '' };
+  const tool = String(event.tool_name || '');
+  if (!tool) return silent;
+  if (!existsSync(path.join(cwd, '.rune'))) return silent;
+  try {
+    const stateDir = path.join(cwd, '.rune', 'cache', 'loop-guard');
+    const sessionID = event.session_id || event.sessionId || event.sessionID || 'anonymous';
+    // Exactly one gate counts per tool call: shell commands are owned by
+    // sentinel, everything else by preflight (both run in some runtimes).
+    const isShell = typeof event.tool_input?.command === 'string';
+    const owns = skill === 'sentinel' ? isShell : !isShell;
+    if (!owns) return silent;
+    if (READ_ONLY_TOOLS.has(tool.toLowerCase())) {
+      resetLoopState(sessionID, stateDir);
+      return silent;
+    }
+    const verdict = evaluateLoop({ sessionID, tool, input: event.tool_input || {}, stateDir });
+    if (verdict.count === 1) pruneLoopState(stateDir);
+    if (verdict.level === 'ok') return silent;
+    const text = `[Rune loop-guard] the same ${tool} call ran ${verdict.count}x with identical arguments. ${
+      verdict.level === 'block'
+        ? 'Stop: change the tool or the arguments before retrying.'
+        : 'If nothing changed, change approach.'
+    }`;
+    const envelope = { systemMessage: text, hookSpecificOutput: { hookEventName: 'PreToolUse' } };
+    // Return 2 for a block even in gentle: translate() downgrades it to advisory.
+    return {
+      status: verdict.level === 'block' ? 2 : 0,
+      stdout: `${JSON.stringify(envelope)}\n`,
+      stderr: text,
+    };
+  } catch {
+    return silent;
+  }
+}
+
 /** Pre-checks behaviour: uncommitted changes → remind to verify. */
 function legacyCompletionAdvisory(changed, crit = '') {
   const text = `[Rune completion-gate] ${changed.length} uncommitted change(s). Before calling this done: run the tests/build (rune:verification) and show the evidence.`;
@@ -369,10 +420,16 @@ function runVerifyGates(event, cwd) {
 
 function runGate(skill, event, cwd, opts = {}) {
   if (skill === 'preflight') {
-    return mergeGates(runScriptGate(SKILL_SCRIPTS.preflight, event, cwd), runVerifyGates(event, cwd));
+    return mergeGates(
+      mergeGates(runScriptGate(SKILL_SCRIPTS.preflight, event, cwd), runVerifyGates(event, cwd)),
+      loopGuardGate(event, cwd, { ...opts, skill }),
+    );
   }
   if (skill === 'sentinel') {
-    return mergeGates(runScriptGate(SKILL_SCRIPTS.sentinel, event, cwd), runVerifyGates(event, cwd));
+    return mergeGates(
+      mergeGates(runScriptGate(SKILL_SCRIPTS.sentinel, event, cwd), runVerifyGates(event, cwd)),
+      loopGuardGate(event, cwd, { ...opts, skill }),
+    );
   }
   if (SKILL_SCRIPTS[skill]) return runScriptGate(SKILL_SCRIPTS[skill], event, cwd);
   if (skill === 'dependency-doctor') return dependencyGate(event);
