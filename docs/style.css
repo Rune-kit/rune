@@ -1858,3 +1858,14 @@ details.fold.pricing-compare .compare-table { margin-top: 8px; }
 .section > .container > .section-badge { display: block; width: fit-content; margin: 0 auto 12px; }
 .install-grid.install-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; }
 @media (max-width: 900px) { .install-grid.install-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+.intro-film {
+  margin: 2.5rem auto 0;
+  max-width: 1080px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0b1020;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+.intro-film video { display: block; width: 100%; height: auto; }
