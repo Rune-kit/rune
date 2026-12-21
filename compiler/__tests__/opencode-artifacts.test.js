@@ -9,6 +9,7 @@ import {
   opencodePaths,
   renderAgent,
   renderCommand,
+  sourceCounts,
   stripOpencodeConfig,
 } from '../lib/opencode-artifacts.js';
 import { detectOpenCodeVersion, parseMajor, resolveOpenCodeVersion } from '../lib/opencode-version.js';
@@ -135,6 +136,23 @@ describe('opencode config merge', () => {
     assert.strictEqual(merged.mcp.rune.enabled, true);
     assert.strictEqual(merged.mcp.servers, undefined);
     assert.strictEqual(merged.permissions, undefined);
+  });
+});
+
+describe('sourceCounts', () => {
+  test('counts core skills and packs from a source root', async () => {
+    for (const name of ['alpha', 'beta', 'empty']) {
+      await mkdir(path.join(tmpRoot, 'skills', name), { recursive: true });
+    }
+    await mkdir(path.join(tmpRoot, 'extensions', 'pack'), { recursive: true });
+    await writeFile(path.join(tmpRoot, 'skills', 'alpha', 'SKILL.md'), '# a\n');
+    await writeFile(path.join(tmpRoot, 'skills', 'beta', 'SKILL.md'), '# b\n');
+    await writeFile(path.join(tmpRoot, 'extensions', 'pack', 'PACK.md'), '# p\n');
+    assert.deepStrictEqual(await sourceCounts(tmpRoot), { coreSkillCount: 2, packCount: 1 });
+  });
+
+  test('returns zeros for a missing tree', async () => {
+    assert.deepStrictEqual(await sourceCounts(path.join(tmpRoot, 'nope')), { coreSkillCount: 0, packCount: 0 });
   });
 });
 

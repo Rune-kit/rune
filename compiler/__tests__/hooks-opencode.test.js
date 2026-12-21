@@ -75,6 +75,9 @@ describe('opencode hooks adapter', () => {
     assert.match(plugin.content, /ctx\.tool\.hook\("execute\.before"/);
     assert.match(plugin.content, /--format", "opencode"/);
     assert.match(plugin.content, /const GENTLE = true;/);
+    const agentsMd = plan.files.find((f) => f.path === path.join(tmpRoot, 'AGENTS.md'));
+    assert.ok(agentsMd, 'AGENTS.md planned');
+    assert.match(agentsMd.content, /Rune compiles 67 core skills \+ 14 packs/, 'counts must not default to 0');
   });
 
   test('strict preset bakes GENTLE = false', async () => {

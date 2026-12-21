@@ -517,6 +517,32 @@ export function stripOpencodeConfig(existing, version = 2) {
 // ─── Project instructions ───
 
 /**
+ * Count core skills and extension packs in a Rune source tree. `rune hooks
+ * install` and `rune update` regenerate AGENTS.md without build stats, so the
+ * block must derive its numbers from the source instead of defaulting to 0.
+ * @param {string} runeRoot
+ * @returns {Promise<{coreSkillCount: number, packCount: number}>}
+ */
+export async function sourceCounts(runeRoot) {
+  const count = async (dir, marker) => {
+    try {
+      const entries = await readdir(path.join(runeRoot, dir), { withFileTypes: true });
+      let n = 0;
+      for (const entry of entries) {
+        if (entry.isDirectory() && existsSync(path.join(runeRoot, dir, entry.name, marker))) n++;
+      }
+      return n;
+    } catch {
+      return 0;
+    }
+  };
+  return {
+    coreSkillCount: await count('skills', 'SKILL.md'),
+    packCount: await count('extensions', 'PACK.md'),
+  };
+}
+
+/**
  * The Rune-managed `AGENTS.md` block for OpenCode builds.
  * @param {object} stats - buildAll() stats snapshot
  */
@@ -640,7 +666,10 @@ export async function generateOpenCodeFiles({
     files.push({ path: OPENCODE_CONFIG_PATH, content: `${JSON.stringify(merged, null, 2)}\n` });
   }
 
-  files.push({ path: 'AGENTS.md', content: await mergeAgentsMd(outputRoot, renderAgentsBlock(stats)) });
+  files.push({
+    path: 'AGENTS.md',
+    content: await mergeAgentsMd(outputRoot, renderAgentsBlock({ ...(await sourceCounts(runeRoot)), ...stats })),
+  });
   return files;
 }
 
