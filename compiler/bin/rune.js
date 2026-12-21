@@ -14,7 +14,6 @@
 
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +22,7 @@ import { getAllAnalytics } from '../analytics.js';
 import { BUSINESS_PRICE } from '../commands/console.js';
 import { dispatchHook } from '../commands/hook-dispatch.js';
 import { checkHookDrift, formatHookDriftResult } from '../commands/hooks/drift.js';
-import { installHooks } from '../commands/hooks/install.js';
+import { installHooks, resolveHookTarget } from '../commands/hooks/install.js';
 import { hookStatus } from '../commands/hooks/status.js';
 import { uninstallHooks } from '../commands/hooks/uninstall.js';
 import { formatSetupResult, runSetup } from '../commands/setup.js';
@@ -886,16 +885,17 @@ async function cmdHooks(projectRoot, args, subcommand) {
     log('    install [--preset strict|gentle|off] [--platform <name>|all] [--tier pro|business]');
     log('                                                                   Wire Rune hooks / rules / workflows');
     log(
-      '    uninstall [--platform <name>|all]                              Remove Rune-managed entries (keeps user entries)',
+      '    uninstall [--platform <name>|all] [--global]                   Remove Rune-managed entries (keeps user entries)',
     );
     log(
-      '    status [--platform <name>|all] [--tier pro|business]          Show active preset, wired skills, tier coverage',
+      '    status [--platform <name>|all] [--tier pro|business] [--global] Show active preset, wired skills, tier coverage',
     );
     log('');
     log('  Platforms: claude, codex, cursor, windsurf, antigravity, grok, gemini, opencode (auto-detected if omitted)');
     log('  Tiers: pro, business — requires $RUNE_PRO_ROOT / $RUNE_BUSINESS_ROOT env var or monorepo sibling.');
     log('  Options:');
     log('    --dry    Preview changes without writing');
+    log('    --global Target the user-level config of --platform (default: claude)');
     log('    --tier <name>[,<name>]  Overlay tier manifest(s) — pass multiple tiers comma-separated.');
     log('');
     return;
@@ -904,9 +904,12 @@ async function cmdHooks(projectRoot, args, subcommand) {
   switch (subcommand) {
     case 'install': {
       const tierArg = parseTierFlag(args.tier);
-      // --global writes to ~/.claude/settings.json (covers every Claude Code session)
-      const targetRoot = args.global ? os.homedir() : projectRoot;
-      const platform = args.global ? 'claude' : args.platform;
+      // --global targets the user-level config of the requested platform
+      // (~/.claude/settings.json, ~/.grok/hooks/, …); claude is the default.
+      const { targetRoot, platform } = resolveHookTarget(projectRoot, {
+        global: args.global,
+        platform: args.platform,
+      });
       const result = await installHooks(targetRoot, {
         preset: args.preset,
         dry: args.dry,
@@ -938,7 +941,11 @@ async function cmdHooks(projectRoot, args, subcommand) {
       break;
     }
     case 'uninstall': {
-      const result = await uninstallHooks(projectRoot, { dry: args.dry, platform: args.platform });
+      const { targetRoot, platform } = resolveHookTarget(projectRoot, {
+        global: args.global,
+        platform: args.platform,
+      });
+      const result = await uninstallHooks(targetRoot, { dry: args.dry, platform });
       log('');
       if (result.platforms.length === 0) {
         for (const note of result.notes) logStep('·', note);
@@ -964,7 +971,11 @@ async function cmdHooks(projectRoot, args, subcommand) {
     }
     case 'status': {
       const tierArg = parseTierFlag(args.tier);
-      const result = await hookStatus(projectRoot, RUNE_ROOT, { platform: args.platform, tier: tierArg });
+      const { targetRoot, platform } = resolveHookTarget(projectRoot, {
+        global: args.global,
+        platform: args.platform,
+      });
+      const result = await hookStatus(targetRoot, RUNE_ROOT, { platform, tier: tierArg });
       log('');
       if (result.platforms.length === 0) {
         for (const note of result.notes) logStep('·', note);
