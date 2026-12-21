@@ -1,11 +1,9 @@
 {
-  "version": "2.39.0",
+  "version": "2.39.1",
   "date": "2026-12-21",
-  "summary": "Loop guard in the hook runtime",
+  "summary": "OpenCode AGENTS.md keeps the real skill counts",
   "highlights": [
-    "Loop guard in the hook runtime",
-    "Secret hygiene for .rune/ writes",
-    "rune serve connect --print-config and --write [--global]"
+    "OpenCode AGENTS.md keeps the real skill counts"
   ],
-  "url": "https://rune-kit.github.io/rune/changelog.html#v2-39-0"
+  "url": "https://rune-kit.github.io/rune/changelog.html#v2-39-1"
 }
