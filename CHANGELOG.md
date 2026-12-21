@@ -3,7 +3,7 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.38.0] - 2026-12-21
 
 ### Added
 - **`symbol-hits` PostToolUse hook.** After a Grep tool call or a Bash `grep`/`rg`, it appends the definition enclosing each hit line (`[symbols] … file:start-end symbol <- hit lines`) so the agent reads the right function instead of guessing a window. JS/TS/CJS/MJS only; ranges are recomputed from the file on disk (comments, strings and regex literals masked), and it abstains rather than guessing. Identity is the range plus the qualified name, so overloads of one name stay separate. Caps: 8 lines / 1 200 chars / 20 files / 50 hits / 1.5 s. `SYMBOL_HITS_DISABLE=1` silences it. Registered in the plugin `hooks/hooks.json`; preset wiring is pending.
