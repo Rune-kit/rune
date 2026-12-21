@@ -68,6 +68,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criticalReminder, loadCritical, pathsFromPorcelain, touchedZones } from '../lib/critical-zones.js';
 import { evaluateLoop, pruneLoopState, resetLoopState } from '../lib/loop-guard.js';
+import { scanRuneStateFile } from '../lib/secret-hygiene.js';
 import { runJunkForEvent } from '../lib/junk-match.js';
 import { runIntegrityForEvent } from '../lib/test-integrity.js';
 import {
@@ -251,7 +252,12 @@ function runScriptGate(script, event, cwd) {
 }
 
 function advisoryEnvelope(eventName, text) {
-  return { status: 0, stdout: `${JSON.stringify({ systemMessage: text })}\n`, stderr: '', eventName };
+  return {
+    status: 0,
+    stdout: `${JSON.stringify({ systemMessage: text, hookSpecificOutput: { hookEventName: eventName } })}\n`,
+    stderr: '',
+    eventName,
+  };
 }
 
 /** dependency-doctor: a dependency manifest was edited → remind to sync the lockfile. */
@@ -305,6 +311,33 @@ function loopGuardGate(event, cwd, { skill, gentle = false } = {}) {
     };
   } catch {
     return silent;
+  }
+}
+
+/**
+ * secret-hygiene: a tool just wrote a file under `.rune/` and it may hold a
+ * credential. Reads the written file (path only — never the tool payload) and
+ * reports rule ids + line numbers, never the secret. Advisory by design: the
+ * write already happened, and a hook must not rewrite user state.
+ */
+function secretHygieneGate(event, cwd) {
+  const file = event.tool_input?.file_path;
+  if (!file) return { status: 0, stdout: '', stderr: '' };
+  try {
+    const scan = scanRuneStateFile(String(file), cwd);
+    if (scan.skipped || scan.findings.length === 0) return { status: 0, stdout: '', stderr: '' };
+    const lines = scan.findings
+      .slice(0, 5)
+      .map((f) => `${f.id} at line ${f.line}`)
+      .join(', ');
+    return advisoryEnvelope(
+      'PostToolUse',
+      `[Rune secret-hygiene] possible secret in ${path.relative(cwd, scan.path)}: ${lines}. Redact it before it persists.${
+        scan.truncated ? ' (scan truncated at 2 MB)' : ''
+      }`,
+    );
+  } catch {
+    return { status: 0, stdout: '', stderr: '' };
   }
 }
 
@@ -399,10 +432,14 @@ export function mergeGates(a, b) {
     if (text) messages.push(text);
   }
   const lead = blocks[0] || usable[0] || a || b;
+  // PostToolUse advisories must keep their own event name; a mismatched
+  // envelope is discarded by some runtimes.
+  const envelopeName =
+    chosen.map((g) => parseJson(g.stdout)?.hookSpecificOutput?.hookEventName).find(Boolean) || 'PreToolUse';
   return {
     status: blocks.length ? 2 : 0,
     stdout: messages.length
-      ? `${JSON.stringify({ systemMessage: messages.join('\n'), hookSpecificOutput: { hookEventName: 'PreToolUse' } })}\n`
+      ? `${JSON.stringify({ systemMessage: messages.join('\n'), hookSpecificOutput: { hookEventName: envelopeName } })}\n`
       : lead?.stdout || '',
     stderr: stderrs.join('\n'),
     override: a?.override || b?.override,
@@ -432,7 +469,7 @@ function runGate(skill, event, cwd, opts = {}) {
     );
   }
   if (SKILL_SCRIPTS[skill]) return runScriptGate(SKILL_SCRIPTS[skill], event, cwd);
-  if (skill === 'dependency-doctor') return dependencyGate(event);
+  if (skill === 'dependency-doctor') return mergeGates(dependencyGate(event), secretHygieneGate(event, cwd));
   if (skill === 'completion-gate') return completionGate(event, cwd, opts);
   return { status: 0, stdout: '', stderr: '' };
 }

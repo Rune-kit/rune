@@ -364,6 +364,7 @@ At Load Mode Step 1, after checking `.rune/*.md` existence, also check for `.run
 3. MUST NOT overwrite existing bridge data without merging
 4. (Detach) MUST be idempotent — same sessionId or bundleHash returns existing record, never dispatches twice
 5. (Detach) MUST clean up orphaned pending records (age >24h) on session start
+6. MUST NOT persist secrets, tokens or credentials in `.rune/` bridge files — redact before saving; a post-write hook flags violations by rule id and line
 
 ## Sharp Edges
 

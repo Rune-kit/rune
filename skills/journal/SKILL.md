@@ -237,7 +237,7 @@ Emit the journal update summary to the calling skill.
 
 1. MUST record decisions with rationale — not just "decided to use X"
 2. MUST timestamp all entries
-3. MUST NOT log sensitive data (secrets, tokens, credentials)
+3. MUST NOT log sensitive data (secrets, tokens, credentials) — scan before writing and redact on a hit; the `.rune/` post-write hook flags violations with rule id + line, never the value
 4. MUST work for any workflow — never require rescue-specific fields to be present
 
 ## Sharp Edges

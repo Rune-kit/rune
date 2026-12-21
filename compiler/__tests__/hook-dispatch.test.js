@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
-import { dispatchHook, GATE_LOG_REL, gateOutcome, normalizeEvent, translate } from '../commands/hook-dispatch.js';
+import { dispatchHook, GATE_LOG_REL, gateOutcome, mergeGates, normalizeEvent, translate } from '../commands/hook-dispatch.js';
 
 // Plain (non-git) dir so completion-gate stays quiet in the contract tests.
 const QUIET_CWD = mkdtempSync(path.join(os.tmpdir(), 'rune-dispatch-'));
@@ -143,6 +143,44 @@ describe('dispatchHook', () => {
       assert.strictEqual(await dispatchHook(['preflight'], io), 0);
       assert.doesNotMatch(io.getErr(), /loop-guard/);
     }
+  });
+
+  test('secret hygiene flags a secret written under .rune and stays quiet elsewhere', async () => {
+    const cwd = mkdtempSync(path.join(os.tmpdir(), 'rune-secret-hook-'));
+    mkdirSync(path.join(cwd, '.rune'), { recursive: true });
+    const inside = path.join(cwd, '.rune', 'memory.md');
+    writeFileSync(inside, `token: ghp_${'a'.repeat(36)}\n`);
+    const io = makeIO({
+      stdinData: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: inside } }),
+      cwd,
+    });
+    assert.strictEqual(await dispatchHook(['dependency-doctor'], io), 0);
+    assert.match(io.getOut(), /secret-hygiene/);
+    assert.match(io.getOut(), /github-token at line 1/);
+    assert.doesNotMatch(io.getOut(), /ghp_/);
+    assert.strictEqual(JSON.parse(io.getOut()).hookSpecificOutput.hookEventName, 'PostToolUse');
+
+    const outside = path.join(cwd, 'docs', 'note.md');
+    mkdirSync(path.dirname(outside), { recursive: true });
+    writeFileSync(outside, `token: ghp_${'a'.repeat(36)}\n`);
+    const quiet = makeIO({
+      stdinData: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: outside } }),
+      cwd,
+    });
+    await dispatchHook(['dependency-doctor'], quiet);
+    assert.doesNotMatch(quiet.getOut(), /secret-hygiene/);
+  });
+
+  test('mergeGates keeps the lead envelope event name', () => {
+    const merged = mergeGates(
+      {
+        status: 0,
+        stdout: `${JSON.stringify({ systemMessage: 'a', hookSpecificOutput: { hookEventName: 'PostToolUse' } })}\n`,
+        stderr: '',
+      },
+      { status: 0, stdout: `${JSON.stringify({ systemMessage: 'b' })}\n`, stderr: '' },
+    );
+    assert.strictEqual(JSON.parse(merged.stdout).hookSpecificOutput.hookEventName, 'PostToolUse');
   });
 
   // Cursor: invalid JSON from a permission hook blocks the action (cursor.com/docs/hooks)
