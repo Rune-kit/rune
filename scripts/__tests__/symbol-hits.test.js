@@ -1,7 +1,7 @@
 // Tests for symbol-hits: phase slice (generated for the phase commit).
 
 import assert from 'node:assert';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +10,7 @@ import { after, describe, test } from 'node:test';
 const require = createRequire(import.meta.url);
 const { resolveInsideProject } = require('../../hooks/lib/project-path.cjs');
 const { isSearchTool, toolResponseText, parseHitLines, parseSearchHits } = require('../../hooks/lib/search-hits.cjs');
+const { maskSource, buildOutline, resolveEnclosing, createOutlineCache } = require('../../hooks/lib/symbol-outline.cjs');
 
 const tmpDirs = [];
 function tmpDir() {
@@ -355,5 +356,188 @@ describe('fixtures: real host shapes', () => {
       tool_response_truncated: true,
     };
     assert.strictEqual(parseSearchHits(e, { projectRoot: root }), null);
+  });
+});
+describe('maskSource', () => {
+  test('blanks strings and comments while keeping length and newlines', () => {
+    const src = "const a = '}'; // {\nconst b = `{`;\n";
+    const masked = maskSource(src);
+    assert.strictEqual(masked.length, src.length);
+    assert.strictEqual((masked.match(/\n/g) || []).length, (src.match(/\n/g) || []).length);
+    assert.ok(!masked.includes('}'), masked);
+    assert.ok(!masked.includes('{'), masked);
+    assert.ok(masked.includes('const a ='), masked);
+  });
+
+  test('blanks a block comment across lines', () => {
+    const src = '/* {\n } */\nfunction f() {}';
+    const masked = maskSource(src);
+    assert.strictEqual(masked.length, src.length);
+    assert.strictEqual(masked.split('\n').length, src.split('\n').length);
+    assert.strictEqual(masked.split('\n')[0].trim(), '');
+  });
+
+  test('blanks a regex literal but keeps division', () => {
+    const masked = maskSource('const r = /\\{/; const d = a / b;');
+    assert.ok(!masked.includes('{'), masked);
+    assert.ok(masked.includes('a / b'), masked);
+  });
+});
+describe('buildOutline', () => {
+  test('nested functions get exact ranges and a parent link', () => {
+    const src = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
+    const outline = buildOutline(src);
+    const outer = outline.find((d) => d.name === 'outer');
+    const inner = outline.find((d) => d.name === 'inner');
+    assert.deepStrictEqual([outer.start, outer.end], [1, 5]);
+    assert.deepStrictEqual([inner.start, inner.end], [2, 4]);
+    assert.strictEqual(outline[inner.parent].name, 'outer');
+  });
+
+  test('class and method nest', () => {
+    const src = ['class Foo {', '  bar() {', '    const x = 1;', '  }', '}'].join('\n');
+    const outline = buildOutline(src);
+    const bar = outline.find((d) => d.name === 'bar');
+    assert.deepStrictEqual([bar.start, bar.end], [2, 4]);
+    assert.strictEqual(outline[bar.parent].name, 'Foo');
+  });
+
+  test('arrow functions and class-field arrows', () => {
+    const src = [
+      'const f = (x) => {',
+      '  return x;',
+      '};',
+      'class A {',
+      '  handler = () => {',
+      '    return 1;',
+      '  };',
+      '}',
+    ].join('\n');
+    const outline = buildOutline(src);
+    const f = outline.find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 3]);
+    const handler = outline.find((d) => d.name === 'handler');
+    assert.deepStrictEqual([handler.start, handler.end], [5, 7]);
+    assert.strictEqual(outline[handler.parent].name, 'A');
+  });
+
+  test('template literals and braces in comments do not close a function early', () => {
+    const src = ['function t() {', '  const s = `{ not a brace`;', '  // }', '  return s;', '}'].join('\n');
+    const t = buildOutline(src).find((d) => d.name === 't');
+    assert.deepStrictEqual([t.start, t.end], [1, 5]);
+  });
+
+  test('a TS method with a return type is a definition', () => {
+    const src = ['class Z {', '  async find(n: string): Promise<string | null> {', '    return n;', '  }', '}'].join(
+      '\n',
+    );
+    const find = buildOutline(src).find((d) => d.name === 'find');
+    assert.deepStrictEqual([find.start, find.end], [2, 4]);
+  });
+
+  test('a getter and a setter of the same name stay two identities', () => {
+    const src = [
+      'class Z {',
+      '  get count(): number {',
+      '    return 1;',
+      '  }',
+      '  set count(n: number) {',
+      '  }',
+      '}',
+    ].join('\n');
+    const counts = buildOutline(src).filter((d) => d.name === 'count');
+    assert.strictEqual(counts.length, 2);
+    assert.deepStrictEqual(
+      counts.map((d) => `${d.start}-${d.end}`),
+      ['2-4', '5-6'],
+    );
+  });
+
+  test('a blank line before a method does not shift its start', () => {
+    const src = ['class A {', '  foo() {', '  }', '', '  bar() {', '  }', '}'].join('\n');
+    const bar = buildOutline(src).find((d) => d.name === 'bar');
+    assert.deepStrictEqual([bar.start, bar.end], [5, 6]);
+  });
+
+  test('three overloads of the same name stay three identities', () => {
+    const src = [
+      'function getPet(id) { return id; }',
+      'function getPet(name) { return name; }',
+      'function getPet(a, b) { return a + b; }',
+    ].join('\n');
+    const pets = buildOutline(src).filter((d) => d.name === 'getPet');
+    assert.strictEqual(pets.length, 3);
+    assert.strictEqual(new Set(pets.map((d) => d.start)).size, 3);
+  });
+
+  test('a TS overload signature is not a definition', () => {
+    const src = [
+      'function f(a: string): void;',
+      'function f(a: number): void;',
+      'function f(a: any) { return a; }',
+    ].join('\n');
+    const fs = buildOutline(src).filter((d) => d.name === 'f');
+    assert.strictEqual(fs.length, 1);
+    assert.deepStrictEqual([fs[0].start, fs[0].end], [3, 3]);
+  });
+});
+describe('resolveEnclosing', () => {
+  test('innermost wins and is qualified', () => {
+    const src = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
+    const got = resolveEnclosing(buildOutline(src), 3);
+    assert.strictEqual(got.qualified, 'outer::inner');
+    assert.deepStrictEqual([got.start, got.end], [2, 4]);
+  });
+
+  test('a line between definitions resolves to nothing', () => {
+    const src = ['function a() {', '}', 'const x = 1;', 'function b() {', '}'].join('\n');
+    assert.strictEqual(resolveEnclosing(buildOutline(src), 3), null);
+  });
+
+  test('equal-depth overlapping ranges abstain', () => {
+    const outline = [
+      { name: 'a', kind: 'function', start: 1, end: 10, parent: null },
+      { name: 'b', kind: 'function', start: 5, end: 15, parent: null },
+    ];
+    assert.strictEqual(resolveEnclosing(outline, 7), null);
+  });
+
+  test('a hit on a module-level import is null', () => {
+    const outline = buildOutline("import x from 'y';\nfunction f() {}\n");
+    assert.strictEqual(resolveEnclosing(outline, 1), null);
+  });
+});
+describe('outline cache', () => {
+  test('caches by mtime+size and reparses after a change', () => {
+    const root = project({ 'src/a.js': 'function a() {\n  return 1;\n}\n' });
+    const file = path.join(root, 'src', 'a.js');
+    const cache = createOutlineCache({ projectRoot: root });
+    const first = cache.get(file);
+    assert.strictEqual(first.length, 1);
+    assert.strictEqual(cache.get(file), first);
+
+    writeFileSync(file, 'function a() {\n}\nfunction b() {\n}\n');
+    utimesSync(file, new Date(), new Date(Date.now() + 5000));
+    const second = cache.get(file);
+    assert.notStrictEqual(second, first);
+    assert.strictEqual(second.length, 2);
+  });
+
+  test('rejects outside, missing, oversized and minified files', () => {
+    const root = project({
+      'big.js': 'const a = 1;\n'.repeat(90_000),
+      'min.js': `const a = ${'x'.repeat(6000)};\n`,
+      'a.py': 'def foo():\n    pass\n',
+      'notes.md': '# function fake() {\n',
+    });
+    const outside = path.join(tmpDir(), 'o.js');
+    writeFileSync(outside, 'function o() {}\n');
+    const cache = createOutlineCache({ projectRoot: root });
+    assert.strictEqual(cache.get(outside), null);
+    assert.strictEqual(cache.get(path.join(root, 'nope.js')), null);
+    assert.strictEqual(cache.get(path.join(root, 'big.js')), null);
+    assert.strictEqual(cache.get(path.join(root, 'min.js')), null);
+    assert.strictEqual(cache.get(path.join(root, 'a.py')), null, 'non-JS/TS extension must be ignored');
+    assert.strictEqual(cache.get(path.join(root, 'notes.md')), null, 'markdown must be ignored');
   });
 });
