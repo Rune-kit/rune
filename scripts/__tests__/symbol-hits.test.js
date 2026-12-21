@@ -1,8 +1,21 @@
-// Tests for symbol-hits: phase slice (generated for the phase commit).
+// Tests for symbol-hits (phases 1-4): hit parser, project path guard, scope
+// resolver, orchestrator, hook entry and gold set.
+// The hook never owns the tool output, so "passthrough" here means "emit nothing",
+// and every malformed/truncated/out-of-project input must resolve to no hit.
 
 import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +25,12 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { resolveInsideProject } = require('../../hooks/lib/project-path.cjs');
 const { isSearchTool, toolResponseText, parseHitLines, parseSearchHits } = require('../../hooks/lib/search-hits.cjs');
-const { maskSource, buildOutline, resolveEnclosing, createOutlineCache } = require('../../hooks/lib/symbol-outline.cjs');
+const {
+  maskSource,
+  buildOutline,
+  resolveEnclosing,
+  createOutlineCache,
+} = require('../../hooks/lib/symbol-outline.cjs');
 const { annotate, formatBlock } = require('../../hooks/lib/symbol-hits.cjs');
 
 const tmpDirs = [];
@@ -114,6 +132,7 @@ describe('project-path', () => {
     assert.strictEqual(resolveInsideProject('link/secret.js', root), null);
   });
 });
+
 describe('isSearchTool', () => {
   test('Grep tool and shell commands with rg/grep are searches', () => {
     assert.strictEqual(isSearchTool('Grep', { pattern: 'x' }), true);
@@ -126,6 +145,7 @@ describe('isSearchTool', () => {
     assert.strictEqual(isSearchTool('', {}), false);
   });
 });
+
 describe('response text', () => {
   test('string response is the text', () => {
     assert.deepStrictEqual(toolResponseText('a:1:x'), { text: 'a:1:x', truncated: false });
@@ -164,6 +184,7 @@ describe('response text', () => {
     assert.strictEqual(toolResponseText(null), null);
   });
 });
+
 describe('line records', () => {
   const root = project({ 'src/a.js': 'x\n'.repeat(20), 'src/b.js': 'y\n'.repeat(20) });
 
@@ -225,6 +246,7 @@ describe('line records', () => {
     assert.deepStrictEqual(parseHitLines('src/a.js', { projectRoot: root }), []);
   });
 });
+
 describe('heading blocks', () => {
   const root = project({ 'src/a.js': 'x\n'.repeat(20) });
 
@@ -246,6 +268,7 @@ describe('heading blocks', () => {
     ]);
   });
 });
+
 describe('dedupe and caps', () => {
   const root = project({ 'src/a.js': 'x\n'.repeat(200) });
 
@@ -258,6 +281,7 @@ describe('dedupe and caps', () => {
     assert.strictEqual(parseHitLines(text, { projectRoot: root }).length, 50);
   });
 });
+
 describe('parseSearchHits', () => {
   const root = project({ 'src/a.js': 'x\n'.repeat(20) });
   const event = (over = {}) => ({
@@ -319,6 +343,7 @@ describe('parseSearchHits', () => {
     assert.strictEqual(parseSearchHits(event({ tool_response: { stdout: '' } }), { projectRoot: root }), null);
   });
 });
+
 describe('fixtures: real host shapes', () => {
   const root = project({ 'src/a.js': 'x\n'.repeat(20) });
   const abs = fwd(path.join(root, 'src/a.js'));
@@ -361,6 +386,7 @@ describe('fixtures: real host shapes', () => {
     assert.strictEqual(parseSearchHits(e, { projectRoot: root }), null);
   });
 });
+
 describe('maskSource', () => {
   test('blanks strings and comments while keeping length and newlines', () => {
     const src = "const a = '}'; // {\nconst b = `{`;\n";
@@ -386,6 +412,7 @@ describe('maskSource', () => {
     assert.ok(masked.includes('a / b'), masked);
   });
 });
+
 describe('buildOutline', () => {
   test('nested functions get exact ranges and a parent link', () => {
     const src = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
@@ -484,6 +511,7 @@ describe('buildOutline', () => {
     assert.deepStrictEqual([fs[0].start, fs[0].end], [3, 3]);
   });
 });
+
 describe('resolveEnclosing', () => {
   test('innermost wins and is qualified', () => {
     const src = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
@@ -510,6 +538,7 @@ describe('resolveEnclosing', () => {
     assert.strictEqual(resolveEnclosing(outline, 1), null);
   });
 });
+
 describe('outline cache', () => {
   test('caches by mtime+size and reparses after a change', () => {
     const root = project({ 'src/a.js': 'function a() {\n  return 1;\n}\n' });
@@ -544,6 +573,7 @@ describe('outline cache', () => {
     assert.strictEqual(cache.get(path.join(root, 'notes.md')), null, 'markdown must be ignored');
   });
 });
+
 describe('formatBlock', () => {
   const entry = (i, over = {}) => ({ file: `src/f${i}.js`, start: 10, end: 20, name: `fn${i}`, hits: [12], ...over });
 
@@ -574,6 +604,7 @@ describe('formatBlock', () => {
     assert.strictEqual(formatBlock([]), null);
   });
 });
+
 describe('annotate', () => {
   const nested = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
 
@@ -617,6 +648,7 @@ describe('annotate', () => {
     assert.ok(!text.includes('src/b.js'), text);
   });
 });
+
 describe('hook entry', () => {
   const HOOK_ENTRY = path.join(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -689,5 +721,156 @@ describe('hook entry', () => {
       assert.strictEqual(r.code, 0, JSON.stringify(c));
       assert.strictEqual(r.out, '', JSON.stringify(c));
     }
+  });
+});
+
+describe('gold set', () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'symbol-hits');
+  const manifest = JSON.parse(readFileSync(path.join(dir, 'cases.json'), 'utf-8'));
+
+  const root = project();
+  for (const f of manifest.files) {
+    const abs = path.join(root, f.path);
+    mkdirSync(path.dirname(abs), { recursive: true });
+    writeFileSync(abs, readFileSync(path.join(dir, f.fixture), 'utf-8'));
+  }
+
+  const same = (a, b) =>
+    a === null && b === null ? true : Boolean(a && b && a.start === b.start && a.end === b.end && a.name === b.name);
+
+  const results = manifest.cases.map((c) => {
+    const event = {
+      tool_name: 'Bash',
+      tool_input: { command: 'rg x' },
+      tool_response: { stdout: `${c.file}:${c.line}:x` },
+    };
+    const text = annotate(event, { projectRoot: root });
+    let got = null;
+    const candidates = text ? text.split('\n').filter((l) => l.startsWith(`${c.file}:`)) : [];
+    const line = candidates.find((l) => new RegExp(`<- (?:[\\d,]+,)?${c.line}(?:,|$)`).test(l));
+    const m = line ? /^(.+?):(\d+)-(\d+) (\S+) <-/.exec(line) : null;
+    if (m) got = { start: Number(m[2]), end: Number(m[3]), name: m[4] };
+    return { ...c, got };
+  });
+
+  test('gold set is large enough and covers JS and TS', () => {
+    assert.ok(manifest.cases.length >= 40, `only ${manifest.cases.length} cases`);
+    assert.ok(manifest.cases.filter((c) => c.expect === null).length >= 5, 'needs abstain cases');
+    assert.ok(
+      manifest.files.some((f) => f.path.endsWith('.ts')),
+      'needs a TS fixture',
+    );
+  });
+
+  test('precision on emitted labels >= 0.95 and annotation rate >= 0.70', () => {
+    const emitted = results.filter((r) => r.got !== null);
+    const wrong = emitted.filter((r) => !same(r.got, r.expect));
+    const positives = results.filter((r) => r.expect !== null);
+    const annotated = positives.filter((r) => same(r.got, r.expect));
+    const precision = emitted.length ? (emitted.length - wrong.length) / emitted.length : 0;
+    const rate = positives.length ? annotated.length / positives.length : 0;
+
+    assert.ok(
+      precision >= 0.95,
+      `precision ${precision.toFixed(3)}; wrong: ${JSON.stringify(wrong.map((r) => ({ file: r.file, line: r.line, expect: r.expect, got: r.got })))}`,
+    );
+    assert.ok(rate >= 0.7, `annotation rate ${rate.toFixed(3)} (${annotated.length}/${positives.length})`);
+  });
+});
+
+describe('regressions from review', () => {
+  test('masker survives nested template literals', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the nested template IS the fixture
+    const src = ['function f() {', '  const s = `a ${ `b ${x}` } c`;', '  return s;', '}'].join('\n');
+    const f = buildOutline(src).find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 4]);
+  });
+
+  test('masker keeps a regex after ) and does not read </tag> as a regex', () => {
+    const withRegex = ['function f() {', '  if (x) /}/.test(s);', '  return 1;', '}'].join('\n');
+    const f = buildOutline(withRegex).find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 4]);
+
+    const withJsx = ['function C() {', '  return <div>{x}</div>;', '}'].join('\n');
+    const c = buildOutline(withJsx).find((d) => d.name === 'C');
+    assert.deepStrictEqual([c.start, c.end], [1, 3]);
+  });
+
+  test('masker handles escaped quotes', () => {
+    const src = ['function f() {', "  const s = 'it\\'s { still a string';", '}'].join('\n');
+    const f = buildOutline(src).find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 3]);
+  });
+
+  test('a TS return-type object is not the body', () => {
+    const src = ['function f(): { x: number } {', '  return { x: 1 };', '}'].join('\n');
+    const f = buildOutline(src).find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 3]);
+  });
+
+  test('a Promise<{...}> return type is not the body', () => {
+    const src = ['class Z {', '  async find(): Promise<{ id: string }> {', '    return null;', '  }', '}'].join('\n');
+    const find = buildOutline(src).find((d) => d.name === 'find');
+    assert.deepStrictEqual([find.start, find.end], [2, 4]);
+  });
+
+  test('an ASI expression arrow does not swallow the next block', () => {
+    const src = ['const f = (x) => x + 1', 'if (cond) {', '}'].join('\n');
+    const f = buildOutline(src).find((d) => d.name === 'f');
+    assert.deepStrictEqual([f.start, f.end], [1, 1]);
+  });
+
+  test('generic functions and typed arrows are definitions', () => {
+    const src = [
+      'function f<T>(x: T) {',
+      '  return x;',
+      '}',
+      'const h = (x: number): string => {',
+      '  return String(x);',
+      '};',
+    ].join('\n');
+    const outline = buildOutline(src);
+    const f = outline.find((d) => d.name === 'f');
+    const h = outline.find((d) => d.name === 'h');
+    assert.deepStrictEqual([f.start, f.end], [1, 3]);
+    assert.deepStrictEqual([h.start, h.end], [4, 6]);
+  });
+
+  test('a hit inside a class but outside every method resolves to the class', () => {
+    const outline = buildOutline(['class C {', '  x = 1;', '}'].join('\n'));
+    assert.strictEqual(resolveEnclosing(outline, 2).qualified, 'C');
+  });
+
+  test('identical ranges abstain instead of picking one', () => {
+    const outline = [
+      { name: 'a', kind: 'function', start: 1, end: 5, parent: null },
+      { name: 'b', kind: 'function', start: 1, end: 5, parent: null },
+    ];
+    assert.strictEqual(resolveEnclosing(outline, 3), null);
+  });
+
+  test('hits in one symbol are grouped on one line', () => {
+    const root = project({ 'src/a.js': 'function a() {\n  return 1;\n}\n' });
+    const event = {
+      tool_name: 'Bash',
+      tool_input: { command: 'rg x' },
+      tool_response: { stdout: 'src/a.js:2:x\nsrc/a.js:3:y' },
+    };
+    const text = annotate(event, { projectRoot: root });
+    assert.strictEqual(text.split('\n').filter((l) => /^src\/.+ <- /.test(l)).length, 1);
+    assert.match(text, /<- 2,3/);
+  });
+
+  test('a same-size edit with a restored mtime is not served from cache', () => {
+    const root = project({ 'src/a.js': 'function a() {\n}\n' });
+    const file = path.join(root, 'src', 'a.js');
+    const cache = createOutlineCache({ projectRoot: root });
+    const first = cache.get(file);
+    const { mtime } = statSync(file);
+    writeFileSync(file, 'function b() {\n}\n'); // same size
+    utimesSync(file, mtime, mtime); // pretend mtime did not change
+    const second = cache.get(file);
+    assert.notStrictEqual(second, first);
+    assert.strictEqual(second[0].name, 'b');
   });
 });

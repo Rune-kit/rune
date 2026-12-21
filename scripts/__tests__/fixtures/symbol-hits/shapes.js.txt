@@ -1,0 +1,20 @@
+// module level comment with {
+const topLevel = 1;
+
+function outer(a) {
+  function inner(b) {
+    if (b) {
+      return b;
+    }
+    return a;
+  }
+  const arrow = (x) => {
+    return x + 1;
+  };
+  const obj = {
+    nested: () => {
+      return 1;
+    },
+  };
+  return inner(arrow(obj));
+}

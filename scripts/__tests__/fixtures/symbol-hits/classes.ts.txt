@@ -1,0 +1,20 @@
+export class Zoo {
+  private pets: string[] = [];
+
+  async find(name: string): Promise<string | null> {
+    const hit = this.pets.find((p) => p === name);
+    return hit ?? null;
+  }
+
+  get count(): number {
+    return this.pets.length;
+  }
+
+  set count(n: number) {
+    this.pets.length = n;
+  }
+
+  handler = () => {
+    return this.pets;
+  };
+}

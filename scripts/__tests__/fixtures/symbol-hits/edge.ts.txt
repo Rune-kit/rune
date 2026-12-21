@@ -1,0 +1,15 @@
+interface Shape {
+  area(): number;
+}
+
+export function makeShape(kind: string): Shape {
+  return {
+    area() {
+      return 1;
+    },
+  };
+}
+
+const anon = function () {
+  return 2;
+};

@@ -1,0 +1,13 @@
+const template = `{ not code }`;
+const str = 'function fake() {';
+// function commented() {
+export default function real() {
+  const re = /\{/;
+  return re;
+}
+const multiline = (
+  a,
+  b,
+) => {
+  return a + b;
+};
