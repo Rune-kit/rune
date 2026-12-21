@@ -1,16 +1,19 @@
 // Tests for symbol-hits: phase slice (generated for the phase commit).
 
 import assert from 'node:assert';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { resolveInsideProject } = require('../../hooks/lib/project-path.cjs');
 const { isSearchTool, toolResponseText, parseHitLines, parseSearchHits } = require('../../hooks/lib/search-hits.cjs');
 const { maskSource, buildOutline, resolveEnclosing, createOutlineCache } = require('../../hooks/lib/symbol-outline.cjs');
+const { annotate, formatBlock } = require('../../hooks/lib/symbol-hits.cjs');
 
 const tmpDirs = [];
 function tmpDir() {
@@ -539,5 +542,152 @@ describe('outline cache', () => {
     assert.strictEqual(cache.get(path.join(root, 'min.js')), null);
     assert.strictEqual(cache.get(path.join(root, 'a.py')), null, 'non-JS/TS extension must be ignored');
     assert.strictEqual(cache.get(path.join(root, 'notes.md')), null, 'markdown must be ignored');
+  });
+});
+describe('formatBlock', () => {
+  const entry = (i, over = {}) => ({ file: `src/f${i}.js`, start: 10, end: 20, name: `fn${i}`, hits: [12], ...over });
+
+  test('formats a header and one line per symbol', () => {
+    const lines = formatBlock([entry(1), entry(2)]).split('\n');
+    assert.match(lines[0], /^\[symbols\] definitions enclosing/);
+    assert.strictEqual(lines[1], 'src/f1.js:10-20 fn1 <- 12');
+    assert.strictEqual(lines[2], 'src/f2.js:10-20 fn2 <- 12');
+  });
+
+  test('caps lines and appends a more marker', () => {
+    const lines = formatBlock(Array.from({ length: 12 }, (_, i) => entry(i))).split('\n');
+    assert.strictEqual(lines.length, 1 + 8 + 1);
+    assert.match(lines.at(-1), /… \+4 more/);
+  });
+
+  test('caps characters', () => {
+    const text = formatBlock([entry(1, { name: 'x'.repeat(3000) })], { maxChars: 100 });
+    assert.ok(text.length <= 100, String(text.length));
+  });
+
+  test('caps the hit list', () => {
+    const text = formatBlock([entry(1, { hits: Array.from({ length: 14 }, (_, i) => i + 1) })]);
+    assert.match(text, /<- 1,2,3,4,5,6,7,8,9,10,\+4/);
+  });
+
+  test('empty → null', () => {
+    assert.strictEqual(formatBlock([]), null);
+  });
+});
+describe('annotate', () => {
+  const nested = ['function outer() {', '  function inner() {', '    return 1;', '  }', '}'].join('\n');
+
+  test('annotates grep hits with their enclosing symbols', () => {
+    const root = project({ 'src/a.js': nested });
+    const event = {
+      tool_name: 'Bash',
+      tool_input: { command: 'rg foo src' },
+      tool_response: { stdout: 'src/a.js:3:foo' },
+    };
+    const text = annotate(event, { projectRoot: root });
+    assert.match(text, /^\[symbols\]/);
+    assert.match(text, /src\/a\.js:2-4 outer::inner <- 3/);
+  });
+
+  test('no hits, truncated payload and outside paths → null', () => {
+    const root = project({ 'src/a.js': nested });
+    const base = { tool_name: 'Bash', tool_input: { command: 'rg foo src' } };
+    assert.strictEqual(annotate({ ...base, tool_response: { stdout: '' } }, { projectRoot: root }), null);
+    assert.strictEqual(
+      annotate({ ...base, tool_response: 'src/a.js:3:x', tool_response_truncated: true }, { projectRoot: root }),
+      null,
+    );
+    const outside = path.join(tmpDir(), 'o.js');
+    writeFileSync(outside, nested);
+    assert.strictEqual(annotate({ ...base, tool_response: { stdout: `${outside}:3:x` } }, { projectRoot: root }), null);
+  });
+
+  test('deadline stops new files but keeps what already resolved', () => {
+    const root = project({ 'src/a.js': 'function a() {\n}\n', 'src/b.js': 'function b() {\n}\n' });
+    const times = [0, 0, 10_000];
+    let i = 0;
+    const now = () => times[Math.min(i++, times.length - 1)];
+    const event = {
+      tool_name: 'Bash',
+      tool_input: { command: 'rg x' },
+      tool_response: { stdout: 'src/a.js:1:x\nsrc/b.js:1:x' },
+    };
+    const text = annotate(event, { projectRoot: root, now });
+    assert.match(text, /src\/a\.js:1-2 a <- 1/);
+    assert.ok(!text.includes('src/b.js'), text);
+  });
+});
+describe('hook entry', () => {
+  const HOOK_ENTRY = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    '..',
+    'hooks',
+    'symbol-hits',
+    'index.cjs',
+  );
+
+  function runEntry({ stdin = '', cwd, env = {} }) {
+    const res = spawnSync(process.execPath, [HOOK_ENTRY], {
+      input: stdin,
+      cwd,
+      env: { ...process.env, ...env },
+      encoding: 'utf-8',
+      timeout: 30_000,
+    });
+    return { code: res.status, out: res.stdout.trim(), err: res.stderr };
+  }
+
+  const event = () => ({
+    hook_event_name: 'PostToolUse',
+    tool_name: 'Bash',
+    tool_input: { command: 'rg foo src' },
+    tool_response: { stdout: 'src/a.js:2:foo' },
+  });
+
+  test('emits exactly one envelope line', () => {
+    const root = project({ 'src/a.js': 'function a() {\n  return 1;\n}\n' });
+    const r = runEntry({ stdin: JSON.stringify(event()), cwd: root });
+    assert.strictEqual(r.code, 0);
+    const lines = r.out.split('\n');
+    assert.strictEqual(lines.length, 1);
+    const parsed = JSON.parse(lines[0]);
+    assert.strictEqual(parsed.hookSpecificOutput.hookEventName, 'PostToolUse');
+    assert.match(parsed.hookSpecificOutput.additionalContext, /src\/a\.js:1-3 a <- 2/);
+    assert.strictEqual(r.err, '', 'the hook must never write to stderr');
+  });
+
+  test('caps the annotation at 8 symbol lines', () => {
+    const src = Array.from({ length: 12 }, (_, i) => `function f${i}() {\n}\n`).join('');
+    const root = project({ 'src/a.js': src });
+    const stdout = Array.from({ length: 12 }, (_, i) => `src/a.js:${i * 2 + 1}:x`).join('\n');
+    const r = runEntry({
+      stdin: JSON.stringify({
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Bash',
+        tool_input: { command: 'rg x' },
+        tool_response: { stdout },
+      }),
+      cwd: root,
+    });
+    const lines = JSON.parse(r.out).hookSpecificOutput.additionalContext.split('\n');
+    assert.strictEqual(lines.length, 1 + 8 + 1);
+    assert.match(lines.at(-1), /… \+4 more/);
+  });
+
+  test('disabled, malformed, wrong event, truncated and no-symbol paths stay silent', () => {
+    const root = project({ 'src/a.js': 'function a() {\n}\n' });
+    const cases = [
+      { stdin: JSON.stringify(event()), env: { SYMBOL_HITS_DISABLE: '1' } },
+      { stdin: 'not json' },
+      { stdin: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash' }) },
+      { stdin: JSON.stringify({ ...event(), tool_response_truncated: true }) },
+      { stdin: JSON.stringify({ ...event(), tool_response: { stdout: 'src/a.js:1:x' } }), cwd: project({}) },
+    ];
+    for (const c of cases) {
+      const r = runEntry({ cwd: root, ...c });
+      assert.strictEqual(r.code, 0, JSON.stringify(c));
+      assert.strictEqual(r.out, '', JSON.stringify(c));
+    }
   });
 });
