@@ -26,18 +26,18 @@ Any modification is BLOCK under `strict`, WARN under `gentle`.
 
 ## Override (auditable)
 
-If a test change is intentional (safeguard re-baseline, a human approved a new expected value):
+If a test change is intentional (safeguard re-baseline, a human approved a new expected value), the override must be evidence-bound: it carries the `[subject: <64 hex> epoch: <n>]` marker from the block message. A bare reason is ignored.
 
 ```
 # environment, for a single hook invocation
-RUNE_TEST_CHANGE_APPROVED="<reason>"
+RUNE_TEST_CHANGE_APPROVED="<reason> [subject: <64-hex> epoch: 0]"
 
 # or a git commit trailer
 git commit -m "test(char): rebase billing characterization" \
-  -m "Test-Change-Approved: safeguard rebase after approved behavior change"
+  -m "Test-Change-Approved: safeguard rebase after approved behavior change [subject: <64-hex> epoch: 0]"
 ```
 
-The reason must be at least three characters. The hook logs `outcome: overridden` plus the reason to `.rune/metrics/gate-outcomes.jsonl`. An override without a reason is ignored.
+The subject binds the approval to the exact diff (a different change cannot reuse it); the epoch makes it revocable with `rune verify --revoke-approvals`. The hook logs `outcome: overridden` plus the reason to `.rune/metrics/gate-outcomes.jsonl`.
 
 ## Agent rules
 

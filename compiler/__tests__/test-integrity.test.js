@@ -7,6 +7,7 @@ import { PassThrough } from 'node:stream';
 import { describe, test } from 'node:test';
 import { dispatchHook, GATE_LOG_REL, mergeGates } from '../commands/hook-dispatch.js';
 import { runVerify } from '../commands/verify.js';
+import { approvalLine, readEpoch } from '../lib/approvals.js';
 import {
   analyzeDiffs,
   analyzeFileDiff,
@@ -314,11 +315,15 @@ describe('overrides and trailers', () => {
     assert.strictEqual(parseTrailerReason(msg), 'reviewed by nam');
   });
 
-  test('env override requires a real reason', () => {
+  test('env override needs evidence bound to the change', () => {
+    const subject = 'a'.repeat(64);
     assert.strictEqual(resolveOverride({ env: { [OVERRIDE_ENV]: 'ok' } }), null); // too short
-    const o = resolveOverride({ env: { [OVERRIDE_ENV]: 'safeguard rebase' } });
+    assert.strictEqual(resolveOverride({ env: { [OVERRIDE_ENV]: 'safeguard rebase' }, subject, epoch: 0 }), null);
+    const bound = approvalLine({ reason: 'safeguard rebase', subject, epoch: 0 });
+    const o = resolveOverride({ env: { [OVERRIDE_ENV]: bound }, subject, epoch: 0 });
     assert.strictEqual(o.source, 'env');
     assert.strictEqual(o.reason, 'safeguard rebase');
+    assert.strictEqual(resolveOverride({ env: { [OVERRIDE_ENV]: bound }, subject, epoch: 1 }), null);
   });
 });
 
@@ -341,22 +346,26 @@ describe('runIntegrityForEvent (preflight / sentinel)', () => {
     assert.match(gate.stderr, /Fix the CODE, not the TESTS/);
   });
 
-  test('env override turns a block into an advisory and records the reason', () => {
+  test('a bound env override turns a block into an advisory and records the reason', () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'rune-ti-ov-'));
     writeFileSync(path.join(dir, 'pay.test.ts'), JS_BEFORE);
+    const event = {
+      tool_name: 'Write',
+      tool_input: {
+        file_path: path.join(dir, 'pay.test.ts'),
+        content: jsAfter(`  expect(result.status).toEqual('confirmed');\n`),
+      },
+    };
+    const blocked = runIntegrityForEvent(event, dir);
+    assert.strictEqual(blocked.status, 2, blocked.stderr || blocked.error);
+    const hint = blocked.stderr
+      .match(new RegExp(`${OVERRIDE_ENV}="([^"]+)"`))[1]
+      .replace('<reason>', 'reviewed by nam after safeguard rebase');
+
     const prev = process.env[OVERRIDE_ENV];
-    process.env[OVERRIDE_ENV] = 'reviewed by nam after safeguard rebase';
+    process.env[OVERRIDE_ENV] = hint;
     try {
-      const gate = runIntegrityForEvent(
-        {
-          tool_name: 'Write',
-          tool_input: {
-            file_path: path.join(dir, 'pay.test.ts'),
-            content: jsAfter(`  expect(result.status).toEqual('confirmed');\n`),
-          },
-        },
-        dir,
-      );
+      const gate = runIntegrityForEvent(event, dir);
       assert.strictEqual(gate.status, 0, gate.stderr || gate.error);
       assert.ok(gate.override);
       assert.strictEqual(gate.override.source, 'env');
@@ -525,6 +534,91 @@ describe('git --staged / --base and CLI', () => {
     assert.strictEqual(code, 0);
   });
 
+  test('rune verify --revoke-approvals bumps the persisted epoch', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'rune-ti-revoke-'));
+    const sink = {
+      write() {
+        return true;
+      },
+    };
+    const code = await runVerify(dir, { 'revoke-approvals': true }, { stdout: sink, stderr: sink });
+    assert.strictEqual(code, 0);
+    assert.strictEqual(readEpoch({ cwd: dir }), 1);
+  });
+
+  test('CLI override: valid marker exits 0, revoke exits 2, changed diff exits 2', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'rune-ti-cli-ov-'));
+    const git = gitInit(dir);
+    writeFileSync(path.join(dir, 'pay.test.ts'), JS_BEFORE);
+    git('add', 'pay.test.ts');
+    git('commit', '-q', '-m', 'baseline');
+    writeFileSync(path.join(dir, 'pay.test.ts'), jsAfter(`  expect(result.status).toEqual('confirmed');\n`));
+    git('add', 'pay.test.ts');
+
+    const sink = () => {
+      const chunks = [];
+      return {
+        chunks,
+        write(c) {
+          chunks.push(c);
+          return true;
+        },
+      };
+    };
+    const first = sink();
+    assert.strictEqual(await runVerify(dir, { integrity: true, staged: true }, { stdout: first, stderr: sink() }), 2);
+    const line = first.chunks
+      .join('')
+      .match(/RUNE_TEST_CHANGE_APPROVED="([^"]+)"/)[1]
+      .replace('<reason>', 'approved rebase');
+
+    assert.strictEqual(
+      await runVerify(
+        dir,
+        { integrity: true, staged: true },
+        { stdout: sink(), stderr: sink(), env: { [OVERRIDE_ENV]: line } },
+      ),
+      0,
+    );
+
+    await runVerify(dir, { 'revoke-approvals': true }, { stdout: sink(), stderr: sink() });
+    assert.strictEqual(
+      await runVerify(
+        dir,
+        { integrity: true, staged: true },
+        { stdout: sink(), stderr: sink(), env: { [OVERRIDE_ENV]: line } },
+      ),
+      2,
+    );
+
+    // Fresh marker at the new epoch, then change the diff: the subject must reject it.
+    const afterRevoke = sink();
+    await runVerify(dir, { integrity: true, staged: true }, { stdout: afterRevoke, stderr: sink() });
+    const freshLine = afterRevoke.chunks
+      .join('')
+      .match(/RUNE_TEST_CHANGE_APPROVED="([^"]+)"/)[1]
+      .replace('<reason>', 'approved rebase');
+    assert.strictEqual(
+      await runVerify(
+        dir,
+        { integrity: true, staged: true },
+        { stdout: sink(), stderr: sink(), env: { [OVERRIDE_ENV]: freshLine } },
+      ),
+      0,
+    );
+
+    writeFileSync(path.join(dir, 'pay.test.ts'), jsAfter(`  expect(result.status).toEqual('confirmed');\n  expect(1).toBe(1);\n`));
+    git('add', 'pay.test.ts');
+    assert.strictEqual(
+      await runVerify(
+        dir,
+        { integrity: true, staged: true },
+        { stdout: sink(), stderr: sink(), env: { [OVERRIDE_ENV]: freshLine } },
+      ),
+      2,
+    );
+  });
+
   test('sentinel hook blocks a git commit of a weakened test; trailer overrides and logs', async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'rune-ti-sen-'));
     mkdirSync(path.join(dir, '.rune'));
@@ -542,11 +636,12 @@ describe('git --staged / --base and CLI', () => {
     const code = await dispatchHook(['sentinel'], block);
     assert.strictEqual(code, 2, block.getErr());
     assert.match(block.getErr(), /test-integrity] BLOCKED/);
+    const marker = block.getErr().match(/\[subject: [0-9a-f]{64} epoch: \d+\]/)[0];
 
     const ov = makeIO({
       stdinData: JSON.stringify({
         tool_name: 'Bash',
-        tool_input: { command: `git commit -m "wip" -m "${OVERRIDE_TRAILER}: reviewed by nam"` },
+        tool_input: { command: `git commit -m "wip" -m "${OVERRIDE_TRAILER}: reviewed by nam ${marker}"` },
       }),
       cwd: dir,
     });

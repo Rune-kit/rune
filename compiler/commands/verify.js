@@ -14,7 +14,8 @@
  */
 
 import { analyzeJunkGit, formatJunkReport } from '../lib/junk-match.js';
-import { analyzeGit, formatReport, resolveOverride, verdictFromResult } from '../lib/test-integrity.js';
+import { analyzeGit, approvalSubject, formatReport, resolveOverride, verdictFromResult } from '../lib/test-integrity.js';
+import { readEpoch, revokeApprovals } from '../lib/approvals.js';
 import { formatChecksReport, runChecks } from '../lib/verify-checks.js';
 import { formatLintsReport, formatReflectReport, runLints, runReflect } from '../lib/verify-lints.js';
 import { formatOracleReport, runOracle } from '../lib/verify-oracle.js';
@@ -75,6 +76,12 @@ function writeIo(io, stream, text) {
 export async function runVerify(projectRoot, args, io = {}) {
   const parsed = parseVerifyArgs(args);
   const { integrity, junk, lints, reflect, staged, json, base, oracleMode } = parsed;
+
+  if (args['revoke-approvals']) {
+    const epoch = revokeApprovals({ cwd: projectRoot });
+    writeIo(io, 'stdout', `  approvals revoked: epoch ${epoch}\n`);
+    return 0;
+  }
 
   if (staged && base) {
     writeIo(io, 'stderr', '  rune verify: use either --staged or --base <ref>, not both.\n');
@@ -141,9 +148,11 @@ export async function runVerify(projectRoot, args, io = {}) {
       writeIo(io, 'stderr', `  rune verify: failed to collect git diff (${err.message})\n`);
       return 1;
     }
-    const override = resolveOverride({ env: io.env || process.env, cwd: projectRoot });
+    const subject = approvalSubject(result.diffs, { cwd: projectRoot });
+    const epoch = readEpoch({ cwd: projectRoot });
+    const override = resolveOverride({ env: io.env || process.env, cwd: projectRoot, subject, epoch });
     const verdict = verdictFromResult(result, { override });
-    writeIo(io, 'stdout', formatReport(result, { json }));
+    writeIo(io, 'stdout', formatReport(result, { json, subject, epoch }));
     if (override && result.blocked) {
       writeIo(io, 'stderr', `  test-integrity: override accepted from ${override.source}: ${override.reason}\n`);
     }

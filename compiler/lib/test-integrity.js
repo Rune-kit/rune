@@ -13,6 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { approvalLine, readEpoch, subjectOf, verifyApprovalText } from './approvals.js';
 
 export const RULES = Object.freeze({
   ASSERT_REMOVED: 'assert-removed',
@@ -214,12 +215,37 @@ function tokenizeShell(command) {
   return out;
 }
 
-export function resolveOverride({ env = process.env, commitMessage = '', command = '', cwd } = {}) {
-  const fromEnv = nonEmptyReason(env?.[OVERRIDE_ENV]);
-  if (fromEnv) return { source: 'env', reason: fromEnv };
-  const msg = commitMessage || extractCommitMessage(command, cwd);
-  const fromTrailer = parseTrailerReason(msg);
-  if (fromTrailer) return { source: 'trailer', reason: fromTrailer };
+/**
+ * The approval subject for a set of diffs: the same relevant-file filter the
+ * hook uses, so a line minted by the hook verifies in `rune verify` too.
+ */
+export function approvalSubject(diffs, { config, cwd = process.cwd() } = {}) {
+  const cfg = config || loadIntegrityConfig(cwd);
+  const relevant = (diffs || []).filter((d) => {
+    const rel = normalizeRel(d?.file || '', cwd);
+    return isTestFile(rel) || isFrozenPath(rel, cfg, cwd) || isSnapshotFile(rel);
+  });
+  return subjectOf(relevant);
+}
+
+export function resolveOverride({
+  env = process.env,
+  commitMessage = '',
+  command = '',
+  cwd,
+  subject,
+  epoch,
+} = {}) {
+  const candidates = [
+    ['env', nonEmptyReason(env?.[OVERRIDE_ENV])],
+    ['trailer', parseTrailerReason(commitMessage || extractCommitMessage(command, cwd))],
+  ];
+  for (const [source, raw] of candidates) {
+    if (!raw || !subject) continue;
+    const check = verifyApprovalText(raw, { subject, epoch });
+    // A stale env value must not shadow a valid trailer.
+    if (check.ok) return { source, reason: check.reason };
+  }
   return null;
 }
 
@@ -1469,13 +1495,11 @@ export function runIntegrityForEvent(event, cwd, { config } = {}) {
 
     if (isGitCommitCommand(command)) {
       diffs = collectGitDiffs(cwd, { staged: true });
-      override = resolveOverride({ env: process.env, command, cwd });
     } else if (
       WRITE_TOOLS.has(tool) ||
       (tool && tool !== 'Read' && tool !== 'Bash' && (input.file_path || input.path))
     ) {
       diffs = diffsFromEvent(event, cwd);
-      override = resolveOverride({ env: process.env, cwd });
       // Also consider dirty impl files in the worktree so expected-changed
       // can be tagged "together with matching impl change".
       try {
@@ -1497,10 +1521,15 @@ export function runIntegrityForEvent(event, cwd, { config } = {}) {
     });
     if (relevant.length === 0) return { status: 0, stdout: '', stderr: '' };
 
+    // The approval is bound to exactly this content and to the current epoch.
+    const subject = subjectOf(relevant);
+    const epoch = readEpoch({ cwd });
+    override = resolveOverride({ env: process.env, command, cwd, subject, epoch });
+
     const result = analyzeDiffs(relevant, { config: cfg, cwd, implChanged: dirtyImpl });
     if (result.findings.length === 0) return { status: 0, stdout: '', stderr: '', result };
 
-    const message = formatHookMessage(result, { override, strictBlock: result.blocked });
+    const message = formatHookMessage(result, { override, strictBlock: result.blocked, subject, epoch });
     if (result.blocked && !override) {
       return {
         status: 2,
@@ -1524,7 +1553,7 @@ export function runIntegrityForEvent(event, cwd, { config } = {}) {
 
 // ── Formatting ──────────────────────────────────────────────────────────────
 
-export function formatReport(result, { json = false } = {}) {
+export function formatReport(result, { json = false, subject, epoch } = {}) {
   if (json) {
     return `${JSON.stringify({ findings: result.findings, high: result.high.length, warn: result.warn.length, blocked: result.blocked }, null, 2)}\n`;
   }
@@ -1546,13 +1575,19 @@ export function formatReport(result, { json = false } = {}) {
   if (result.blocked) {
     lines.push('');
     lines.push('Fix the CODE, not the TESTS. If this change is intentional, get human approval and rerun with:');
-    lines.push(`  ${OVERRIDE_TRAILER}: <reason>     (git commit trailer)`);
-    lines.push(`  ${OVERRIDE_ENV}=<reason>     (environment)`);
+    if (subject) {
+      const marker = `[subject: ${subject} epoch: ${epoch ?? 0}]`;
+      lines.push(`  ${OVERRIDE_TRAILER}: <reason> ${marker}     (git commit trailer)`);
+      lines.push(`  ${OVERRIDE_ENV}="<reason> ${marker}"     (environment)`);
+    } else {
+      lines.push(`  ${OVERRIDE_TRAILER}: <reason>     (git commit trailer)`);
+      lines.push(`  ${OVERRIDE_ENV}=<reason>     (environment)`);
+    }
   }
   return `${lines.join('\n')}\n`;
 }
 
-export function formatHookMessage(result, { override } = {}) {
+export function formatHookMessage(result, { override, subject, epoch } = {}) {
   const head = result.blocked && !override ? 'BLOCKED' : override && result.blocked ? 'OVERRIDDEN' : 'WARNING';
   const lines = [`[Rune test-integrity] ${head}: ${summarizeRules(result.findings)}`];
   for (const f of result.findings.slice(0, 12)) {
@@ -1563,8 +1598,14 @@ export function formatHookMessage(result, { override } = {}) {
     lines.push(`  Override accepted from ${override.source}: ${override.reason}`);
   } else if (result.blocked) {
     lines.push('Fix the CODE, not the TESTS. If this test change is intentional, get human approval and retry with:');
-    lines.push(`  - env ${OVERRIDE_ENV}="<reason>"`);
-    lines.push(`  - or a commit trailer: ${OVERRIDE_TRAILER}: <reason>`);
+    if (subject) {
+      const marker = `[subject: ${subject} epoch: ${epoch ?? 0}]`;
+      lines.push(`  - env ${OVERRIDE_ENV}="${approvalLine({ reason: '<reason>', subject, epoch: epoch ?? 0 })}"`);
+      lines.push(`  - or a commit trailer: ${OVERRIDE_TRAILER}: <reason> ${marker}`);
+    } else {
+      lines.push(`  - env ${OVERRIDE_ENV}="<reason>"`);
+      lines.push(`  - or a commit trailer: ${OVERRIDE_TRAILER}: <reason>`);
+    }
   }
   return lines.join('\n');
 }

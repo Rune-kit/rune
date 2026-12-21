@@ -33,4 +33,4 @@ NEW fingerprint clusters (not in `.rune/oracle/baseline.json`) are failures. Han
 
 ## Integrity reminder
 
-If test files changed, `rune verify --integrity` must be clean or a recorded `Test-Change-Approved` / `RUNE_TEST_CHANGE_APPROVED` override must exist. See [test-integrity-gate](../../test/references/test-integrity-gate.md).
+If test files changed, `rune verify --integrity` must be clean or a recorded `Test-Change-Approved` / `RUNE_TEST_CHANGE_APPROVED` override bound to the change (`[subject: … epoch: …]`) must exist. See [test-integrity-gate](../../test/references/test-integrity-gate.md).

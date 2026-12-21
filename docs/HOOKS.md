@@ -176,16 +176,18 @@ Frozen paths default to `tests/char/**` (characterization tests from `safeguard`
 { "frozenPaths": ["tests/char/**", "tests/holdout/**"] }
 ```
 
-An intentional test change (safeguard re-baseline, a human-approved new expectation) needs an auditable override. The reason must be at least three characters. The hook logs `outcome: overridden` plus the reason to `.rune/metrics/gate-outcomes.jsonl`.
+An intentional test change (safeguard re-baseline, a human-approved new expectation) needs an auditable, **evidence-bound** override: the reason must carry the `[subject: <64 hex> epoch: <n>]` marker printed in the block message. A bare reason no longer approves anything.
 
 ```bash
 # environment, for a single hook invocation
-RUNE_TEST_CHANGE_APPROVED="safeguard rebase of billing characterization"
+RUNE_TEST_CHANGE_APPROVED="safeguard rebase of billing characterization [subject: <64-hex> epoch: 0]"
 
 # or a git commit trailer
 git commit -m "test(char): rebase billing" \
-  -m "Test-Change-Approved: safeguard rebase of billing characterization"
+  -m "Test-Change-Approved: safeguard rebase of billing characterization [subject: <64-hex> epoch: 0]"
 ```
+
+The subject binds the approval to the exact diff content (a later change gets a different subject and cannot reuse it) and the epoch makes it revocable: `rune verify --revoke-approvals` bumps the epoch, invalidating every outstanding approval. The hook logs `outcome: overridden` plus the reason to `.rune/metrics/gate-outcomes.jsonl`.
 
 The hook message tells the agent to fix the code, not the tests, or to get that human approval. A broken integrity check fails open (the call runs) like the other gates.
 

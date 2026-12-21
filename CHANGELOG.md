@@ -3,6 +3,12 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Budget guard for fan-out.** `compiler/lib/budget-guard.js` reserves before a paid call, settles with the measured cost and refuses past the cap (`RUNE_BUDGET_USD`, default $5 per session). The money-only ledger lives in `.rune/cache/budget/`, mutations are locked and reloaded (no lost updates between fan-out processes), a corrupt ledger refuses new reservations until inspected, and stale reservations expire after 2 h. `council` and `team` require a reservation before dispatching paid work.
+- **Evidence-bound test-change approvals.** The `Test-Change-Approved` / `RUNE_TEST_CHANGE_APPROVED` override must now carry the `[subject: <64 hex> epoch: <n>]` marker printed in the block message: the subject binds it to the exact diff and the epoch makes it revocable with `rune verify --revoke-approvals`. A bare reason no longer approves anything.
+
 ## [2.39.1] - 2026-12-21
 
 ### Fixed
