@@ -30,7 +30,7 @@ import { formatUpdateResult, runUpdate } from '../commands/update.js';
 import { runVerify } from '../commands/verify.js';
 import { generateComprehensionHTML } from '../comprehension.js';
 import { generateDashboardHTML } from '../dashboard.js';
-import { checkMeshIntegrity, formatDoctorResults, formatMeshResults, runDoctor } from '../doctor.js';
+import { checkMeshIntegrity, doctorToJson, formatDoctorResults, formatMeshResults, meshToJson, runDoctor } from '../doctor.js';
 import { buildAll } from '../emitter.js';
 import { assembleGovernance } from '../governance-collector.js';
 import { createManifest, MANIFEST_FILE, writeManifest } from '../lib/build-manifest.js';
@@ -356,46 +356,59 @@ async function cmdBuild(projectRoot, args) {
 }
 
 async function cmdDoctor(projectRoot, args) {
+  const json = Boolean(args.json);
   const loaded = await loadProjectConfig(projectRoot, args);
   const config = loaded.config;
 
   // --hooks flag: run hook drift report only (reporter, exit 0 always)
   if (args.hooks) {
-    log('');
     const driftResult = await checkHookDrift(projectRoot);
+    if (json) {
+      log(JSON.stringify({ healthy: driftResult.findings.length === 0, hooks: driftResult }, null, 2));
+      return;
+    }
+    log('');
     log(formatHookDriftResult(driftResult));
     return;
   }
 
   // --mesh flag: run mesh integrity check only
   if (args.mesh) {
-    log('');
     const meshResults = await checkMeshIntegrity(RUNE_ROOT);
-    log(formatMeshResults(meshResults));
-    if (meshResults.errors.length > 0) process.exit(1);
-    // Exit with warning code if there are warnings (for CI awareness)
-    if (args.strict && meshResults.warnings.length > 0) process.exit(1);
+    if (json) {
+      log(JSON.stringify(meshToJson(meshResults), null, 2));
+    } else {
+      log('');
+      log(formatMeshResults(meshResults));
+    }
+    if (meshResults.errors.length > 0 || (args.strict && meshResults.warnings.length > 0)) {
+      process.exitCode = 1;
+    }
     return;
   }
 
   if (!loaded.exists) {
     // No config = CI or fresh clone. Run source-only checks (split packs).
-    log('');
-    log('  ℹ No rune.config.json found — running source-only checks.');
     const results = await runDoctor({
       outputRoot: projectRoot,
       adapter: getAdapter('claude'),
       config: {},
       runeRoot: RUNE_ROOT,
     });
-    log(formatDoctorResults(results));
 
     // Also run mesh check in source-only mode
-    log('');
     const meshResults = await checkMeshIntegrity(RUNE_ROOT);
-    log(formatMeshResults(meshResults));
+    if (json) {
+      log(JSON.stringify(doctorToJson(results, { mesh: meshResults }), null, 2));
+    } else {
+      log('');
+      log('  ℹ No rune.config.json found — running source-only checks.');
+      log(formatDoctorResults(results));
+      log('');
+      log(formatMeshResults(meshResults));
+    }
 
-    if (!results.healthy) process.exit(1);
+    if (!results.healthy) process.exitCode = 1;
     return;
   }
 
@@ -428,27 +441,39 @@ async function cmdDoctor(projectRoot, args) {
     results.checks.push({ name: 'Config keys', status: 'pass' });
   }
 
-  log(formatDoctorResults(results));
-
   // Also run mesh check
-  log('');
   const meshResults = await checkMeshIntegrity(runeRoot);
-  log(formatMeshResults(meshResults));
 
+  let against = null;
   if (typeof args.against === 'string') {
-    log('');
-    const { code, report } = await verifyOutputAgainstManifest({
+    against = await verifyOutputAgainstManifest({
       outputRoot: projectRoot,
       adapter,
       manifestPath: path.resolve(projectRoot, args.against),
       config,
       pathBase: projectRoot,
     });
-    log(report);
-    if (code) process.exit(code);
   }
 
-  if (!results.healthy) process.exit(1);
+  if (json) {
+    const doc = doctorToJson(results, { mesh: meshResults });
+    if (against) doc.against = against;
+    log(JSON.stringify(doc, null, 2));
+  } else {
+    log(formatDoctorResults(results));
+    log('');
+    log(formatMeshResults(meshResults));
+    if (against) {
+      log('');
+      log(against.report);
+    }
+  }
+
+  if (against?.code) {
+    process.exitCode = against.code;
+    return;
+  }
+  if (!results.healthy) process.exitCode = 1;
 }
 
 async function cmdConfig(projectRoot, args, subcommand, positional = []) {
@@ -1120,7 +1145,15 @@ async function main() {
       await cmdBuild(projectRoot, args);
       break;
     case 'doctor':
-      await cmdDoctor(projectRoot, args);
+      try {
+        await cmdDoctor(projectRoot, args);
+      } catch (err) {
+        if (!args.json) throw err;
+        log(
+          `${JSON.stringify({ platform: null, healthy: false, checks: [], warnings: [], errors: [err.message] }, null, 2)}`,
+        );
+        process.exitCode = 1;
+      }
       break;
     case 'config': {
       await cmdConfig(projectRoot, args, subcommand, positional);
@@ -1257,7 +1290,7 @@ async function main() {
   }
 
   // Once per version, after a successful interactive command: what's new + changelog link.
-  if (NOTICE_COMMANDS.has(command)) {
+  if (NOTICE_COMMANDS.has(command) && !process.exitCode) {
     const pkg = JSON.parse(await readFile(path.join(RUNE_ROOT, 'package.json'), 'utf-8'));
     await maybeShowWhatsNew({ command: command ?? 'help', args, version: pkg.version, log });
   }

@@ -925,3 +925,68 @@ export function formatDoctorResults(results) {
 
   return lines.join('\n');
 }
+
+/** One actionable command for a check, or null when there is nothing to fix. */
+export function fixForCheck(check) {
+  if (!check || typeof check !== 'object') return null;
+  if (check.status === 'pass' || check.status === 'skip') return null;
+  const name = String(check.name || '').toLowerCase();
+  if (name === 'config file') return 'rune init';
+  if (name === 'config keys') return 'rune config migrate --write';
+  if (name === 'tier coverage') return 'rune hooks status';
+  if (['reciprocal connections', 'version maturity', 'required sections'].includes(name)) {
+    return 'rune doctor --mesh';
+  }
+  // Only output-side defects: a build cannot fix a source-side one.
+  if (/^(output directory|skill files|cross-references|index file)$/.test(name)) {
+    return 'rune build';
+  }
+  return null;
+}
+
+/** Machine-readable mesh document (shared by `--mesh --json` and the full doctor JSON). */
+export function meshToJson(mesh) {
+  const errors = mesh.errors || [];
+  const warnings = mesh.warnings || [];
+  return {
+    healthy: errors.length === 0 && warnings.length === 0,
+    stats: mesh.stats || {},
+    checks: (mesh.checks || []).map((check) => ({
+      name: check.name,
+      status: check.status,
+      ...(check.detail ? { detail: check.detail } : {}),
+    })),
+    warnings: [...warnings],
+    errors: [...errors],
+  };
+}
+
+/**
+ * Machine-readable doctor document. Stable key order, no colors.
+ * @param {object} results runDoctor() result
+ * @param {{ mesh?: object }} [options] optional mesh integrity result
+ */
+export function doctorToJson(results, { mesh } = {}) {
+  const doc = {
+    platform: results.platform,
+    healthy: Boolean(results.healthy),
+    checks: (results.checks || []).map((check) => {
+      const fix = fixForCheck(check);
+      return {
+        name: check.name,
+        status: check.status,
+        ...(check.detail ? { detail: check.detail } : {}),
+        ...(fix ? { fix } : {}),
+      };
+    }),
+    warnings: [...(results.warnings || [])],
+    errors: [...(results.errors || [])],
+  };
+  if (mesh) doc.mesh = meshToJson(mesh);
+  return doc;
+}
+
+/** JSON text for `rune doctor --json`. */
+export function formatDoctorJson(results, options) {
+  return `${JSON.stringify(doctorToJson(results, options), null, 2)}\n`;
+}

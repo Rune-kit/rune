@@ -122,6 +122,9 @@ Exits with code 0 if healthy, code 1 if issues found. Useful in CI pipelines.
 | `--platform <name>` | Override config platform |
 | `--against <manifest>` | Hash the compiled output and diff it against a build manifest (fails on drift) |
 | `--strict` | Fail on warnings (for CI) |
+| `--json` | Print one JSON document (checks with a `fix` hint, warnings, errors, mesh; `--against` is embedded as `against`; `--hooks` as `{healthy, hooks}`) |
+| `--mesh` | Run the mesh integrity check only |
+| `--hooks` | Run the hook drift report only |
 
 `--against` answers "did anything change since this manifest was written?" without rebuilding: it flags edited, missing and unexpected files, and a different config snapshot or tier version. Use `rune build --reproduce` when you want to prove the compiler itself still emits the same bytes.
 
