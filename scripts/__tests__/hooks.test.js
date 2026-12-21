@@ -431,6 +431,7 @@ describe('hooks.json: cross-platform tool matchers', () => {
     { event: 'PostToolUse', hook: 'typecheck', codex: ['apply_patch'] },
     { event: 'PostToolUse', hook: 'metrics-collector', codex: ['spawn_agent'] },
     { event: 'PostToolUse', hook: 'quarantine', codex: ['web_search'] },
+    { event: 'PostToolUse', hook: 'symbol-hits', codex: ['shell_command'] },
   ];
 
   function matcherFor(event, hookName) {
@@ -467,6 +468,8 @@ describe('hooks.json: cross-platform tool matchers', () => {
       ['PostToolUse', 'auto-format', 'Write'],
       ['PostToolUse', 'metrics-collector', 'Task'],
       ['PostToolUse', 'quarantine', 'WebFetch'],
+      ['PostToolUse', 'symbol-hits', 'Grep'],
+      ['PostToolUse', 'symbol-hits', 'Bash'],
     ]) {
       const matcher = matcherFor(event, hook);
       assert.ok(new RegExp(`^(?:${matcher})$`).test(tool), `${hook} lost Claude tool "${tool}"`);

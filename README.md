@@ -210,7 +210,9 @@ Every route ships all 67 core skills and the 14 free extension packs. Where a ru
 
 Outside Claude Code, pick a skill from your agent's skill or slash-command menu (compiled skills are named `rune-<skill>`, e.g. `$rune-cook` in Codex), or just describe the task — each skill's description tells the agent when to use it.
 
-## What's New (v2.37.0 — Serve)
+## What's New (v2.38.0 — Serve)
+
+> **v2.38.0 (2026-12-21):** **`symbol-hits` PostToolUse hook.** After a Grep tool call or a Bash `grep`/`rg`, it appends the definition enclosing each hit line (`[symbols] … file:start-end symbol <- hit lines`) so the agent reads the right function instead of guessing a window. JS/TS/CJS/MJS only; ranges are recomputed from the file on disk (comments, strings and regex literals masked), and it abstains rather than guessing. Identity is the range plus the qualified name, so overloads of one name stay separate. Caps: 8 lines / 1 200 chars / 20 files / 50 hits / 1.5 s. `SYMBOL_HITS_DISABLE=1` silences it. Registered in the plugin `hooks/hooks.json`; preset wiring is pending.
 
 > **v2.37.0 (2026-12-16):** **`rune verify --checks`** runs the project's own typecheck, lint and test commands, detected from `package.json` (npm/pnpm/yarn/bun), Python (ruff, mypy, pytest), Go (`go vet`, `go test`) and Rust (`cargo clippy`, `cargo test`), or set in `.rune/checks.json`. A tool that isn't installed is reported as SKIP, never as a pass. A test command that exits 0 after running zero tests is a FAIL. Results are cached per working-tree hash, computed through a throwaway git index (your index is never touched, `.rune/` is excluded). Exit 0 green, 2 red.
 
@@ -328,10 +330,11 @@ deploy ─emit:deploy.complete───→ watchdog
 | PreToolUse(Bash) | sentinel | Before shell commands (catches `git commit`, secrets) |
 | PostToolUse(Edit\|Write) | dependency-doctor | After dependency manifest edits |
 | PostToolUse(MCP, WebFetch) | quarantine | Marks untrusted external content as data, not instructions |
+| PostToolUse(Grep, Bash) | symbol-hits | After `grep`/`rg`, lists the definition enclosing each hit (JS/TS) so the agent reads the right function. Advisory, plugin-installed; not yet in `rune hooks install` presets |
 | Stop | completion-gate | End of a turn with uncommitted changes — runs the project's own typecheck / lint / test (`rune verify --checks`) and puts the real result in front of the agent |
 | PreToolUse(all) | context-watch | Warns at 80 / 120 tool calls; the first red warning carries a one-line Pro tip (`RUNE_PRO_HINT=0` hides it) |
 
-**What actually blocks.** Two gates can stop a tool call: **preflight** (reading or writing private keys and certificates) and **sentinel** (a `git commit` that would add secrets). In the Claude Code and Grok Build plugins they always block; with `rune hooks install` they block under `--preset strict` and only warn under `--preset gentle` (the default). With `rune hooks install --preset strict`, **completion-gate** can also stop a turn from ending: when the project's checks are red it blocks once per working tree (a loop guard keeps it from blocking the same tree twice). dependency-doctor, quarantine and context-watch are advisory everywhere — they add context for the agent but never deny a call. On runtimes without hooks, the same rules ship as written constraints the model is asked to follow; nothing enforces them.
+**What actually blocks.** Two gates can stop a tool call: **preflight** (reading or writing private keys and certificates) and **sentinel** (a `git commit` that would add secrets). In the Claude Code and Grok Build plugins they always block; with `rune hooks install` they block under `--preset strict` and only warn under `--preset gentle` (the default). With `rune hooks install --preset strict`, **completion-gate** can also stop a turn from ending: when the project's checks are red it blocks once per working tree (a loop guard keeps it from blocking the same tree twice). dependency-doctor, quarantine, symbol-hits and context-watch are advisory everywhere — they add context for the agent but never deny a call. On runtimes without hooks, the same rules ship as written constraints the model is asked to follow; nothing enforces them.
 
 ```bash
 npx @rune-kit/rune setup                       # interactive: scope, runtime, tiers

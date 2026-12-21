@@ -1,0 +1,11 @@
+function getPet(id) {
+  return id;
+}
+
+function getPet(name) {
+  return name;
+}
+
+function getPet(a, b) {
+  return a + b;
+}
