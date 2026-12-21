@@ -77,6 +77,36 @@ function readBody(req, limit) {
   });
 }
 
+/**
+ * After an early 413, keep reading just long enough for the client to see the
+ * response instead of a reset, with a byte and time cap for abusive streams.
+ */
+function drainCapped(req, { capBytes = 8 * 1024 * 1024, capMs = 10_000 } = {}) {
+  let bytes = 0;
+  const done = () => {
+    clearTimeout(timer);
+    req.off('data', onData);
+    req.off('end', done);
+    req.off('close', done);
+  };
+  const onData = (chunk) => {
+    bytes += chunk.length;
+    if (bytes > capBytes) {
+      done();
+      req.destroy();
+    }
+  };
+  const timer = setTimeout(() => {
+    done();
+    req.destroy();
+  }, capMs);
+  timer.unref?.();
+  req.on('data', onData);
+  req.once('end', done);
+  req.once('close', done);
+  req.resume();
+}
+
 function headerValue(value) {
   if (Array.isArray(value)) return headerValue(value[0]);
   return typeof value === 'string' ? value.trim() : '';
@@ -171,7 +201,10 @@ export function createHttpHandler({
       parsed = raw ? JSON.parse(raw) : undefined;
     } catch (err) {
       if (err.status === 413) {
-        return rpcError(res, 413, -32000, `Request body exceeds ${bodyLimit} bytes`, { connection: 'close' });
+        // Drain the in-flight body and keep the connection alive: closing the
+        // socket mid-upload makes the client see ECONNRESET instead of the 413.
+        drainCapped(req);
+        return rpcError(res, 413, -32000, `Request body exceeds ${bodyLimit} bytes`);
       }
       return rpcError(res, 400, -32700, 'Parse error');
     }

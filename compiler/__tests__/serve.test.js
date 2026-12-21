@@ -311,6 +311,33 @@ describe('serve: end-to-end over Streamable HTTP', () => {
       body: JSON.stringify({ pad: 'x'.repeat(1.2 * 1024 * 1024) }),
     });
     assert.strictEqual(res.status, 413);
+    // Closing the socket while the body is still uploading turns the 413 into
+    // ECONNRESET on the client (reproduced 16/200 before the fix).
+    assert.notStrictEqual(res.headers.get('connection'), 'close');
+    await res.arrayBuffer();
+  });
+
+  test('rejects oversized chunked bodies with 413', async () => {
+    const chunk = new Uint8Array(600 * 1024).fill(120);
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    const res = await fetch(running.url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${running.key}`,
+      },
+      body,
+      duplex: 'half',
+    });
+    assert.strictEqual(res.status, 413);
+    await res.arrayBuffer();
   });
 
   test('advertises Rune in server instructions', () => {

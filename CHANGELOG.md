@@ -3,6 +3,17 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Loop guard in the hook runtime.** Repeating the same tool call with the same arguments warns after 3 consecutive calls and blocks after 5 under the strict preset (advisory in gentle). Shell calls are counted by sentinel, other tools by preflight; read-only tools reset the streak. State is one hash-only file per session under `.rune/cache/loop-guard/`, pruned after 24 h or 64 entries, and any error fails open. `cook`'s loop-detection reference documents it.
+- **Secret hygiene for `.rune/` writes.** After a tool writes a file under `.rune/`, the dependency-doctor hook scans it (2 MB cap, binary-safe, symlink-escape safe) and reports rule ids and line numbers, never the value. `journal` and `session-bridge` now require redaction before persisting.
+- **`rune serve connect --print-config` and `--write [--global]`.** For OpenCode and Cursor it prints only the JSON snippet or merges Rune's MCP entry into the host config: other keys and servers are preserved, the write is atomic (fsync + rename, mode kept, symlinks followed), and only env placeholders are written (`{env:RUNE_KEY}` in OpenCode, `${env:RUNE_KEY}` in Cursor), never the key. OpenCode 1 and 2 shapes are both supported.
+- **`rune doctor --json`.** One machine-readable document per mode: the doctor document (checks with a `fix` hint where one is known, warnings, errors, plus the mesh; `--against` embedded), the mesh document with `--mesh`, and `{healthy, hooks}` with `--hooks`. Human output and exit codes are unchanged.
+
+### Fixed
+- **Oversized MCP request bodies no longer surface as ECONNRESET.** `rune serve` answered 413 with `Connection: close` while the body was still uploading, so the socket close could reset the connection before the client read the response (reproduced 16/200 on a loopback stress run). It now drains the body with a byte/time cap, keeps the connection alive, and delivers the 413 instead of resetting (0/400 after).
+
 ## [2.38.1] - 2026-12-21
 
 ### Fixed
