@@ -3,7 +3,7 @@
 All notable changes to Rune are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.39.0] - 2026-12-21
 
 ### Added
 - **Loop guard in the hook runtime.** Repeating the same tool call with the same arguments warns after 3 consecutive calls and blocks after 5 under the strict preset (advisory in gentle). Shell calls are counted by sentinel, other tools by preflight; read-only tools reset the streak. State is one hash-only file per session under `.rune/cache/loop-guard/`, pruned after 24 h or 64 entries, and any error fails open. `cook`'s loop-detection reference documents it.

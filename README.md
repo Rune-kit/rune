@@ -210,7 +210,9 @@ Every route ships all 67 core skills and the 14 free extension packs. Where a ru
 
 Outside Claude Code, pick a skill from your agent's skill or slash-command menu (compiled skills are named `rune-<skill>`, e.g. `$rune-cook` in Codex), or just describe the task — each skill's description tells the agent when to use it.
 
-## What's New (v2.38.1 — Serve)
+## What's New (v2.39.0 — Serve)
+
+> **v2.39.0 (2026-12-21):** **Loop guard in the hook runtime.** Repeating the same tool call with the same arguments warns after 3 consecutive calls and blocks after 5 under the strict preset (advisory in gentle). Shell calls are counted by sentinel, other tools by preflight; read-only tools reset the streak. State is one hash-only file per session under `.rune/cache/loop-guard/`, pruned after 24 h or 64 entries, and any error fails open. `cook`'s loop-detection reference documents it.
 
 > **v2.38.1 (2026-12-21):** **`rune hooks install --global --platform <name>` targets that platform's user config.** It always wrote `~/.claude/settings.json` and ignored `--platform`, while `rune hooks uninstall --global` removed entries from the project's `.claude/settings.json` instead. Both now resolve the same target (`~/.claude/settings.json`, `~/.grok/hooks/`, …); Claude stays the default when no platform is given.
 
