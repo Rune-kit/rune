@@ -84,6 +84,8 @@ A screenshot of the first screen is not that walk. Snapshot refs stay — do not
 A task whose only request is `screenshot` or `console_errors` is not a UI-change walk.
 </HARD-GATE>
 
+When the same UI must be checked again after fixes, or compared with an earlier run, use the repeatable loop in [references/ui-verification-loop.md](references/ui-verification-loop.md): pinned conditions, a saved scenario, screenshot + accessibility snapshot per checkpoint, and assertions on the accessibility tree by role and name.
+
 ### Step 5: Screenshot
 
 Capture visual evidence:

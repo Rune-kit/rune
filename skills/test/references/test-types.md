@@ -21,6 +21,8 @@ Tests are organized in 4 layers. Each layer catches a different failure class. H
 
 **"No graceful degradation" rule** (L3/L4): Hard dependencies MUST be installed. Tests MUST NOT skip or produce fake results when the dependency is missing. A silently skipping test is worse than a loudly failing test.
 
+**UI regression tests (L4):** for browser UI, assert on what the user perceives — role + accessible name and states (`expanded`, `checked`, focus) via `getByRole` / `toMatchAriaSnapshot` — rather than CSS classes or component internals. Keep the scenario that reproduces a bug as the regression test. See `skills/browser-pilot/references/ui-verification-loop.md` → "Assertions on the accessibility tree".
+
 Additional modes:
 
 | Type | When | Speed |

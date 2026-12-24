@@ -208,6 +208,8 @@ Exit 0 without a confirming output artifact or success string = UNVERIFIED.
 Report the specific line that confirmed success (e.g., "3 passed, 0 failed").
 </HARD-GATE>
 
+For UI changes, rendered evidence can be gathered repeatably with the loop in `skills/browser-pilot/references/ui-verification-loop.md` (saved scenario, screenshot + accessibility snapshot per checkpoint, compared across runs).
+
 ### Surface-Constraint Verification (the Constraint Loop)
 
 Everything above verifies *behaviour* with a tool. Some deliverables instead carry a

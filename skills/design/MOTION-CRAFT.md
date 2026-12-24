@@ -339,6 +339,7 @@ Motion feel often can't be judged from source. When uncertain, recommend a feel-
 - **Frame-by-frame** — Chrome DevTools Animations panel reveals timing drift between coordinated properties.
 - **Real devices** for gestures (drawers, swipe) — desktop emulation lies about touch feel.
 - **Fresh eyes next day** — imperfections invisible during development surface later.
+- **Automated motion audit** — record a scripted interaction frame by frame and check every mid-flight frame for pops, jumps, overshoot and motion that never settles: `@rune/ui` → `animation-patterns` → [motion-audit.md](../../extensions/ui/skills/animation-patterns/references/motion-audit.md).
 
 ---
 

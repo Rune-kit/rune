@@ -48,6 +48,9 @@ If `.rune/design-system.md` contains a `## Mood` section, read the selected mood
 **Step 6 — Scroll-driven 3D camera (only when the page has a three.js scene)**
 Camera moves tied to scroll (one shot per section, damped, native scroll, stills under reduced motion) are specified in [landing-patterns → scroll-camera](landing-patterns/references/scroll-camera.md); the performance and `prefers-reduced-motion` rules for any WebGL layer are in [web3d-performance](landing-patterns/references/web3d-performance.md). The reduced-motion audit in Step 3 includes the WebGL loop: it must stop travel, parallax and animated grain.
 
+**Step 7 — Motion audit (after adding or changing motion)**
+Check the rendered frames, not only the source: record the interaction frame by frame and look for pops, jumps, overshoot, motion that never settles, and motion still running under reduced motion. Procedure, findings and allowlist rules: [references/motion-audit.md](animation-patterns/references/motion-audit.md).
+
 #### Example
 
 ```tsx

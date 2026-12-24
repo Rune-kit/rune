@@ -113,6 +113,30 @@ Convert for review with `ffmpeg -i in.webm -c:v libx264 -crf 20 -pix_fmt yuv420p
 4. Encode and export the 16:9, 9:16 and 1:1 versions with [render-and-encode.md](render-and-encode.md). For 9:16, re-capture with a phone viewport (`isMobile: true`) instead of cropping a desktop frame.
 5. Rebuild the video from the script whenever the UI changes: the capture script, fixtures, shot list, music file and licence file live in the repo (for example `marketing/video/`), so a new release means one command, not a new recording session.
 
+## Tighter, repeatable clips
+
+> Ideas ported for Playwright from the clip capture flags of [anomalyco/rune](https://github.com/anomalyco/rune) (MIT), `crates/rune/README.md` → "Recording clips" (`--until-idle`, `--crop`, slow motion via a higher capture rate, `--clip-out`).
+
+- **Stop when idle.** Instead of a fixed hold, keep capturing frames after the last scripted action until nothing changes for a set time (for example 0.4 s), with a maximum duration as a safety cap. Detect "nothing changes" by comparing consecutive frames (or the bounding boxes of animated elements) once all scheduled actions are done. This avoids both cut-off endings and long frozen tails.
+- **Crop to one element.** For a close-up of one control, clip the capture to that element's box (`page.screenshot({ clip })` or `locator.screenshot()`), or capture full size and crop in ffmpeg. Lock the crop to the box at the first captured frame so the frame does not jump while the element animates, and keep width and height even for H.264.
+- **Slow motion.** Capture more frames per second of app time than the playback rate: step the clock by `1000 / 240` ms per frame but encode at 60 fps, which plays 4× slower without duplicated frames. For CSS animations, seek them per frame (see the notes above), because the fake clock does not advance them.
+- **Sidecar JSON.** Write a small JSON next to each clip: shot name, viewport and pixel size, crop box, capture fps and playback fps, frames written, duration, the frame index of each scripted action (marks), and the frame where the UI went idle. The edit then places cuts and captions from the marks instead of scrubbing the video.
+
+```js
+// Idle stop inside the frame loop (after the last scripted action)
+let same = 0, prev = null;
+const quietFrames = Math.round(0.4 * FPS), maxFrames = 8 * FPS;
+for (let i = 0; i < maxFrames; i++) {
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('[data-shot-track]')]
+    .map((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return [r.x, r.y, r.width, r.height, cs.opacity, cs.transform].join(','); }).join('|'));
+  await frame();
+  same = boxes === prev ? same + 1 : 0; prev = boxes;
+  if (same >= quietFrames) break;
+}
+```
+
+Mark the elements whose motion should keep the clip running with `data-shot-track`, or compare screenshot hashes when tracking elements is impractical. Looping ambient motion never goes idle; use a fixed hold for those shots.
+
 ## Done when
 
 - [ ] Only fixture data and a demo account appear; frames reviewed for emails, names, keys, URLs and notifications

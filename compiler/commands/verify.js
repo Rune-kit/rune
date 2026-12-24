@@ -13,9 +13,15 @@
  * exit 1 for usage or runner errors.
  */
 
-import { analyzeJunkGit, formatJunkReport } from '../lib/junk-match.js';
-import { analyzeGit, approvalSubject, formatReport, resolveOverride, verdictFromResult } from '../lib/test-integrity.js';
 import { readEpoch, revokeApprovals } from '../lib/approvals.js';
+import { analyzeJunkGit, formatJunkReport } from '../lib/junk-match.js';
+import {
+  analyzeGit,
+  approvalSubject,
+  formatReport,
+  resolveOverride,
+  verdictFromResult,
+} from '../lib/test-integrity.js';
 import { formatChecksReport, runChecks } from '../lib/verify-checks.js';
 import { formatLintsReport, formatReflectReport, runLints, runReflect } from '../lib/verify-lints.js';
 import { formatOracleReport, runOracle } from '../lib/verify-oracle.js';

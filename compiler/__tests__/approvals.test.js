@@ -40,7 +40,13 @@ describe('subjectOf', () => {
 });
 
 describe('mint / verify', () => {
-  const base = { kind: 'test-change', subject: subjectOf(diffs), reason: 'safeguard rebase', source: 'human', epoch: 0 };
+  const base = {
+    kind: 'test-change',
+    subject: subjectOf(diffs),
+    reason: 'safeguard rebase',
+    source: 'human',
+    epoch: 0,
+  };
 
   test('a minted approval verifies for its subject', () => {
     const token = mintApproval(base);

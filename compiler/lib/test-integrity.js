@@ -228,14 +228,7 @@ export function approvalSubject(diffs, { config, cwd = process.cwd() } = {}) {
   return subjectOf(relevant);
 }
 
-export function resolveOverride({
-  env = process.env,
-  commitMessage = '',
-  command = '',
-  cwd,
-  subject,
-  epoch,
-} = {}) {
+export function resolveOverride({ env = process.env, commitMessage = '', command = '', cwd, subject, epoch } = {}) {
   const candidates = [
     ['env', nonEmptyReason(env?.[OVERRIDE_ENV])],
     ['trailer', parseTrailerReason(commitMessage || extractCommitMessage(command, cwd))],

@@ -607,7 +607,10 @@ describe('git --staged / --base and CLI', () => {
       0,
     );
 
-    writeFileSync(path.join(dir, 'pay.test.ts'), jsAfter(`  expect(result.status).toEqual('confirmed');\n  expect(1).toBe(1);\n`));
+    writeFileSync(
+      path.join(dir, 'pay.test.ts'),
+      jsAfter(`  expect(result.status).toEqual('confirmed');\n  expect(1).toBe(1);\n`),
+    );
     git('add', 'pay.test.ts');
     assert.strictEqual(
       await runVerify(

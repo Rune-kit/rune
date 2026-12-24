@@ -62,9 +62,7 @@ export function routeCapabilities({ requires = [], available = [...CAPABILITIES]
   // A route must cover the need, and the deployment must be able to provide
   // everything else the route uses.
   const candidates = ROUTES.filter((route) => [...need].every((cap) => route.capabilities.includes(cap)));
-  const eligible = candidates.filter((route) =>
-    route.capabilities.every((cap) => need.has(cap) || avail.has(cap)),
-  );
+  const eligible = candidates.filter((route) => route.capabilities.every((cap) => need.has(cap) || avail.has(cap)));
 
   if (eligible.length === 0) {
     // Closest over ALL routes: missing requirements weigh more than extra
@@ -72,7 +70,11 @@ export function routeCapabilities({ requires = [], available = [...CAPABILITIES]
     const ranked = ROUTES.map((route) => {
       const missingNeeds = requires.filter((cap) => !route.capabilities.includes(cap));
       const unavailable = route.capabilities.filter((cap) => !need.has(cap) && !avail.has(cap));
-      return { role: route.role, missing: [...missingNeeds, ...unavailable], score: missingNeeds.length * 10 + unavailable.length };
+      return {
+        role: route.role,
+        missing: [...missingNeeds, ...unavailable],
+        score: missingNeeds.length * 10 + unavailable.length,
+      };
     }).sort((a, b) => a.score - b.score || a.role.localeCompare(b.role));
     const closest = ranked[0] ? { role: ranked[0].role, missing: ranked[0].missing } : null;
     return {
@@ -85,8 +87,7 @@ export function routeCapabilities({ requires = [], available = [...CAPABILITIES]
   const sorted = [...eligible]
     .sort(
       (a, b) =>
-        (preferLocal ? Number(b.disclosure === 'local') - Number(a.disclosure === 'local') : 0) ||
-        a.weight - b.weight,
+        (preferLocal ? Number(b.disclosure === 'local') - Number(a.disclosure === 'local') : 0) || a.weight - b.weight,
     )
     .map((route) => ({
       role: route.role,

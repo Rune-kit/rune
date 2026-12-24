@@ -31,7 +31,10 @@ describe('routeCapabilities', () => {
   test('falls back to the only capable route', () => {
     const r = routeCapabilities({ requires: ['vision'], available: ALL });
     assert.strictEqual(r.ok, true);
-    assert.deepStrictEqual(r.routes.map((x) => x.role), ['frontier']);
+    assert.deepStrictEqual(
+      r.routes.map((x) => x.role),
+      ['frontier'],
+    );
   });
 
   test('prefers a local route when asked', () => {
@@ -42,9 +45,15 @@ describe('routeCapabilities', () => {
 
   test('returns a ranked list in weight order, not declaration order', () => {
     const r = routeCapabilities({ requires: [], available: ALL });
-    assert.deepStrictEqual(r.routes.map((x) => x.role), ['quick', 'executor', 'planner', 'local-heavy', 'frontier']);
+    assert.deepStrictEqual(
+      r.routes.map((x) => x.role),
+      ['quick', 'executor', 'planner', 'local-heavy', 'frontier'],
+    );
     const weights = r.routes.map((x) => x.weight);
-    assert.deepStrictEqual(weights, [...weights].sort((a, b) => a - b));
+    assert.deepStrictEqual(
+      weights,
+      [...weights].sort((a, b) => a - b),
+    );
   });
 
   test('handles duplicates, an omitted available list and an exact match', () => {
@@ -93,12 +102,7 @@ describe('rune route CLI', () => {
   test('prints ranked routes as JSON', () => {
     const out = execFileSync(
       process.execPath,
-      [
-        RUNE_BIN, 'route',
-        '--requires', 'tools,long-context',
-        '--available', 'tools,long-context,fast',
-        '--json',
-      ],
+      [RUNE_BIN, 'route', '--requires', 'tools,long-context', '--available', 'tools,long-context,fast', '--json'],
       { encoding: 'utf8' },
     );
     const doc = JSON.parse(out);
@@ -122,11 +126,9 @@ describe('rune route CLI', () => {
   test('a no-match exits 1 in JSON mode too', () => {
     let err;
     try {
-      execFileSync(
-        process.execPath,
-        [RUNE_BIN, 'route', '--requires', 'vision', '--available', 'vision', '--json'],
-        { encoding: 'utf8' },
-      );
+      execFileSync(process.execPath, [RUNE_BIN, 'route', '--requires', 'vision', '--available', 'vision', '--json'], {
+        encoding: 'utf8',
+      });
     } catch (e) {
       err = e;
     }
