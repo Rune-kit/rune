@@ -6,6 +6,10 @@ Claude Code reads `CLAUDE.md`, which holds the same rules plus the skill-routing
 Rune is a 67-skill engineering mesh for AI coding agents: 5 layers, 248 connections, 46 signals, compiled to 16 platforms.
 Philosophy: **less skills, deeper connections.**
 
+## Installing Rune for a user (agent runbook)
+
+If a user gave you this repository URL and asked **"install this for me"**, follow **[docs/INSTALL-AGENT.md](docs/INSTALL-AGENT.md)** step by step. It covers OS & platform detection, `npm i -g @rune-kit/rune`, `rune setup` / `rune init` + `rune build`, optional Pro/Business roots, hooks, `rune serve setup` (including `--expose tunnel --hostname <host>` fixed Cloudflare domains and `--autostart`), connecting Claude Code / OpenCode / Grok Bot, Business Console, `rune update`, `rune doctor`, what to ask the user vs. decide autonomously, and every hidden feature to offer.
+
 ## Setup and commands
 
 Node.js ≥ 18, no build step for the source. Install dev deps with `npm install`.

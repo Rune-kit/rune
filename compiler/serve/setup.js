@@ -29,6 +29,13 @@ import { mergeOpencodeConfig, OPENCODE_SERVE_URL } from '../lib/opencode-artifac
 import { resolveOpenCodeVersion } from '../lib/opencode-version.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey, writeServeConfig } from './auth.js';
 import { installService } from './install.js';
+import {
+  defaultTunnelConfigPath,
+  defaultTunnelTokenPath,
+  normalizeHostname,
+  provisionCloudflareNamedTunnel,
+  provisionLocalNamedTunnel,
+} from './named-tunnel.js';
 import { whichSync } from './runner.js';
 import { findCloudflared } from './tunnel.js';
 
@@ -232,7 +239,14 @@ export function serveArgsFromProfile(p, { configPath, defaultConfig = defaultCon
     if (p.businessRoot) a['business-root'] = p.businessRoot;
   }
   if (p.skillsDir) a['skills-dir'] = p.skillsDir;
-  if (p.expose === 'tunnel') a.tunnel = true;
+  if (p.expose === 'tunnel') {
+    a.tunnel = true;
+    if (p.hostname) {
+      a.hostname = p.hostname;
+      if (p.tunnelTokenFile) a['tunnel-token-file'] = p.tunnelTokenFile;
+      else if (p.tunnelConfigFile) a['tunnel-config'] = p.tunnelConfigFile;
+    }
+  }
   if (p.expose !== 'local') a['trust-proxy'] = true; // only the local proxy can reach 127.0.0.1
   if (p.allowQueryKey) a['allow-query-key'] = true; // clients that cannot send headers (?key=)
   if (configPath && path.resolve(configPath) !== path.resolve(defaultConfig)) a.config = configPath;
@@ -675,6 +689,18 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
     skillsDir: typeof args['skills-dir'] === 'string' ? args['skills-dir'] : previous.skillsDir || null,
     expose: typeof args.expose === 'string' ? args.expose : null,
     domain: typeof args.domain === 'string' ? args.domain : previous.domain || null,
+    hostname: typeof args.hostname === 'string' ? args.hostname : previous.hostname || null,
+    tunnelName: typeof args['tunnel-name'] === 'string' ? args['tunnel-name'] : previous.tunnelName || null,
+    tunnelId: typeof args['tunnel-id'] === 'string' ? args['tunnel-id'] : previous.tunnelId || null,
+    tunnelMode: previous.tunnelMode || null,
+    tunnelTokenFile:
+      typeof args['tunnel-token-file'] === 'string'
+        ? path.resolve(args['tunnel-token-file'])
+        : previous.tunnelTokenFile || null,
+    tunnelConfigFile:
+      typeof args['tunnel-config'] === 'string'
+        ? path.resolve(args['tunnel-config'])
+        : previous.tunnelConfigFile || null,
     service: args.service === true ? true : args['no-service'] ? false : null,
     autostart: args.autostart === true ? true : args['no-autostart'] ? false : previous.autostart ? true : null,
     start: !args['no-start'],
@@ -686,7 +712,7 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
   };
   if (!Number.isInteger(p.port) || p.port < 1 || p.port > 65535) throw new Error(`Invalid --port ${args.port}`);
   if (args.tailscale === true && !p.expose) p.expose = 'tailscale';
-  if (args.tunnel === true && !p.expose) p.expose = 'tunnel';
+  if ((args.tunnel === true || typeof args.hostname === 'string') && !p.expose) p.expose = 'tunnel';
 
   if (rl) {
     if (!p.noTiers) {
@@ -728,6 +754,19 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
   if (p.expose === 'domain' && !p.domain) throw new Error('--expose domain needs --domain <host>');
   if (p.expose === 'tailscale' && !envInfo.tailscale) throw new Error('--expose tailscale: `tailscale` is not on PATH');
   if (p.domain) p.domain = p.domain.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (p.hostname) {
+    if (p.expose !== 'tunnel') throw new Error('--hostname is only valid with --expose tunnel');
+    p.hostname = normalizeHostname(p.hostname);
+    // Switching to a different hostname invalidates cached tunnel credentials unless explicitly passed.
+    if (previous.hostname && previous.hostname !== p.hostname) {
+      if (typeof args['tunnel-id'] !== 'string') p.tunnelId = null;
+      if (typeof args['tunnel-token-file'] !== 'string') p.tunnelTokenFile = null;
+      if (typeof args['tunnel-config'] !== 'string') p.tunnelConfigFile = null;
+      p.tunnelMode = null;
+    }
+    if (p.tunnelTokenFile) p.tunnelMode = 'token';
+    else if (p.tunnelConfigFile) p.tunnelMode = 'config';
+  }
   if (p.service === null) p.service = envInfo.systemdUser && envInfo.kind === 'vps' && !envInfo.npx;
   if (p.service && !envInfo.systemdUser) p.service = false;
   return p;
@@ -791,6 +830,61 @@ export async function runSetup({
     const cf = await (deps.ensureCloudflared || ensureCloudflared)({ allowDownload: !args['no-download'], log });
     exposure.cloudflared = cf.path;
     exposure.cloudflaredDownloaded = cf.downloaded;
+    if (profile.hostname) {
+      const hasTokenFile = Boolean(profile.tunnelTokenFile && existsSync(profile.tunnelTokenFile));
+      const hasConfigFile = Boolean(profile.tunnelConfigFile && existsSync(profile.tunnelConfigFile));
+      if (!hasTokenFile && !hasConfigFile) {
+        const cfApiToken = deps.cfApiToken ?? process.env.CLOUDFLARE_API_TOKEN ?? null;
+        if (cfApiToken) {
+          const prov = await (deps.provisionCloudflareNamedTunnel || provisionCloudflareNamedTunnel)({
+            apiToken: cfApiToken,
+            hostname: profile.hostname,
+            port: profile.port,
+            accountId:
+              (typeof args['cf-account'] === 'string' ? args['cf-account'] : null) ||
+              process.env.CLOUDFLARE_ACCOUNT_ID ||
+              null,
+            zoneId:
+              (typeof args['cf-zone'] === 'string' ? args['cf-zone'] : null) || process.env.CLOUDFLARE_ZONE_ID || null,
+            tunnelName: profile.tunnelName,
+            tokenFile: profile.tunnelTokenFile || defaultTunnelTokenPath(configPath),
+            fetchImpl: deps.fetch,
+            log,
+          });
+          profile.tunnelId = prov.tunnelId;
+          profile.tunnelName = prov.tunnelName;
+          profile.tunnelMode = 'token';
+          profile.tunnelTokenFile = prov.tokenFile;
+          profile.tunnelConfigFile = null;
+          exposure.dnsRecordId = prov.dnsRecordId || null;
+          exposure.cnameTarget = prov.cnameTarget || null;
+        } else {
+          const prov = await (deps.provisionLocalNamedTunnel || provisionLocalNamedTunnel)({
+            cloudflaredBin: cf.path,
+            hostname: profile.hostname,
+            port: profile.port,
+            tunnelName: profile.tunnelName,
+            configFile: profile.tunnelConfigFile || defaultTunnelConfigPath(configPath),
+            log,
+          });
+          profile.tunnelId = prov.tunnelId;
+          profile.tunnelName = prov.tunnelName;
+          profile.tunnelMode = 'config';
+          profile.tunnelConfigFile = prov.configFile;
+          profile.tunnelTokenFile = null;
+          exposure.cnameTarget = prov.cnameTarget || null;
+        }
+      }
+      exposure.publicUrl = `https://${profile.hostname}/mcp`;
+      exposure.hostname = profile.hostname;
+      exposure.tunnelId = profile.tunnelId || null;
+      exposure.tunnelMode = profile.tunnelMode || null;
+      // Persist tunnelId, hostname, and token/config file paths (never the raw token).
+      writeServeConfig(
+        { ...readServeConfig(configPath), setup: { ...profile, updatedAt: new Date().toISOString() } },
+        configPath,
+      );
+    }
   }
   if (profile.expose === 'domain') {
     exposure.publicUrl = `https://${profile.domain}/mcp`;
@@ -841,9 +935,9 @@ export async function runSetup({
     if (started.state?.tunnelError) exposure.tunnelError = started.state.tunnelError;
     if (profile.expose === 'tunnel' && !started.state?.publicUrl)
       report.warnings.push(`Tunnel did not come up: ${started.state?.tunnelError || 'unknown error'} — see the log`);
-    if (profile.expose === 'tunnel')
+    if (profile.expose === 'tunnel' && !profile.hostname)
       report.warnings.push(
-        'Quick-tunnel URLs change when the server restarts. After a restart run `rune serve connect grok-bot` and update the connector — or use --expose domain for a fixed URL.',
+        'Quick-tunnel URLs change when the server restarts. After a restart run `rune serve connect grok-bot` and update the connector — or pass --hostname <host> (or --expose domain) for a fixed URL.',
       );
     if (profile.expose === 'tailscale') {
       try {
@@ -924,6 +1018,10 @@ export async function serveStatus({ configPath, deep = false, deps = {} }) {
   };
   if (!st.publicUrl && st.profile?.expose === 'domain' && st.profile.domain)
     st.publicUrl = `https://${st.profile.domain}/mcp`;
+  if (!st.publicUrl && st.profile?.expose === 'tunnel' && st.profile.hostname)
+    st.publicUrl = `https://${st.profile.hostname}/mcp`;
+  if (st.profile?.hostname) st.hostname = st.profile.hostname;
+  if (st.profile?.tunnelId) st.tunnelId = st.profile.tunnelId;
   if (!st.configured) st.problems.push('Not set up yet — run: rune serve setup');
   else if (stale) {
     st.problems.push(
@@ -964,7 +1062,13 @@ function printStatus(st, out, { doctor }) {
   );
   if (st.localUrl) out(`    local      ${st.localUrl}`);
   if (st.publicUrl) out(`    public     ${st.publicUrl}`);
-  if (st.profile) out(`    exposure   ${st.profile.expose}${st.service ? ' · systemd user service' : ''}`);
+  if (st.profile) {
+    const modeLabel =
+      st.profile.expose === 'tunnel' && st.profile.hostname
+        ? `tunnel (named · ${st.profile.hostname}${st.profile.tunnelId ? ` · ${st.profile.tunnelId}` : ''})`
+        : st.profile.expose;
+    out(`    exposure   ${modeLabel}${st.service ? ' · systemd user service' : ''}`);
+  }
   if (st.health) {
     for (const [where, h] of Object.entries(st.health)) {
       const hs = h.handshake
@@ -1114,6 +1218,12 @@ export async function cmdServeSetup({
     }
     // `start` = re-run setup with the saved profile, no questions, key untouched.
     args = { ...args, yes: true, expose: cfg.setup.expose, domain: cfg.setup.domain ?? undefined };
+    if (cfg.setup.port) args.port ??= String(cfg.setup.port);
+    if (cfg.setup.hostname) args.hostname ??= cfg.setup.hostname;
+    if (cfg.setup.tunnelName) args['tunnel-name'] ??= cfg.setup.tunnelName;
+    if (cfg.setup.tunnelId) args['tunnel-id'] ??= cfg.setup.tunnelId;
+    if (cfg.setup.tunnelTokenFile) args['tunnel-token-file'] ??= cfg.setup.tunnelTokenFile;
+    if (cfg.setup.tunnelConfigFile) args['tunnel-config'] ??= cfg.setup.tunnelConfigFile;
     if (cfg.setup.proRoot) args['pro-root'] ??= cfg.setup.proRoot;
     if (cfg.setup.businessRoot) args['business-root'] ??= cfg.setup.businessRoot;
     if (cfg.setup.noTiers) args['no-tiers'] = true;

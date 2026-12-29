@@ -10,6 +10,8 @@
 
 ## Install
 
+Agent install runbook: https://raw.githubusercontent.com/rune-kit/rune/master/docs/INSTALL-AGENT.md (step-by-step install for an AI agent: OS/platform detection, CLI, hooks, `rune serve` with `--expose tunnel --hostname <host>` & `--autostart`, MCP Skills extension, Business Console, `rune update`, `rune doctor`, feature discovery).
+
 - Any agent: `npx skills add rune-kit/rune`
 - Claude Code: `claude plugin marketplace add rune-kit/rune`, then `claude plugin install rune@rune-kit`, then `npx @rune-kit/rune setup` to wire hooks
 - OpenAI Codex: `codex plugin marketplace add rune-kit/rune`, then `codex plugin add rune@rune-kit`

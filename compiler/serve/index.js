@@ -24,7 +24,7 @@ import { createRuneMcpServer } from './mcp.js';
 import { createRunner } from './runner.js';
 import { clearState, cmdServeSetup, defaultKeyOutPath, statePathFor, writeKeyFile, writeState } from './setup.js';
 import { createRuneSkillsExtension } from './skills-ext.js';
-import { startTunnel } from './tunnel.js';
+import { startNamedTunnel, startTunnel } from './tunnel.js';
 
 /**
  * Work out which roots to serve.
@@ -151,13 +151,30 @@ export async function startServe({
 
   let tunnel = null;
   let tunnelError = null;
+  const namedHostname = typeof args.hostname === 'string' ? args.hostname : null;
+  const namedTokenFile = typeof args['tunnel-token-file'] === 'string' ? args['tunnel-token-file'] : null;
+  const namedConfigFile = typeof args['tunnel-config'] === 'string' ? args['tunnel-config'] : null;
+  const isNamedTunnel = Boolean(args.tunnel && (namedHostname || namedTokenFile || namedConfigFile));
   if (args.tunnel) {
     const target = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : shownHost}:${bound.port}`;
     try {
-      tunnel = await (opts.startTunnel || startTunnel)({
-        target,
-        log: (m) => out(`  ⚠ --tunnel: ${m}`),
-      });
+      if (isNamedTunnel) {
+        const cfg = readServeConfig(configPath);
+        const hostname = namedHostname || cfg?.setup?.hostname;
+        const tokenFile = namedTokenFile || cfg?.setup?.tunnelTokenFile || null;
+        const configFile = namedConfigFile || cfg?.setup?.tunnelConfigFile || null;
+        tunnel = await (opts.startNamedTunnel || startNamedTunnel)({
+          hostname,
+          tokenFile,
+          configFile,
+          log: (m) => out(`  ⚠ --tunnel: ${m}`),
+        });
+      } else {
+        tunnel = await (opts.startTunnel || startTunnel)({
+          target,
+          log: (m) => out(`  ⚠ --tunnel: ${m}`),
+        });
+      }
     } catch (err) {
       tunnelError = err.message;
       out(`  ⚠ --tunnel: ${err.message}`);
@@ -171,7 +188,11 @@ export async function startServe({
   if (consoleMount)
     out(`  Business Console: http://${shownHost}:${bound.port}/console/  (serve key form, key never in the URL)`);
   if (tunnel)
-    out(`  Public HTTPS (Cloudflare quick tunnel, EXPERIMENTAL — changes each start): ${tunnel.publicUrl}/mcp`);
+    out(
+      isNamedTunnel
+        ? `  Public HTTPS (Cloudflare named tunnel, fixed): ${tunnel.publicUrl}/mcp`
+        : `  Public HTTPS (Cloudflare quick tunnel, EXPERIMENTAL — changes each start): ${tunnel.publicUrl}/mcp`,
+    );
   if (keyInfo.created) {
     out('');
     out('  New server key (shown ONCE — store it in your password manager):');
@@ -374,9 +395,15 @@ export const USAGE = `
              [--config <file>]                    key file (default ~/.rune/serve.json)
   rune serve --stdio                              MCP over stdio (local or via ssh)
              [--tunnel]                           EXPERIMENTAL: public https via cloudflared quick tunnel
+             [--hostname <host>]                  fixed Cloudflare named tunnel (with --tunnel)
+             [--tunnel-token-file <file>]         0600 Cloudflare tunnel token file
+             [--tunnel-config <file>]             local cloudflared YAML config file
   rune serve setup                                guided setup: key, HTTPS, service, health check, connect
              [--yes] [--json]                     no questions (agents / scripts), JSON report
              [--expose local|tunnel|domain|tailscale] [--domain <host>]
+             [--hostname <host>]                  fixed Cloudflare named tunnel (with --expose tunnel)
+             [--tunnel-name <name>] [--cf-account <id>] [--cf-zone <id>]
+             [--tunnel-token-file <file>] [--tunnel-config <file>]
              [--service|--no-service] [--autostart|--no-autostart] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
              [--allow-query-key]                  also accept ?key= (saved; a later setup keeps it)
              [--no-allow-query-key]               turn ?key= back off and save that

@@ -26,6 +26,8 @@ npx skills add rune-kit/rune
 
 <sub>One command, ~80 agents: installs every Rune skill into the agents you pick, via <a href="https://skills.sh/rune-kit/rune">skills.sh</a>. For hooks, subagents and the full mesh, use the native install for your agent below.</sub>
 
+<sub><strong>Installing via an AI agent?</strong> Hand it <a href="docs/INSTALL-AGENT.md"><code>docs/INSTALL-AGENT.md</code></a> — step-by-step runbook covering CLI, hooks, MCP <code>rune serve</code> (including fixed Cloudflare domains &amp; autostart), and hidden features.</sub>
+
 <!--
   ╔══════════════════════════════════════════════════════════════════╗
   ║  DEMO GIF PLACEHOLDER — replace before launch                     ║

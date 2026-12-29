@@ -139,6 +139,8 @@ The key is **never** printed again after setup — not by `status`, `connect` or
 ```text
 rune serve setup [--yes] [--json]
                  [--expose local|tunnel|domain|tailscale] [--domain rune.example.com]
+                 [--hostname rune.example.com] [--tunnel-name <name>] [--cf-account <id>] [--cf-zone <id>]
+                 [--tunnel-token-file <file>] [--tunnel-config <file>] [--autostart | --no-autostart]
                  [--port 8787] [--pro-root <dir>] [--business-root <dir>] [--no-tiers] [--skills-dir a,b]
                  [--service | --no-service] [--no-start]
                  [--rotate-key] [--key-out <file>] [--no-download] [--config <file>]
@@ -149,7 +151,8 @@ rune serve setup [--yes] [--json]
 |---|---|---|
 | `tunnel` (default on a VPS / over SSH) | Grok Bot and any remote agent, no domain | Cloudflare quick tunnel. `cloudflared` is downloaded from Cloudflare's GitHub releases into `~/.rune/bin` if missing (no root). Tries QUIC, falls back to HTTP/2 on TCP 443. **The URL changes when the server restarts** — run `rune serve connect grok-bot` and update the connector, or use `domain`. |
 | `local` (default on a desktop) | agents on the same machine | `http://127.0.0.1:8787/mcp`. Grok Bot cannot reach it. |
-| `domain` | a fixed URL | Needs DNS → this server and a reverse proxy. Setup prints the Caddyfile block: `rune.example.com { reverse_proxy 127.0.0.1:8787 }` (Caddy gets the certificate). |
+| `tunnel --hostname <host>` | a fixed URL on your Cloudflare domain (no open ports) | Cloudflare named tunnel. With `CLOUDFLARE_API_TOKEN`, setup creates a remote-managed tunnel, sets ingress `<host> -> http://127.0.0.1:<port>`, creates the proxied CNAME `<host> -> <tunnel-id>.cfargotunnel.com`, and saves the run token to `~/.rune/serve-tunnel.token` (`0600`, never printed). Without an API token, falls back to `cloudflared tunnel login` / `create` / `route dns` with a local YAML config (`~/.rune/serve-tunnel.yml`). |
+| `domain` | a fixed URL (self-hosted proxy) | Needs DNS → this server and a reverse proxy. Setup prints the Caddyfile block: `rune.example.com { reverse_proxy 127.0.0.1:8787 }` (Caddy gets the certificate). |
 | `tailscale` | your tailnet / Funnel | Runs `tailscale funnel --bg 8787` and uses `https://<machine>.<tailnet>.ts.net/mcp`. Funnel must be enabled for the node. |
 
 Keeping it running: on Linux with a systemd user session (most VPSes) setup writes `~/.config/systemd/user/rune-serve.service`, enables and starts it, and tries `loginctl enable-linger` so it survives logout and reboots (`--no-service` to skip). Elsewhere it starts a background process (log: `~/.rune/serve.log`) and tells you how to start it at login. Install Rune globally first (`npm i -g`), not through `npx`, so the service points at a path that stays.
@@ -294,8 +297,8 @@ rune serve key rotate                           mint a new key, print it once
 rune serve key path                             where the key hash lives
 ```
 
-Files: `~/.rune/serve.json` (key hash + saved setup, 0600), `~/.rune/serve-state.json` (running pid, URLs), `~/.rune/serve.log` (background process log), `~/.rune/bin/cloudflared` (if setup downloaded it).
+Files: `~/.rune/serve.json` (key hash + saved setup including tunnelId/hostname, 0600), `~/.rune/serve-tunnel.token` or `~/.rune/serve-tunnel.yml` (named-tunnel credentials, 0600, never printed), `~/.rune/serve-state.json` (running pid, URLs), `~/.rune/serve.log` (background process log), `~/.rune/bin/cloudflared` (if setup downloaded it).
 
-Environment: `RUNE_SERVE_KEY` (fixed key, nothing stored), `RUNE_SERVE_CONFIG` (key file path), `RUNE_KEY` (used by `doctor` for the handshake), `RUNE_PRO_ROOT`, `RUNE_BUSINESS_ROOT`.
+Environment: `RUNE_SERVE_KEY` (fixed key, nothing stored), `RUNE_SERVE_CONFIG` (key file path), `RUNE_KEY` (used by `doctor` for the handshake), `RUNE_PRO_ROOT`, `RUNE_BUSINESS_ROOT`, `CLOUDFLARE_API_TOKEN` (optional, for remote-managed named tunnel provisioning; optional `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`).
 
 The server is stateless Streamable HTTP (JSON responses, no sessions), so it works behind any reverse proxy or load balancer.

@@ -1,14 +1,16 @@
 /**
  * EXPERIMENTAL — `rune serve --tunnel`
  *
- * Opens a Cloudflare quick tunnel (`cloudflared tunnel --url …`) to the local
+ * Opens a Cloudflare quick tunnel (`cloudflared tunnel --url …`) or a fixed
+ * named tunnel (`cloudflared tunnel run --token …` / `--config …`) to the local
  * server so remote agents get an https URL with no open port and no
- * certificate to manage. Quick-tunnel URLs change on every start; for a fixed
- * hostname set up a named tunnel (see docs/SERVE.md).
+ * certificate to manage. Quick-tunnel URLs change on every start; named tunnels
+ * keep a fixed hostname (see docs/SERVE.md).
  */
 
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { normalizeHostname, readTunnelToken } from './named-tunnel.js';
 import { whichSync } from './runner.js';
 
 const URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
@@ -52,15 +54,12 @@ export function isRetryableTunnelError(err) {
   const m = String(err?.message || err);
   if (/cloudflared` not found|not installed and --no-download|No cloudflared build/i.test(m)) return false;
   if (/never connected/i.test(m)) return false;
+  if (/token file not found|token file is empty|Invalid --hostname/i.test(m)) return false;
   return /exited \(\d+\) before the tunnel was up|did not report a tunnel URL/i.test(m);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/**
- * @param {{ target: string, command?: string, args?: string[], timeoutMs?: number, env?: NodeJS.ProcessEnv }} opts
- * @returns {Promise<{ publicUrl: string, stop: () => void }>}
- */
 /**
  * Find cloudflared: PATH first, then the user-space copy `rune serve setup`
  * downloads to ~/.rune/bin (resolved from the env's HOME/USERPROFILE).
@@ -99,6 +98,133 @@ export async function startTunnel(opts) {
     }
   }
   throw lastErr;
+}
+
+/**
+ * Start a Cloudflare named tunnel (`cloudflared tunnel run --token …` or `--config …`)
+ * with `windowsHide: true`. Resolves once `cloudflared` registers an edge connection.
+ */
+export async function startNamedTunnel(opts) {
+  const host = normalizeHostname(opts.hostname);
+  const attempts = Math.max(1, opts.attempts ?? TUNNEL_ATTEMPTS);
+  const backoffMs = opts.backoffMs ?? TUNNEL_BACKOFF_MS;
+  const log = opts.log;
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await startNamedTunnelOnce({ ...opts, hostname: host });
+    } catch (err) {
+      lastErr = err;
+      if (!opts.args && /never connected/.test(err.message)) {
+        try {
+          return await startNamedTunnelOnce({ ...opts, hostname: host, protocol: 'http2' });
+        } catch (err2) {
+          lastErr = err2;
+        }
+      }
+      if (!isRetryableTunnelError(lastErr) || i === attempts - 1) throw lastErr;
+      const wait = backoffMs * 2 ** i;
+      log?.(`${lastErr.message}. Retrying in ${Math.round(wait / 100) / 10}s (attempt ${i + 2}/${attempts})…`);
+      await sleep(wait);
+    }
+  }
+  throw lastErr;
+}
+
+function redact(text, secret) {
+  if (!secret || !text) return text;
+  return String(text).split(secret).join('[REDACTED]');
+}
+
+function startNamedTunnelOnce({
+  hostname,
+  tokenFile,
+  configFile,
+  command = 'cloudflared',
+  args,
+  protocol,
+  timeoutMs = 30_000,
+  env = process.env,
+  spawnImpl = spawn,
+}) {
+  const bin = args && path.isAbsolute(command) ? command : findCloudflared(env, command);
+  if (!bin) {
+    return Promise.reject(
+      new Error(
+        '`cloudflared` not found on PATH. Run `rune serve setup --expose tunnel --hostname <host>` (downloads it to ~/.rune/bin), or install cloudflared yourself.',
+      ),
+    );
+  }
+  let secret = null;
+  let argv = args;
+  if (!argv) {
+    if (tokenFile) {
+      secret = readTunnelToken(tokenFile);
+      argv = ['tunnel', '--no-autoupdate', ...(protocol ? ['--protocol', protocol] : []), 'run', '--token', secret];
+    } else if (configFile) {
+      argv = [
+        'tunnel',
+        '--no-autoupdate',
+        ...(protocol ? ['--protocol', protocol] : []),
+        '--config',
+        configFile,
+        'run',
+      ];
+    } else {
+      return Promise.reject(new Error('Named tunnel requires --tunnel-token-file or --tunnel-config'));
+    }
+  }
+  const publicUrl = `https://${hostname}`;
+  return new Promise((resolve, reject) => {
+    const child = spawnImpl(bin, argv, {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env,
+      shell: false,
+      windowsHide: true,
+    });
+    let buf = '';
+    let done = false;
+    const stop = () => {
+      if (child.exitCode === null) child.kill('SIGTERM');
+    };
+    let lastErr = '';
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      stop();
+      reject(
+        new Error(
+          `cloudflared named tunnel for ${publicUrl} never connected to the Cloudflare edge within ${Math.round(timeoutMs / 1000)}s${lastErr ? ` (${redact(lastErr, secret)})` : ''} — outbound tunnel traffic may be blocked`,
+        ),
+      );
+    }, timeoutMs);
+    const onData = (c) => {
+      if (done) return;
+      const chunk = redact(c.toString('utf-8'), secret);
+      buf = (buf + chunk).slice(-8192);
+      const err = chunk.match(/ERR ([^\n]{0,160})/);
+      if (err) lastErr = err[1].trim();
+      if (/Registered tunnel connection/i.test(buf)) {
+        done = true;
+        clearTimeout(timer);
+        resolve({ publicUrl, stop, child });
+      }
+    };
+    child.stdout.on('data', onData);
+    child.stderr.on('data', onData);
+    child.on('error', (err) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on('exit', (code) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(new Error(formatCloudflaredExit(code, redact(buf, secret), redact(lastErr, secret))));
+    });
+  });
 }
 
 function startTunnelOnce({ target, command = 'cloudflared', args, protocol, timeoutMs = 30_000, env = process.env }) {
