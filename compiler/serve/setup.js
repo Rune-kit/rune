@@ -112,7 +112,8 @@ export function detectEnvironment({
   arch = process.arch,
   runeRoot = '',
   which = (c) => whichSync(c, env.PATH || ''),
-  systemdCheck = () => spawnSync('systemctl', ['--user', 'show-environment'], { stdio: 'ignore' }).status === 0,
+  systemdCheck = () =>
+    spawnSync('systemctl', ['--user', 'show-environment'], { stdio: 'ignore', windowsHide: true }).status === 0,
 } = {}) {
   const ssh = Boolean(env.SSH_CONNECTION || env.SSH_TTY);
   const headless = platform === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY;
@@ -187,7 +188,7 @@ export async function ensureCloudflared({
   const tmp = `${target}.download`;
   writeFileSync(tmp, bytes, { mode: 0o755 });
   if (asset.archive) {
-    const r = spawnSync('tar', ['-xzf', tmp, '-C', binDir], { stdio: 'ignore' });
+    const r = spawnSync('tar', ['-xzf', tmp, '-C', binDir], { stdio: 'ignore', windowsHide: true });
     rmSync(tmp, { force: true });
     if (r.status !== 0 || !existsSync(target)) throw new Error('Could not unpack cloudflared .tgz (needs `tar`)');
   } else {
@@ -205,7 +206,7 @@ export function caddySnippet(domain, port = 8787) {
 
 /** Tailscale Funnel: start it in the background and return the public https URL. */
 export function startTailscaleFunnel({ port, run = spawnSync, bin = 'tailscale' } = {}) {
-  const funnel = run(bin, ['funnel', '--bg', String(port)], { encoding: 'utf-8', timeout: 30_000 });
+  const funnel = run(bin, ['funnel', '--bg', String(port)], { encoding: 'utf-8', timeout: 30_000, windowsHide: true });
   if (funnel.status !== 0) {
     const why = String(funnel.stderr || funnel.stdout || '')
       .trim()
@@ -214,7 +215,7 @@ export function startTailscaleFunnel({ port, run = spawnSync, bin = 'tailscale' 
       `tailscale funnel failed${why ? `: ${why}` : ''} (enable Funnel for this node in the admin console)`,
     );
   }
-  const st = run(bin, ['status', '--json'], { encoding: 'utf-8', timeout: 15_000 });
+  const st = run(bin, ['status', '--json'], { encoding: 'utf-8', timeout: 15_000, windowsHide: true });
   const dns = safe(() => JSON.parse(st.stdout).Self.DNSName, '');
   if (!dns)
     throw new Error('tailscale funnel is on, but `tailscale status --json` did not report this node’s DNS name');
@@ -513,7 +514,7 @@ export async function startBackground({ runeBin, serveArgs, configPath, timeoutM
 }
 
 function systemctl(args, run = spawnSync) {
-  const r = run('systemctl', ['--user', ...args], { encoding: 'utf-8', timeout: 30_000 });
+  const r = run('systemctl', ['--user', ...args], { encoding: 'utf-8', timeout: 30_000, windowsHide: true });
   return { ok: r.status === 0, out: String(r.stderr || r.stdout || '').trim() };
 }
 
@@ -526,7 +527,11 @@ export async function startSystemd({ runeBin, serveArgs, configPath, timeoutMs =
   ];
   const failed = steps.find((s) => !s.ok);
   if (failed) throw new Error(`systemctl --user failed: ${failed.out}`);
-  const linger = run('loginctl', ['enable-linger', os.userInfo().username], { encoding: 'utf-8', timeout: 15_000 });
+  const linger = run('loginctl', ['enable-linger', os.userInfo().username], {
+    encoding: 'utf-8',
+    timeout: 15_000,
+    windowsHide: true,
+  });
   const state = await waitForState(configPath, { timeoutMs });
   if (!state) throw new Error('rune-serve.service started but never reported ready — journalctl --user -u rune-serve');
   return { mode: 'systemd-user', unitPath: res.unitPath, linger: linger.status === 0, pid: state.pid, state };

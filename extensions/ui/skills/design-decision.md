@@ -23,7 +23,7 @@ Emit a `design-system.md` file in the project root (or `.rune/`) with: color tok
 
 #### Domain → Style Matrix
 
-The matrix below provides default mappings. When `references/ui-pro-max-data/styles.csv` is available, query it for **84 additional styles** with industry-specific parameters — filter by domain column for expanded recommendations beyond these 10 defaults.
+The matrix below provides default mappings. When `references/ui-pro-max-data/styles.csv` is available, query it for **89 additional styles** with industry-specific parameters — filter by the `Style Category`, `Keywords` or `Best For` column for expanded recommendations beyond these 10 defaults. Skip rows whose `Status` is `deprecated`.
 
 ```
 Domain            Style              Palette              Typography         Component Aesthetic
@@ -54,10 +54,12 @@ When the user provides a reference URL, live demo, or walkthrough video — or a
 #### Extended Data (UI/UX Pro Max)
 
 When `references/ui-pro-max-data/` exists:
-- `styles.csv` — 84 styles with color params, animation, WCAG levels, mobile flags
-- `typography.csv` — 73 font pairings with Google Fonts URLs, Tailwind config, mood keywords
-- `ui-reasoning.csv` — 161 industry-specific reasoning rules (filter by domain)
-- Query: filter CSV by domain/category column → get expanded recommendations
+- `styles.csv` — 89 styles with color params, animation, WCAG levels, mobile flags; `Status` is `active`, `supplemental` or `deprecated`
+- `products.csv` — 194 product types with `Keywords`, primary/secondary style, landing pattern and palette focus; start here to map a domain to a `Product Type`
+- `landing.csv` — 34 landing page patterns (section order, CTA placement, color strategy); replaces the deprecated landing styles
+- `typography.csv` — 74 font pairings with Google Fonts URLs, Tailwind config, mood keywords
+- `ui-reasoning.csv` — 194 industry-specific reasoning rules (filter by `UI_Category`)
+- Query: filter CSV by `Product Type`, `UI_Category`, `Style Category` or `Keywords` → get expanded recommendations
 
 #### Style Characteristic Reference
 

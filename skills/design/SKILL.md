@@ -66,13 +66,13 @@ Load the design knowledge base before reasoning:
 
 ### External Data Source
 
-Design intelligence data from [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, 42.8k★).
-Located at `references/ui-pro-max-data/` — 161 palettes, 84 styles, 73 font pairings, 161 reasoning rules, 99 UX guidelines.
+Design intelligence data from [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, 175k★).
+Located at `references/ui-pro-max-data/` — 194 palettes, 89 styles, 74 font pairings, 194 reasoning rules, 141 UX guidelines, 194 product profiles, 34 landing patterns.
 
 When `references/ui-pro-max-data/` is available:
-- Step 2: query `styles.csv` for domain-matched visual styles (expands from 10 → 84)
-- Step 3: query `ui-reasoning.csv` for industry-specific design rules (161 rules)
-- Step 3: query `colors.csv` for palette alternatives (expands from 10 → 161)
+- Step 2: query `products.csv` by `Product Type`/`Keywords` to find the product row, then `styles.csv` for domain-matched visual styles (expands from 10 → 89). Skip rows whose `Status` is `deprecated` and follow `Replacement Domain`/`Replacement ID` (deprecated landing styles moved to `landing.csv`)
+- Step 3: query `ui-reasoning.csv` for industry-specific design rules (194 rules; `Reasoning` and `Confidence` columns explain each rule)
+- Step 3: query `colors.csv` by `Product Type` for palette alternatives (expands from 10 → 194)
 - Step 6 (Anti-AI): cross-check proposed style against reasoning DB — if flagged as "AI-generic", suggest 3 alternatives
 
 > **Choosing vs. Crafting**: UI/UX Pro Max helps you **choose** palettes, typography, and style rules. To **craft** premium transitions, tactile micro-interactions, and high-craft surfaces (especially when matching a reference URL or video), run the **Reference Teardown Workflow** (`extensions/ui/skills/design-decision/references/reference-teardown.md`) to produce `.rune/reference-spec.md`, then implement with `skills/design/MOTION-CRAFT.md` and `extensions/ui/skills/animation-patterns/references/premium-motion-patterns.md`.

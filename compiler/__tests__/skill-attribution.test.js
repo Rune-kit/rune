@@ -37,7 +37,7 @@ const FORBIDDEN = [
 
 /** Lines that look adjacent to the rules above and must keep passing. */
 const MUST_PASS = [
-  'Design intelligence data from [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, 42.8k★).',
+  'Design intelligence data from [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, 175k★).',
   '> Source patterns: production-proven PostgreSQL scaling strategies.',
   'Source: compliance-soc2.yaml',
 ];

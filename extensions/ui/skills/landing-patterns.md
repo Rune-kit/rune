@@ -16,7 +16,7 @@ Landing page section patterns — 12 section archetypes with HTML structure hint
 Classify: acquisition (email capture / waitlist) | conversion (paid plan) | brand (awareness) | product (feature showcase). Goal determines section priority and CTA placement.
 
 **Step 2 — Select section sequence**
-From the section library below, compose a sequence. Recommended base: Hero → Social Proof → Features → How It Works → Testimonials → Pricing → FAQ → CTA Footer. Adjust by goal.
+When `references/ui-pro-max-data/landing.csv` exists, `grep -i "<goal or keyword>"` it for 34 landing patterns with section order, CTA placement and color strategy. From the section library below, compose a sequence. Recommended base: Hero → Social Proof → Features → How It Works → Testimonials → Pricing → FAQ → CTA Footer. Adjust by goal.
 
 **Step 3 — Apply style**
 Pull palette from `palette-picker` and fonts from `type-system`. Apply Anti-AI design rules (see below). Each section gets a distinct visual treatment — do NOT apply the same background/card style to every section.

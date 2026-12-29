@@ -145,7 +145,13 @@ export function createRunner({
             out = Buffer.concat([out, chunk]);
           }
         };
-        const child = spawn(resolved, finalArgv, { cwd, env: childEnv, stdio: ['pipe', 'pipe', 'pipe'], shell: false });
+        const child = spawn(resolved, finalArgv, {
+          cwd,
+          env: childEnv,
+          stdio: ['pipe', 'pipe', 'pipe'],
+          shell: false,
+          windowsHide: true,
+        });
         child.stdout.on('data', append);
         child.stderr.on('data', append);
         const timer = setTimeout(() => {

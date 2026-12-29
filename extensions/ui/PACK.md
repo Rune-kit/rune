@@ -12,7 +12,7 @@ metadata:
 
 # @rune/ui
 
-> Design intelligence data: [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT) — 161 palettes, 84 styles, 73 font pairings, 99 UX guidelines. Located at `references/ui-pro-max-data/`.
+> Design intelligence data: [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT) — 194 palettes, 89 styles, 74 font pairings, 141 UX guidelines. Located at `references/ui-pro-max-data/`.
 
 ## Purpose
 

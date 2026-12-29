@@ -719,7 +719,7 @@ async function cmdVisualize(projectRoot, args) {
           : process.platform === 'darwin'
             ? `open "${outputPath}"`
             : `xdg-open "${outputPath}"`;
-      exec(cmd);
+      exec(cmd, { windowsHide: true });
     } catch {
       /* ignore if browser open fails */
     }
@@ -779,7 +779,7 @@ async function cmdAnalytics(projectRoot, args) {
         : process.platform === 'darwin'
           ? `open "${outputPath}"`
           : `xdg-open "${outputPath}"`;
-    exec(cmd);
+    exec(cmd, { windowsHide: true });
   } catch {
     /* ignore if browser open fails */
   }
@@ -936,7 +936,7 @@ async function cmdDashboard(projectRoot, args) {
         : process.platform === 'darwin'
           ? `open "${outputPath}"`
           : `xdg-open "${outputPath}"`;
-    exec(cmd);
+    exec(cmd, { windowsHide: true });
   } catch {
     /* ignore if browser open fails */
   }

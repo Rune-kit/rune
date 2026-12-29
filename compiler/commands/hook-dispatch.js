@@ -246,6 +246,7 @@ function runScriptGate(script, event, cwd) {
     encoding: 'utf-8',
     timeout: GATE_TIMEOUT_MS,
     maxBuffer: 8 * 1024 * 1024,
+    windowsHide: true,
   });
   if (res.error) return { status: null, stdout: '', stderr: '', error: res.error.message };
   return { status: res.status, stdout: res.stdout || '', stderr: res.stderr || '' };

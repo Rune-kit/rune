@@ -264,6 +264,7 @@ export function runCheck(root, check, { timeoutMs = DEFAULT_CHECK_TIMEOUT_MS, en
     encoding: 'utf-8',
     timeout: timeoutMs,
     maxBuffer: 32 * 1024 * 1024,
+    windowsHide: true,
   };
   if (check.run && !Array.isArray(check.run)) {
     res = spawnSync(check.run, { ...opts, shell: true });
@@ -312,6 +313,7 @@ export function worktreeKey(root) {
       cwd: root,
       encoding: 'utf-8',
       timeout: 5000,
+      windowsHide: true,
     }).trim();
     const indexPath = path.resolve(root, gitIndex);
     tmp = path.join(os.tmpdir(), `rune-checks-index-${randomBytes(6).toString('hex')}`);
@@ -322,8 +324,15 @@ export function worktreeKey(root) {
       env,
       stdio: 'ignore',
       timeout: 30_000,
+      windowsHide: true,
     });
-    return execFileSync('git', ['write-tree'], { cwd: root, env, encoding: 'utf-8', timeout: 10_000 }).trim();
+    return execFileSync('git', ['write-tree'], {
+      cwd: root,
+      env,
+      encoding: 'utf-8',
+      timeout: 10_000,
+      windowsHide: true,
+    }).trim();
   } catch {
     return null;
   } finally {
@@ -338,6 +347,7 @@ export function changedFiles(root) {
       cwd: root,
       encoding: 'utf-8',
       timeout: 10_000,
+      windowsHide: true,
     })
       .split('\n')
       .filter(Boolean);

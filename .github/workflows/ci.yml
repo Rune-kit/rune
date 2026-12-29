@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18, 20, 22]
+        node-version: [20, 22, 24]
 
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,7 @@ jobs:
 
       - name: Install Grok Build CLI (pinned)
         run: |
-          curl -fsSL https://x.ai/cli/install.sh | bash -s 1.0.92
+          curl -fsSL https://x.ai/cli/install.sh | bash -s 1.0.116
           echo "$HOME/.grok/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 

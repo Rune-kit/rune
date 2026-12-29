@@ -1242,6 +1242,7 @@ function git(cwd, args, { allowFail = false } = {}) {
       timeout: 8000,
       maxBuffer: 8 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
     });
   } catch (err) {
     if (allowFail) return err.stdout || '';
@@ -1257,6 +1258,7 @@ function gitShow(cwd, spec) {
       timeout: 8000,
       maxBuffer: MAX_FILE_BYTES + 4096,
       stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
     });
     if (!buf || buf.includes(0) || buf.length > MAX_FILE_BYTES) return null;
     return buf.toString('utf-8');

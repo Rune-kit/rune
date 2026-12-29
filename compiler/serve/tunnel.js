@@ -112,7 +112,13 @@ function startTunnelOnce({ target, command = 'cloudflared', args, protocol, time
   }
   const argv = args || ['tunnel', '--no-autoupdate', ...(protocol ? ['--protocol', protocol] : []), '--url', target];
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, argv, { stdio: ['ignore', 'pipe', 'pipe'], env, shell: false });
+    // windowsHide: a background `rune serve` has no console, so Windows would open a new one for cloudflared.
+    const child = spawn(bin, argv, {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env,
+      shell: false,
+      windowsHide: true,
+    });
     let buf = '';
     let done = false;
     const stop = () => {
