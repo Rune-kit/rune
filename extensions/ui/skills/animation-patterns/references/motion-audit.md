@@ -81,10 +81,34 @@ For each finding, save the frames around it: a strip of screenshots (for example
 
 Run the same scenario with `reducedMotion: 'reduce'`. Movement, parallax and scale should be gone or replaced by a short fade; `animation-patterns.md` Step 3 lists the source checks. A reduced-motion branch that exists in CSS but is bypassed by JS animation shows up here as `reduced-motion-leak`.
 
+## Reference-Spec Comparison & Motion Quality Scorecard
+
+When a reference teardown spec (`.rune/reference-spec.md`, produced by [reference-teardown.md](../../design-decision/references/reference-teardown.md)) exists, compare your rendered build against it before shipping:
+
+1. **Capture before / mid-flight / after frames** at the same viewport, theme, and timestamps as the reference (e.g. `before.png`, `t-0080ms.png`, `t-0160ms.png`, `t-0260ms.png`, `t-0400ms.png`, `t-0600ms.png`, `after.png`), using `teardown-probe.mjs` or your Playwright verification scenario.
+2. **Compare layout AND motion** — check alignment, spacing, radii, and contrast on the still frames, AND score the transition on the 5-dimension rubric below (0–2 each, max 10):
+
+| Dimension | 0 (Fail) | 1 (Partial) | 2 (Match) |
+|---|---|---|---|
+| **Timing fidelity** | > 40% off spec or wrong enter/exit ratio | Within 20–40% of spec | Within ±20% of spec; exits ~60–70% of enters |
+| **Easing & feel** | Linear / default `ease` where spec uses strong curve or spring | Right family, visibly sluggish or overly bouncy | Matches spec curve/spring feel across mid-flight frames |
+| **Choreography & origin** | Wrong `transform-origin`, missing stagger, or simultaneous pop | Origin right, stagger or reading order off | Origin, reading-order stagger, and enter/exit symmetry match spec |
+| **Jank & compositor cleanliness** | Layout-thrashing properties (`width`/`height`/`top`/`left`), `jump`, or `sibling-jump` | Minor subpixel jitter or leftover `will-change` | Compositor-only (`transform`, `opacity`, `clip-path`), zero unallowed findings |
+| **Reduced-motion compliance** | `reduced-motion-leak` (spatial travel/FLIP still runs) | CSS reduced, JS/GSAP/Motion still moves | Both CSS and JS respect `prefers-reduced-motion: reduce` (and calm mode) |
+
+### Explicit "Not Done Until It Matches the Spec" Gates
+
+Do **not** report the UI motion task as complete until **all** of these pass:
+- **Zero unallowed severe findings**: no `pop-in`, `cut-exit`, `jump`, `appear-then-jump`, `sibling-jump`, `never-settles`, or `reduced-motion-leak`.
+- **Score gate**: Motion Quality Scorecard **≥ 8 / 10** with **no dimension scored 0**.
+- **Layout parity**: before/after frames match the design tokens and component states without overflow, clipped labels, or broken contrast.
+- **Re-verified after fix**: every fix is followed by a fresh capture from the same pinned start state.
+
 ## Done when
 
 - [ ] Scenario recorded frame by frame with pinned conditions, normal and reduced motion
-- [ ] Every mid-flight frame inspected for the tracked elements
+- [ ] Before, mid-flight, and after frames captured and inspected for every tracked element
 - [ ] Findings listed with element, frame and scenario; intended ones covered by `expect` or a reasoned allowlist
+- [ ] Compared against `.rune/reference-spec.md` (when present): Motion Quality Scorecard ≥ 8/10, no 0s, layout parity verified
 - [ ] Evidence strips saved for each finding; stale allowlist entries removed
-- [ ] Fixes re-checked by re-running the same scenario
+- [ ] Fixes re-checked by re-running the same scenario — **not done until it matches the spec**

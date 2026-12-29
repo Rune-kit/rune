@@ -75,6 +75,8 @@ When `references/ui-pro-max-data/` is available:
 - Step 3: query `colors.csv` for palette alternatives (expands from 10 → 161)
 - Step 6 (Anti-AI): cross-check proposed style against reasoning DB — if flagged as "AI-generic", suggest 3 alternatives
 
+> **Choosing vs. Crafting**: UI/UX Pro Max helps you **choose** palettes, typography, and style rules. To **craft** premium transitions, tactile micro-interactions, and high-craft surfaces (especially when matching a reference URL or video), run the **Reference Teardown Workflow** (`extensions/ui/skills/design-decision/references/reference-teardown.md`) to produce `.rune/reference-spec.md`, then implement with `skills/design/MOTION-CRAFT.md` and `extensions/ui/skills/animation-patterns/references/premium-motion-patterns.md`.
+
 ### Step 1 — Discover
 
 Invoke `scout` to detect:
@@ -314,6 +316,7 @@ If violations found → add them to `.rune/design-system.md` Anti-Patterns secti
 ### Step 6.5 — 6-Pillar Visual Audit
 
 > Full detail moved to [`references/visual-audit.md`](references/visual-audit.md) (progressive disclosure). **Read that file before executing this section.**
+> For interactive transitions or when `.rune/reference-spec.md` is present, also run the motion-aware visual QA scorecard and "not done until it matches the spec" gates in `extensions/ui/skills/animation-patterns/references/motion-audit.md` and `skills/browser-pilot/references/ui-verification-loop.md`.
 
 ### Step 7 — UX Writing Patterns
 

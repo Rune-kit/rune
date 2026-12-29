@@ -3,7 +3,7 @@ name: "@rune/ui"
 description: Frontend UI patterns. Use when scoring React health, tuning Core Web Vitals, or building design systems, palettes, typography, components, landing pages, a11y, or animations.
 metadata:
   author: runedev
-  version: "0.4.0"
+  version: "0.5.0"
   layer: L4
   price: "$12"
   target: Frontend developers
@@ -40,6 +40,8 @@ Frontend development accumulates invisible debt: ad-hoc color variables, mismatc
 - `/rune web-vitals` — audit Core Web Vitals and performance
 - Auto-trigger (3D/cinematic): when the task says cinematic hero, 3D hero, WebGL hero, scroll animation, scroll-driven camera, scrollytelling, parallax scene, 3D product viewer, product showcase, golden hour hero, or `three`, `@react-three/fiber`, `@google/model-viewer` appear in a landing or marketing page
 - `/rune landing-patterns` also covers the cinematic 3D hero, scroll-driven camera and 3D product showcase (`skills/landing-patterns/references/`)
+- `/rune design-decision` also covers the **Reference Teardown Workflow** (`skills/design-decision/references/reference-teardown.md` + `teardown-probe.mjs`) for turning a reference URL or video into `.rune/reference-spec.md`
+- `/rune animation-patterns` also ships the **Premium Motion & Interaction Pattern Library** (`skills/animation-patterns/references/premium-motion-patterns.md`) and motion-aware visual QA scorecard (`skills/animation-patterns/references/motion-audit.md`)
 - Called by `cook` (L1) when frontend task is detected
 - Called by `review` (L2) when UI code is under review
 - Called by `design` (L2) when visual design decisions needed
@@ -140,7 +142,7 @@ landing-patterns (3D references) → animation-patterns: scroll-driven camera sh
 - Landing section sequence composed; Anti-AI rules verified; responsive audit at 375/768/1280px complete; conversion checklist passed
 - Design system .md generated with color, typography, component, and anti-pattern rules for the product domain
 - Axe-core scan shows zero critical/serious violations; focus trap audit complete; skip nav link present
-- All animations pass `prefers-reduced-motion` audit; page transition pattern implemented
+- All animations pass `prefers-reduced-motion` audit; page transition pattern implemented; motion-aware visual QA passes scorecard (≥ 8/10, no 0s, zero unallowed severe findings) against `.rune/reference-spec.md` when present
 - 3D hero / scroll story / product showcase (when requested): page complete without the canvas; three.js lazy after first paint; poster is the LCP element; tier, DPR cap, pause, reduced-motion still and no-WebGL poster in place; LCP/CLS/INP measured on vs off with budgets enforced; controls keyboard-operable, scroll never hijacked, contrast verified at every pose (full checklists in `skills/landing-patterns/references/web3d-performance.md`)
 
 ## Cost Profile

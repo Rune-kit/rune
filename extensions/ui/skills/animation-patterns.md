@@ -15,8 +15,8 @@ Motion design patterns — micro-interactions, page transitions, scroll animatio
 **Step 1 — Detect interaction points**
 Use Grep to find hover handlers (`onMouseEnter`, `:hover`), route changes (Next.js `useRouter`, SvelteKit `goto`), and loading states (`isLoading`, `isPending`). Read component files to understand where motion can add feedback or polish.
 
-**Step 2 — Apply micro-interactions**
-For each interaction point, select the appropriate pattern: hover → scale + shadow lift; button click → press-down (scale 0.97); data load → skeleton pulse then fade-in; route change → slide or fade transition. Emit the updated component with motion classes or Framer Motion variants.
+**Step 2 — Apply micro-interactions & premium motion patterns**
+For each interaction point, read [references/premium-motion-patterns.md](animation-patterns/references/premium-motion-patterns.md) and `skills/design/MOTION-CRAFT.md` instead of guessing curves or durations. It provides concrete numbers and original recipes across **Motion (`motion/react`)**, **CSS**, **Radix Primitives (`data-state`)**, **GSAP + Flip**, **Anime.js v4**, and **Svelte 5** (plus distilled `magicui` effects, `cmdk` command palette, and `echarts` chart motion pointer) for: shared-element / FLIP panel morphs, anchor-aware popovers & notifications, settings section transitions & circular theme reveals, drawers & bottom sheets, frequency-gated `⌘K` command palettes, toast stacks, gliding `clip-path` / `layoutId` tab & segmented indicators, reading-order list staggers, pointer-gated hover micro-interactions, spring presets, reduced-motion fallbacks, and compositor performance rules. If `.rune/reference-spec.md` exists (from [reference-teardown.md](design-decision/references/reference-teardown.md)), match its exact timing and easing table.
 
 **Step 3 — Audit reduced-motion compliance**
 Use Grep to find every animation/transition declaration. Verify each is wrapped in a `prefers-reduced-motion: no-preference` media query or uses Framer Motion's `useReducedMotion()` hook. Flag any that are not.
@@ -48,8 +48,8 @@ If `.rune/design-system.md` contains a `## Mood` section, read the selected mood
 **Step 6 — Scroll-driven 3D camera (only when the page has a three.js scene)**
 Camera moves tied to scroll (one shot per section, damped, native scroll, stills under reduced motion) are specified in [landing-patterns → scroll-camera](landing-patterns/references/scroll-camera.md); the performance and `prefers-reduced-motion` rules for any WebGL layer are in [web3d-performance](landing-patterns/references/web3d-performance.md). The reduced-motion audit in Step 3 includes the WebGL loop: it must stop travel, parallax and animated grain.
 
-**Step 7 — Motion audit (after adding or changing motion)**
-Check the rendered frames, not only the source: record the interaction frame by frame and look for pops, jumps, overshoot, motion that never settles, and motion still running under reduced motion. Procedure, findings and allowlist rules: [references/motion-audit.md](animation-patterns/references/motion-audit.md).
+**Step 7 — Motion-aware visual QA (after adding or changing motion)**
+Check the rendered frames, not only the source: capture before, mid-flight, and after frames, compare against `.rune/reference-spec.md` (when present), and score timing, easing, choreography, jank, and reduced-motion compliance. Do not mark work done until it passes the scorecard (≥ 8/10, no 0s) and zero-severe-findings gate. Procedure, rubric, and allowlist rules: [references/motion-audit.md](animation-patterns/references/motion-audit.md).
 
 #### Example
 

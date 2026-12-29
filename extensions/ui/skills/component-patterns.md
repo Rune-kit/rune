@@ -49,7 +49,7 @@ When designing card-based layouts, apply named archetypes instead of uniform gri
 5. **Wide Data Stream** breaks vertical rhythm — use as section separator between dense blocks
 6. **Contextual Panel** is secondary — triggered by interaction, never shown by default on load
 
-**Checking components across states:** capture a matrix (light/dark × desktop/mobile × motion/reduced motion × hover, focus, open, error, empty, loading) and compare before/after with a tree diff and image diff scores. See [references/state-matrix.md](component-patterns/references/state-matrix.md).
+**Checking components across states:** capture a matrix (light/dark × desktop/mobile × motion/reduced motion × hover, focus, open, error, empty, loading) and compare before/after with a tree diff and image diff scores. See [references/state-matrix.md](component-patterns/references/state-matrix.md). For interactive overlays and controls (popovers, notifications, drawers, sheets, command palettes, toast stacks, gliding tab/segmented indicators, FLIP morphs), pair state structure with the concrete transition recipes in [animation-patterns/references/premium-motion-patterns.md](animation-patterns/references/premium-motion-patterns.md).
 
 #### Example
 

@@ -42,6 +42,15 @@ DevTools          Terminal + Crisp   terminal-dark        JetBrains Mono+Inter C
 * Palette not shown in palette-picker example block — generate with same CSS custom props pattern.
 ```
 
+#### Reference Teardown & Motion Craft (Choosing vs. Crafting)
+
+UI/UX Pro Max (`references/ui-pro-max-data/`) is for **choosing** palettes, font pairings, and baseline style rules. It will not by itself produce high-craft transitions or tactile UI.
+
+When the user provides a reference URL, live demo, or walkthrough video — or asks for premium, template-grade UI craft:
+1. Run the **Reference Teardown Workflow** ([references/reference-teardown.md](design-decision/references/reference-teardown.md)) and optional Playwright probe ([teardown-probe.mjs](design-decision/references/teardown-probe.mjs)) to capture every state, measure transitions (`duration`, `easing`, `stagger`, `origin`, animated properties), extract surface/radius/hairline tokens, and emit `.rune/reference-spec.md`.
+2. Hand off implementation to `animation-patterns` using [premium-motion-patterns.md](animation-patterns/references/premium-motion-patterns.md) and `skills/design/MOTION-CRAFT.md`.
+3. Gate completion on motion-aware visual QA ([motion-audit.md](animation-patterns/references/motion-audit.md)).
+
 #### Extended Data (UI/UX Pro Max)
 
 When `references/ui-pro-max-data/` exists:

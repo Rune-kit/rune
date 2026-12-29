@@ -15,7 +15,7 @@ One screenshot of the default state misses regressions that only appear in dark 
 | Colour scheme | `light`, `dark` (plus high contrast / `forced-colors` if supported) |
 | Viewport | desktop (e.g. 1280×720), mobile (e.g. 390×844) |
 | Motion | `no-preference`, `reduce` |
-| State | default, hover, focus-visible, open/expanded, disabled, loading, empty, error |
+| State | default, hover, focus-visible, open/expanded, disabled, loading, empty, error (plus drop-zone `isDragActive`/`isDragAccept`/`isDragReject` and theme-toggle `light`/`dark` states where present) |
 | Scale (optional) | browser zoom or root font size 100%, 125%, 200% |
 
 Not every combination is needed. Cover every axis value at least once, and add full combinations for the components the change touches.
@@ -86,6 +86,14 @@ console.log(JSON.stringify({ similarity: +(100 * (1 - sum / (n * 3 * 255))).toFi
 - Tree changed → behaviour or content change; confirm it was intended.
 
 Thresholds are guidance: anti-aliasing and font rendering differ between machines, so compare captures made in the same environment (same OS, browser version, DPR). Review diffs; do not auto-accept changed baselines. Update a baseline only after a person or the task owner confirms the change is intended.
+
+## Overlay & Interactive Primitive States (`radix-ui/primitives`, MIT)
+
+For popovers, dialogs, dropdown menus, tooltips, tabs, and accordions, verify the interaction & a11y contract established by [radix-ui/primitives](https://github.com/radix-ui/primitives) (MIT) across your state matrix:
+
+- **State & placement attributes**: capture and animate via `data-state="open"` / `data-state="closed"` (and `data-side="top"|"right"|"bottom"|"left"`, `data-align`), anchoring transitions to `--radix-*-content-transform-origin`. See `animation-patterns/references/premium-motion-patterns.md` §2 & §4 for concrete CSS and Motion recipes.
+- **Focus & dismiss contract**: verify keyboard Tab focus trap while open, `Escape` key dismiss, outside-pointer dismiss, and **focus restoration** back to the triggering control on close.
+- **ARIA parity**: assert `aria-expanded`, `aria-controls`, `role="dialog"|"menu"|"listbox"`, and accessible name in every `open` cell's `.aria.yml` snapshot.
 
 ## Done when
 
