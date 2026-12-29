@@ -13,7 +13,7 @@
 import './polyfill.js';
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { detectTiers } from '../commands/setup.js';
 import { defaultConfigPath, ensureKey, readServeConfig, rotateKey } from './auth.js';
 import { createCatalog, DEFAULT_MAX_BYTES } from './catalog.js';
@@ -23,6 +23,7 @@ import { installService } from './install.js';
 import { createRuneMcpServer } from './mcp.js';
 import { createRunner } from './runner.js';
 import { clearState, cmdServeSetup, defaultKeyOutPath, statePathFor, writeKeyFile, writeState } from './setup.js';
+import { createRuneSkillsExtension } from './skills-ext.js';
 import { startTunnel } from './tunnel.js';
 
 /**
@@ -87,9 +88,10 @@ export async function startServe({
   const roots = resolveServeRoots({ runeRoot, projectRoot, args, detect });
   const catalog = createCatalog({ roots, maxBytes: intFlag(args['max-bytes'], DEFAULT_MAX_BYTES, { min: 1024 }) });
   const serverName = typeof args.name === 'string' ? args.name : 'rune';
+  const skillsExtension = createRuneSkillsExtension(catalog);
   const makeServer = () => {
     catalog.refreshIfStale();
-    return createRuneMcpServer({ catalog, version, serverName, runner });
+    return createRuneMcpServer({ catalog, version, serverName, runner, skillsExtension });
   };
 
   if (args.stdio) {
@@ -375,7 +377,7 @@ export const USAGE = `
   rune serve setup                                guided setup: key, HTTPS, service, health check, connect
              [--yes] [--json]                     no questions (agents / scripts), JSON report
              [--expose local|tunnel|domain|tailscale] [--domain <host>]
-             [--service|--no-service] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
+             [--service|--no-service] [--autostart|--no-autostart] [--no-start] [--rotate-key] [--key-out <file>] [--no-download]
              [--allow-query-key]                  also accept ?key= (saved; a later setup keeps it)
              [--no-allow-query-key]               turn ?key= back off and save that
                                                   No terminal (agent/CI/pipe)? --yes is required, and a new

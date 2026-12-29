@@ -11,7 +11,7 @@
 
 import './polyfill.js';
 import http from 'node:http';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import { extractKey, verifyKey } from './auth.js';
 
 export const DEFAULT_BODY_LIMIT = 1024 * 1024;
@@ -136,7 +136,7 @@ export function clientIp(req, trustProxy) {
 
 /**
  * @param {{
- *   createServer: () => import('@modelcontextprotocol/sdk/server/mcp.js').McpServer,
+ *   createServer: () => import('@modelcontextprotocol/server').McpServer,
  *   keyHash: string | (() => string),
  *   info: () => object,
  *   rateLimit?: number,
@@ -160,6 +160,10 @@ export function createHttpHandler({
 }) {
   const limiter = createRateLimiter({ limit: rateLimit });
   const authFailLimiter = createRateLimiter({ limit: 10 });
+  const mcpHandler = createMcpHandler(() => createServer(), {
+    responseMode: 'auto',
+    legacy: { enableJsonResponse: true },
+  });
 
   return async function handle(req, res) {
     const url = new URL(req.url || '/', 'http://localhost');
@@ -195,10 +199,10 @@ export function createHttpHandler({
       return rpcError(res, 405, -32000, 'Method not allowed (stateless server: use POST)', { allow: 'POST' });
     }
 
-    let parsed;
+    let raw;
     try {
-      const raw = await readBody(req, bodyLimit);
-      parsed = raw ? JSON.parse(raw) : undefined;
+      raw = await readBody(req, bodyLimit);
+      if (raw) JSON.parse(raw);
     } catch (err) {
       if (err.status === 413) {
         // Drain the in-flight body and keep the connection alive: closing the
@@ -209,15 +213,29 @@ export function createHttpHandler({
       return rpcError(res, 400, -32700, 'Parse error');
     }
 
-    const server = createServer();
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-    res.on('close', () => {
-      transport.close().catch(() => {});
-      server.close().catch(() => {});
-    });
     try {
-      await server.connect(transport);
-      await transport.handleRequest(req, res, parsed);
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(req.headers)) {
+        if (v === undefined) continue;
+        if (Array.isArray(v)) {
+          for (const item of v) headers.append(k, item);
+        } else {
+          headers.set(k, v);
+        }
+      }
+      const webReq = new Request(url.href, {
+        method: req.method,
+        headers,
+        body: raw || undefined,
+      });
+      const webRes = await mcpHandler.fetch(webReq);
+      const resHeaders = {};
+      webRes.headers.forEach((v, k) => {
+        resHeaders[k] = v;
+      });
+      const buf = Buffer.from(await webRes.arrayBuffer());
+      res.writeHead(webRes.status, resHeaders);
+      res.end(buf);
     } catch (err) {
       log(`request error: ${err.message}`);
       rpcError(res, 500, -32603, 'Internal error');

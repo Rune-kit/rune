@@ -5,8 +5,7 @@ import { platform as osPlatform, tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { ensureKey, extractKey, hashKey, readServeConfig, rotateKey, verifyKey } from '../serve/auth.js';
 import { createCatalog, normalizeSkillName, resolveInside } from '../serve/catalog.js';
 import { clientIp, createRateLimiter } from '../serve/http.js';
@@ -465,7 +464,7 @@ describe('serve: end-to-end over Streamable HTTP', () => {
 
 describe('serve: stdio mode via the CLI', () => {
   test('`rune serve --stdio` speaks clean MCP on stdout', async () => {
-    const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+    const { StdioClientTransport } = await import('@modelcontextprotocol/client/stdio');
     const client = new Client({ name: 'rune-stdio-test', version: '1.0.0' });
     await client.connect(
       new StdioClientTransport({
@@ -481,5 +480,183 @@ describe('serve: stdio mode via the CLI', () => {
     } finally {
       await client.close();
     }
+  });
+});
+
+describe('serve: MCP Skills extension (io.modelcontextprotocol/skills, SEP-2640)', () => {
+  let srv;
+  let tmp;
+  let baseUrl;
+  let key;
+
+  before(async () => {
+    tmp = await mkdtemp(path.join(tmpdir(), 'rune-serve-skills-ext-'));
+    const freeRoot = path.join(tmp, 'free');
+    await mkdir(path.join(freeRoot, 'skills', 'demo-skill', 'references'), { recursive: true });
+    await writeFile(
+      path.join(freeRoot, 'skills', 'demo-skill', 'SKILL.md'),
+      '---\nname: demo-skill\ndescription: Demo skill for MCP Skills extension tests.\nmetadata:\n  layer: L2\n---\n# Demo Skill\nFollow these steps.\n',
+    );
+    await writeFile(
+      path.join(freeRoot, 'skills', 'demo-skill', 'references', 'guide.md'),
+      '# Reference Guide\nDetailed reference content.\n',
+    );
+    await mkdir(path.join(freeRoot, 'extensions', 'demo-pack', 'skills'), { recursive: true });
+    await writeFile(
+      path.join(freeRoot, 'extensions', 'demo-pack', 'PACK.md'),
+      '---\nname: "@rune/demo-pack"\ndescription: Demo pack for MCP Skills extension tests.\n---\n# Demo Pack\n',
+    );
+    srv = await startServe({
+      runeRoot: freeRoot,
+      projectRoot: tmp,
+      args: { port: 0, host: '127.0.0.1', config: path.join(tmp, 'serve.json'), 'no-tiers': true },
+      version: '2.40.0-test',
+      out: () => {},
+    });
+    baseUrl = srv.url;
+    key = srv.key;
+  });
+
+  after(async () => {
+    if (srv) await srv.close();
+    if (tmp) await rm(tmp, { recursive: true, force: true });
+  });
+
+  async function rpcModern(method, params = {}) {
+    const res = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${key}`,
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'mcp-protocol-version': '2026-07-28',
+        'mcp-method': method,
+        ...(params.uri && method === 'resources/read' ? { 'mcp-name': params.uri } : {}),
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method,
+        params: {
+          ...params,
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+            'io.modelcontextprotocol/clientCapabilities': {},
+          },
+        },
+      }),
+    });
+    assert.strictEqual(res.status, 200);
+    return res.json();
+  }
+
+  test('2026-07-28 server/discover advertises io.modelcontextprotocol/skills with directoryRead', async () => {
+    const body = await rpcModern('server/discover', {});
+    const ext = body.result?.capabilities?.extensions?.['io.modelcontextprotocol/skills'];
+    assert.ok(ext, 'expected io.modelcontextprotocol/skills extension capability');
+    assert.strictEqual(ext.directoryRead, true);
+  });
+
+  test('remains backward compatible with 2025-11-25 clients via initialize', async () => {
+    const res = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${key}`,
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'legacy-client', version: '1.0' },
+        },
+      }),
+    });
+    assert.strictEqual(res.status, 200);
+    const rawText = await res.text();
+    const jsonLine = rawText.startsWith('{')
+      ? rawText
+      : rawText
+          .split('\n')
+          .find((l) => l.startsWith('data: '))
+          ?.slice('data: '.length);
+    const body = JSON.parse(jsonLine);
+    assert.strictEqual(body.result.protocolVersion, '2025-11-25');
+    assert.ok(body.result.capabilities?.tools, 'legacy client still sees tools capability');
+    assert.ok(
+      body.result.capabilities?.extensions?.['io.modelcontextprotocol/skills'],
+      'legacy initialize also advertises skills extension',
+    );
+  });
+
+  test('skills/list returns skill:// URIs with valid names, sha256 digests and sizes', async () => {
+    const body = await rpcModern('skills/list', {});
+    const skills = body.result?.skills || [];
+    assert.strictEqual(skills.length, 2);
+    const demo = skills.find((s) => s.uri === 'skill://free/demo-skill/SKILL.md');
+    assert.ok(demo, 'expected demo-skill entry');
+    assert.strictEqual(demo.frontmatter.name, 'demo-skill');
+    assert.ok(
+      demo.resources.some(
+        (r) => r.uri === 'skill://free/demo-skill/SKILL.md' && /^sha256:[0-9a-f]{64}$/.test(r.digest) && r.size > 0,
+      ),
+    );
+    assert.ok(
+      demo.resources.some(
+        (r) => r.uri === 'skill://free/demo-skill/references/guide.md' && /^sha256:[0-9a-f]{64}$/.test(r.digest),
+      ),
+    );
+    const pack = skills.find((s) => s.uri === 'skill://free/demo-pack/SKILL.md');
+    assert.ok(pack, 'expected demo-pack entry normalized to valid SEP-2640 name');
+    assert.strictEqual(pack.frontmatter.name, 'demo-pack');
+  });
+
+  test('skills/get returns a single skill record and rejects unknown URIs', async () => {
+    const found = await rpcModern('skills/get', { uri: 'skill://free/demo-skill/SKILL.md' });
+    assert.strictEqual(found.result?.skill?.frontmatter?.name, 'demo-skill');
+    const missing = await rpcModern('skills/get', { uri: 'skill://free/no-such-skill/SKILL.md' });
+    assert.ok(missing.error, 'expected JSON-RPC error for unknown skill');
+  });
+
+  test('resources/read serves SKILL.md and reference files and blocks path traversal', async () => {
+    const main = await rpcModern('resources/read', { uri: 'skill://free/demo-skill/SKILL.md' });
+    assert.match(main.result?.contents?.[0]?.text || '', /Follow these steps/);
+    const ref = await rpcModern('resources/read', { uri: 'skill://free/demo-skill/references/guide.md' });
+    assert.match(ref.result?.contents?.[0]?.text || '', /Detailed reference content/);
+    const travRes = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${key}`,
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'mcp-protocol-version': '2026-07-28',
+        'mcp-method': 'resources/read',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'resources/read',
+        params: {
+          uri: 'skill://free/demo-skill/../../serve.json',
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+            'io.modelcontextprotocol/clientCapabilities': {},
+          },
+        },
+      }),
+    });
+    const travBody = await travRes.json();
+    assert.ok(travRes.status >= 400 || travBody.error, 'path traversal must be rejected');
+  });
+
+  test('resources/directory/read lists direct children of a skill folder', async () => {
+    const dir = await rpcModern('resources/directory/read', { uri: 'skill://free/demo-skill/' });
+    const names = (dir.result?.resources || []).map((r) => r.name);
+    assert.ok(names.includes('SKILL.md'));
+    assert.ok(names.includes('references/'));
   });
 });

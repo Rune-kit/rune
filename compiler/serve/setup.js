@@ -340,6 +340,8 @@ export async function checkEndpoint(
           ok: true,
           server: init.body.result.serverInfo?.name,
           version: init.body.result.serverInfo?.version,
+          protocolVersion: init.body.result.protocolVersion || null,
+          skillsExtension: Boolean(init.body.result.capabilities?.extensions?.['io.modelcontextprotocol/skills']),
           tools: (tools.body?.result?.tools || []).map((t) => t.name),
         };
       }
@@ -351,7 +353,7 @@ export async function checkEndpoint(
 }
 
 function initParams() {
-  return { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'rune-serve-doctor', version: '1' } };
+  return { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'rune-serve-doctor', version: '1' } };
 }
 
 // ─── connect instructions (never contain the key) ───
@@ -530,6 +532,74 @@ export async function startSystemd({ runeBin, serveArgs, configPath, timeoutMs =
   return { mode: 'systemd-user', unitPath: res.unitPath, linger: linger.status === 0, pid: state.pid, state };
 }
 
+export const WINDOWS_AUTOSTART_TASK = 'RuneServe';
+
+function psSingleQuote(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+/**
+ * Build the PowerShell command that launches `rune serve ...` hidden at Windows logon
+ * without opening a console window.
+ */
+export function buildWindowsAutostartCommand({ nodePath = process.execPath, runeBin, serveArgs = {} }) {
+  const argv = [runeBin, 'serve', ...argsToArgv(serveArgs)];
+  const psArgs = argv.map(psSingleQuote).join(', ');
+  return `Start-Process -FilePath ${psSingleQuote(nodePath)} -ArgumentList @(${psArgs}) -WindowStyle Hidden`;
+}
+
+/**
+ * Register a per-user Windows Scheduled Task (AtLogOn) that starts `rune serve` hidden.
+ * Opt-in only (`rune serve setup --autostart`); removable via `--no-autostart`.
+ */
+export function installWindowsAutostart({
+  nodePath = process.execPath,
+  runeBin,
+  serveArgs = {},
+  taskName = WINDOWS_AUTOSTART_TASK,
+  run = spawnSync,
+} = {}) {
+  const psCmd = buildWindowsAutostartCommand({ nodePath, runeBin, serveArgs });
+  const encoded = Buffer.from(psCmd, 'utf16le').toString('base64');
+  const script = [
+    `$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ${encoded}'`,
+    '$trigger = New-ScheduledTaskTrigger -AtLogOn',
+    '$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable',
+    `Register-ScheduledTask -TaskName ${psSingleQuote(taskName)} -Action $action -Trigger $trigger -Settings $settings -Description 'Start Rune MCP skill server at logon' -Force | Out-Null`,
+  ].join('; ');
+  const r = run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf-8',
+    timeout: 30_000,
+    windowsHide: true,
+  });
+  if (r.status !== 0) {
+    throw new Error(`Could not register Windows logon task ${taskName}: ${String(r.stderr || r.stdout || '').trim()}`);
+  }
+  return { taskName, mode: 'windows-task' };
+}
+
+/** Remove the Windows logon Scheduled Task if present. */
+export function removeWindowsAutostart({ taskName = WINDOWS_AUTOSTART_TASK, run = spawnSync } = {}) {
+  const script = `if (Get-ScheduledTask -TaskName ${psSingleQuote(taskName)} -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName ${psSingleQuote(taskName)} -Confirm:$false }`;
+  const r = run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf-8',
+    timeout: 30_000,
+    windowsHide: true,
+  });
+  return { ok: r.status === 0, taskName, out: String(r.stderr || r.stdout || '').trim() };
+}
+
+/** Return true when the Windows logon Scheduled Task exists. */
+export function queryWindowsAutostart({ taskName = WINDOWS_AUTOSTART_TASK, run = spawnSync } = {}) {
+  const script = `if (Get-ScheduledTask -TaskName ${psSingleQuote(taskName)} -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }`;
+  const r = run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf-8',
+    timeout: 15_000,
+    windowsHide: true,
+  });
+  return r.status === 0;
+}
+
 /** Stop whatever this config's server is: the systemd unit and/or the background pid. */
 export async function stopServer(configPath, { run = spawnSync, kill = process.kill, alive = isAlive } = {}) {
   const stopped = [];
@@ -601,6 +671,7 @@ export async function resolveProfile({ args, envInfo, projectRoot, previous = {}
     expose: typeof args.expose === 'string' ? args.expose : null,
     domain: typeof args.domain === 'string' ? args.domain : previous.domain || null,
     service: args.service === true ? true : args['no-service'] ? false : null,
+    autostart: args.autostart === true ? true : args['no-autostart'] ? false : previous.autostart ? true : null,
     start: !args['no-start'],
     allowQueryKey: args['no-allow-query-key']
       ? false
@@ -727,6 +798,26 @@ export async function runSetup({
   // Start
   const serveArgs = serveArgsFromProfile(profile, { configPath });
   report.serveCommand = `rune serve ${argsToArgv(serveArgs).join(' ')}`;
+
+  // Windows logon auto-start (opt-in via --autostart, removable via --no-autostart)
+  if (envInfo.platform === 'win32') {
+    const wantAutostart = profile.autostart === true || (profile.autostart === null && profile.service === true);
+    const dropAutostart = profile.autostart === false || (profile.autostart === null && profile.service === false);
+    if (wantAutostart) {
+      try {
+        report.autostart = (deps.installWindowsAutostart || installWindowsAutostart)({
+          nodePath: process.execPath,
+          runeBin,
+          serveArgs,
+        });
+      } catch (err) {
+        report.warnings.push(err.message);
+      }
+    } else if (dropAutostart) {
+      const removed = (deps.removeWindowsAutostart || removeWindowsAutostart)();
+      report.autostart = { removed: removed.ok, taskName: removed.taskName };
+    }
+  }
   if (profile.start) {
     await (deps.stopServer || stopServer)(configPath);
     const starter = profile.service ? deps.startSystemd || startSystemd : deps.startBackground || startBackground;
@@ -761,7 +852,7 @@ export async function runSetup({
     if (!profile.service && envInfo.platform !== 'linux')
       report.next.push(
         envInfo.platform === 'win32'
-          ? 'To start at login: Task Scheduler → Create Task → At log on → Action: rune serve start'
+          ? 'To start automatically at login (hidden): re-run with `rune serve setup --autostart` (remove with `--no-autostart`).'
           : 'To start at login: add `rune serve start` to a LaunchAgent (or run it after each reboot).',
       );
 
@@ -873,7 +964,7 @@ function printStatus(st, out, { doctor }) {
     for (const [where, h] of Object.entries(st.health)) {
       const hs = h.handshake
         ? h.handshake.ok
-          ? `handshake ✓ (${h.handshake.tools.length} tools)`
+          ? `handshake ✓ (${h.handshake.tools.length} tools)${h.handshake.skillsExtension ? ' · skills ext ✓' : ''}`
           : `handshake ✗ ${h.handshake.error}`
         : 'handshake skipped (no RUNE_KEY)';
       out(

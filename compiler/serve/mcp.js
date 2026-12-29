@@ -15,8 +15,9 @@
  */
 
 import './polyfill.js';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
+import { createRuneSkillsExtension } from './skills-ext.js';
 
 const DESC_LIMIT = 240;
 
@@ -147,10 +148,11 @@ export function frameSkill(catalog, entry, input, { serverName = 'rune' } = {}) 
 /**
  * @param {{ catalog: ReturnType<import('./catalog.js').createCatalog>, version: string, serverName?: string, runner?: { name: string, run: (prompt: string, opts: object) => Promise<{ ok: boolean, output: string, exitCode: number|null, timedOut: boolean, durationMs: number }> } | null }} opts
  */
-export function createRuneMcpServer({ catalog, version, serverName = 'rune', runner = null }) {
+export function createRuneMcpServer({ catalog, version, serverName = 'rune', runner = null, skillsExtension = null }) {
+  const skillsExt = skillsExtension || createRuneSkillsExtension(catalog);
   const server = new McpServer(
     { name: serverName, title: 'Rune skills', version },
-    { instructions: buildInstructions(catalog, { runner: runner?.name }) },
+    { instructions: buildInstructions(catalog, { runner: runner?.name }), extensions: [skillsExt] },
   );
 
   server.registerTool(

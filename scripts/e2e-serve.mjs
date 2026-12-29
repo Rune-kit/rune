@@ -424,11 +424,24 @@ async function main() {
     assert(pack.status === 0, `npm pack failed: ${pack.stderr}`);
     const tgz = path.join(tmp, pack.stdout.trim().split('\n').pop());
     const prefix = path.join(tmp, 'prefix');
-    const inst = spawnSync(npm, ['install', '--prefix', prefix, tgz, '--silent', '--no-audit', '--no-fund'], {
-      encoding: 'utf-8',
-      shell: IS_WIN,
-      timeout: 240_000,
-    });
+    const inst = spawnSync(
+      npm,
+      [
+        'install',
+        '--prefix',
+        prefix,
+        tgz,
+        '@modelcontextprotocol/client@^2.6.0',
+        '--silent',
+        '--no-audit',
+        '--no-fund',
+      ],
+      {
+        encoding: 'utf-8',
+        shell: IS_WIN,
+        timeout: 240_000,
+      },
+    );
     assert(inst.status === 0, `npm install failed: ${inst.stderr}`);
     const pkgDir = path.join(prefix, 'node_modules', '@rune-kit', 'rune');
     runeBin = path.join(pkgDir, 'compiler', 'bin', 'rune.js');
@@ -436,17 +449,9 @@ async function main() {
     return `@rune-kit/rune ${JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf-8')).version}`;
   });
   if (!runeBin) return;
-  const sdkDir = path.join(
-    path.dirname(path.dirname(path.dirname(runeBin))),
-    'node_modules',
-    '@modelcontextprotocol',
-    'sdk',
-  );
-  const sdkAlt = path.join(tmp, 'prefix', 'node_modules', '@modelcontextprotocol', 'sdk');
-  const dir = existsSync(sdkDir) ? sdkDir : sdkAlt;
-  const clientMod = await import(pathToFileURL(path.join(dir, 'dist', 'esm', 'client', 'index.js')).href);
-  const httpMod = await import(pathToFileURL(path.join(dir, 'dist', 'esm', 'client', 'streamableHttp.js')).href);
-  sdk = { Client: clientMod.Client, Transport: httpMod.StreamableHTTPClientTransport };
+  const clientEntry = path.join(tmp, 'prefix', 'node_modules', '@modelcontextprotocol', 'client', 'dist', 'index.mjs');
+  const clientMod = await import(pathToFileURL(clientEntry).href);
+  sdk = { Client: clientMod.Client, Transport: clientMod.StreamableHTTPClientTransport };
 
   section('2. Help never has side effects; non-TTY refuses without --yes');
   await check('serve --help / setup --help do nothing', () => {

@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { readServeConfig } from '../serve/auth.js';
 import { deliverKey, startServe, USAGE, wantsHelp } from '../serve/index.js';
 import {
+  buildWindowsAutostartCommand,
   CLIENTS,
   caddySnippet,
   checkEndpoint,
@@ -20,7 +21,9 @@ import {
   detectEnvironment,
   ensureCloudflared,
   formatConnect,
+  installWindowsAutostart,
   keyEnvHint,
+  removeWindowsAutostart,
   resolveProfile,
   runSetup,
   serveArgsFromProfile,
@@ -729,5 +732,54 @@ describe('serve stale state and tunnel cleanup', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('serve Windows autostart (--autostart / --no-autostart)', () => {
+  test('buildWindowsAutostartCommand wraps node + rune serve in a hidden Start-Process call', () => {
+    const cmd = buildWindowsAutostartCommand({
+      nodePath: 'C:\\Program Files\\nodejs\\node.exe',
+      runeBin: 'C:\\Users\\me\\rune\\compiler\\bin\\rune.js',
+      serveArgs: { port: 8787, tunnel: true },
+    });
+    assert.match(cmd, /Start-Process -FilePath 'C:\\Program Files\\nodejs\\node\.exe'/);
+    assert.match(cmd, /-WindowStyle Hidden/);
+    assert.match(cmd, /'--tunnel'/);
+  });
+
+  test('installWindowsAutostart and removeWindowsAutostart invoke powershell hidden', () => {
+    const calls = [];
+    const fakeRun = (bin, argv, opts) => {
+      calls.push({ bin, argv, opts });
+      return { status: 0, stdout: '', stderr: '' };
+    };
+    const installed = installWindowsAutostart({
+      nodePath: 'C:\\node.exe',
+      runeBin: 'C:\\rune.js',
+      serveArgs: { port: 8787, tunnel: true },
+      run: fakeRun,
+    });
+    assert.strictEqual(installed.taskName, 'RuneServe');
+    assert.strictEqual(calls[0].bin, 'powershell.exe');
+    assert.strictEqual(calls[0].opts.windowsHide, true);
+    assert.match(calls[0].argv.join(' '), /Register-ScheduledTask/);
+    const removed = removeWindowsAutostart({ run: fakeRun });
+    assert.strictEqual(removed.ok, true);
+    assert.match(calls[1].argv.join(' '), /Unregister-ScheduledTask/);
+  });
+
+  test('resolveProfile parses --autostart and --no-autostart', async () => {
+    const p1 = await resolveProfile({
+      args: { autostart: true, expose: 'tunnel' },
+      envInfo: VPS,
+      projectRoot: tmpdir(),
+    });
+    assert.strictEqual(p1.autostart, true);
+    const p2 = await resolveProfile({
+      args: { 'no-autostart': true, expose: 'tunnel' },
+      envInfo: VPS,
+      projectRoot: tmpdir(),
+    });
+    assert.strictEqual(p2.autostart, false);
   });
 });
