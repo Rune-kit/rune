@@ -25,7 +25,9 @@ import {
   runSetup,
   serveArgsFromProfile,
   serveStatus,
+  stopServer,
   waitForDns,
+  writeState,
 } from '../serve/setup.js';
 
 const RUNE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -667,5 +669,65 @@ describe('waitForDns (a new tunnel name must exist in DNS before the OS is asked
       throw new Error('nx');
     };
     assert.strictEqual(await waitForDns('never.trycloudflare.com', { resolver, timeoutMs: 50 }), false);
+  });
+});
+
+describe('serve stale state and tunnel cleanup', () => {
+  test('serveStatus flags stale state file and orphaned tunnelPid when server pid is dead', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'rune-stale-'));
+    const cfg = path.join(dir, 'serve.json');
+    try {
+      await writeFile(cfg, JSON.stringify({ keyHash: 'abc', keyHint: 'rune_sk_test' }));
+      writeState(
+        {
+          ready: true,
+          pid: 999991,
+          tunnelPid: 999992,
+          url: 'http://127.0.0.1:8787/mcp',
+          publicUrl: 'https://example.trycloudflare.com/mcp',
+          version: '2.38.1',
+          startedAt: '2026-12-20T00:00:00.000Z',
+        },
+        cfg,
+      );
+      const st = await serveStatus({
+        configPath: cfg,
+        deps: { isAlive: (pid) => pid === 999992 },
+      });
+      assert.strictEqual(st.running, false);
+      assert.strictEqual(st.stale, true);
+      assert.strictEqual(st.stalePid, 999991);
+      assert.strictEqual(st.orphanedTunnelPid, 999992);
+      assert.ok(st.problems.some((p) => /Stale state file/.test(p)));
+      assert.ok(st.problems.some((p) => /Orphaned cloudflared tunnel/.test(p)));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('stopServer kills both server pid and tracked tunnelPid and removes state file', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'rune-stop-'));
+    const cfg = path.join(dir, 'serve.json');
+    try {
+      writeState({ ready: true, pid: 44441, tunnelPid: 44442 }, cfg);
+      const killed = [];
+      const live = new Set([44441, 44442]);
+      const stopped = await stopServer(cfg, {
+        alive: (pid) => live.has(pid),
+        kill: (pid, sig) => {
+          killed.push([pid, sig]);
+          live.delete(pid);
+        },
+      });
+      assert.deepStrictEqual(killed, [
+        [44441, 'SIGTERM'],
+        [44442, 'SIGTERM'],
+      ]);
+      assert.ok(stopped.includes('pid 44441'));
+      assert.ok(stopped.includes('tunnel pid 44442'));
+      assert.strictEqual(existsSync(path.join(dir, 'serve-state.json')), false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -20,6 +20,8 @@
  *   --preset <p>         override the detected preset
  *   --tier <t>[,<t>]     override the detected tier list
  *   --dry                preview: skip pulls, pass dry to setup (no writes)
+ *   --check              check for a newer @rune-kit/rune on npm without changing files
+ *   --no-check           skip the npm version check
  */
 
 import { execFile } from 'node:child_process';
@@ -155,6 +157,90 @@ export async function pullTierRepos({ detected, exec = defaultExec }) {
   return { ok: results.every((r) => r.status !== 'failed'), results };
 }
 
+const NPM_LATEST_URL = 'https://registry.npmjs.org/@rune-kit%2Frune/latest';
+
+/**
+ * Compare two semver strings (major.minor.patch). Returns >0 if a > b, <0 if a < b, 0 if equal.
+ * Prerelease tags sort below the corresponding release (e.g. 2.40.0-rc.1 < 2.40.0).
+ */
+export function compareSemver(a, b) {
+  const parse = (v) => {
+    const m = String(v || '')
+      .trim()
+      .replace(/^v/, '')
+      .match(/^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/);
+    if (!m) return null;
+    return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]), pre: m[4] || null };
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  if (!pa || !pb) return 0;
+  for (const k of ['major', 'minor', 'patch']) {
+    if (pa[k] !== pb[k]) return pa[k] - pb[k];
+  }
+  if (pa.pre === pb.pre) return 0;
+  if (!pa.pre) return 1;
+  if (!pb.pre) return -1;
+  return pa.pre.localeCompare(pb.pre);
+}
+
+/**
+ * Check npm for a newer @rune-kit/rune release. Offline-safe and bounded by timeoutMs.
+ * Never throws and never auto-installs.
+ */
+export async function checkFreeVersion({
+  runeRoot,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 4000,
+  registryUrl = NPM_LATEST_URL,
+} = {}) {
+  let current = null;
+  try {
+    const pkgPath = path.join(runeRoot, 'package.json');
+    if (existsSync(pkgPath)) {
+      const pkg = JSON.parse(await readFile(pkgPath, 'utf-8'));
+      if (typeof pkg.version === 'string' && pkg.version.trim()) current = pkg.version.trim();
+    }
+  } catch {
+    // ignore unreadable package.json
+  }
+  if (!current) {
+    return { status: 'unknown', current: null, latest: null, updateAvailable: false };
+  }
+  if (process.env.RUNE_NO_UPDATE_CHECK === '1' || typeof fetchImpl !== 'function') {
+    return { status: 'skipped', current, latest: null, updateAvailable: false };
+  }
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(registryUrl, {
+      headers: { accept: 'application/json' },
+      signal: ac.signal,
+    });
+    if (!res.ok) {
+      return { status: 'offline', current, latest: null, updateAvailable: false, error: `HTTP ${res.status}` };
+    }
+    const data = await res.json();
+    const latest = typeof data?.version === 'string' ? data.version.trim() : null;
+    if (!latest) {
+      return { status: 'offline', current, latest: null, updateAvailable: false, error: 'invalid registry payload' };
+    }
+    const updateAvailable = compareSemver(latest, current) > 0;
+    return {
+      status: updateAvailable ? 'outdated' : 'current',
+      current,
+      latest,
+      updateAvailable,
+      upgradeCommand: 'npm i -g @rune-kit/rune@latest',
+    };
+  } catch (err) {
+    const msg = err?.name === 'AbortError' ? `timed out after ${timeoutMs}ms` : err?.message || 'network error';
+    return { status: 'offline', current, latest: null, updateAvailable: false, error: msg };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Compiled-output verification. Only meaningful for build-pipeline projects
  * (rune.config.json with a non-Claude platform) — Claude Code loads source
@@ -200,6 +286,25 @@ async function defaultDoctorCheck(projectRoot, runeRoot) {
 export async function runUpdate({ projectRoot, runeRoot, args = {}, deps = {} }) {
   const notes = [];
 
+  // ── Check npm for a newer Free package (offline-safe) ──
+  const freeVersion = args['no-check']
+    ? { status: 'skipped', current: null, latest: null, updateAvailable: false }
+    : await (deps.checkFreeVersionFn || checkFreeVersion)({ runeRoot });
+
+  if (args.check) {
+    const platforms = detectPlatforms(projectRoot);
+    const detected = detectTiers(projectRoot, deps.wellKnownPaths ? { wellKnownPaths: deps.wellKnownPaths } : {});
+    return {
+      ok: true,
+      checkOnly: true,
+      freeVersion,
+      platforms,
+      detectedTiers: Object.keys(TIER_ENV_VARS).filter((t) => Boolean(detected[t])),
+      pull: { ok: true, results: [] },
+      notes,
+    };
+  }
+
   // ── 0. Something to update? ──
   const platforms = detectPlatforms(projectRoot);
   if (platforms.length === 0) {
@@ -207,6 +312,7 @@ export async function runUpdate({ projectRoot, runeRoot, args = {}, deps = {} })
       ok: false,
       reason:
         'No Rune installation detected in this project — nothing to update. Run `npx @rune-kit/rune setup` first.',
+      freeVersion,
       pull: { ok: true, results: [] },
       notes,
     };
@@ -233,6 +339,7 @@ export async function runUpdate({ projectRoot, runeRoot, args = {}, deps = {} })
     return {
       ok: false,
       reason: 'tier pull failed — resolve it manually (dirty tree? auth?) then re-run `rune update`',
+      freeVersion,
       pull,
       notes,
     };
@@ -282,7 +389,7 @@ export async function runUpdate({ projectRoot, runeRoot, args = {}, deps = {} })
   const doctor = await (deps.doctorFn || defaultDoctorCheck)(projectRoot, runeRoot);
   const drift = await (deps.checkHookDriftFn || checkHookDrift)(projectRoot);
 
-  return { ok: true, pull, platforms, preset, tiers, setup, drift, doctor, codexReTrust, notes };
+  return { ok: true, freeVersion, pull, platforms, preset, tiers, setup, drift, doctor, codexReTrust, notes };
 }
 
 const PULL_ICONS = { pulled: '✓', absent: '·', skipped: '·', failed: '✗' };
@@ -297,6 +404,25 @@ export function formatUpdateResult(result) {
   lines.push('');
   lines.push('  Rune Update');
   lines.push('  ────────────');
+
+  if (result.freeVersion && result.freeVersion.status !== 'unknown' && result.freeVersion.status !== 'skipped') {
+    const fv = result.freeVersion;
+    if (fv.status === 'outdated') {
+      lines.push(
+        `  ⚠ Free ${fv.current} → ${fv.latest} available: ${fv.upgradeCommand || 'npm i -g @rune-kit/rune@latest'}`,
+      );
+      lines.push('    (or run: npx @rune-kit/rune@latest update)');
+    } else if (fv.status === 'current') {
+      lines.push(`  ✓ Free v${fv.current} is up to date`);
+    } else if (fv.status === 'offline') {
+      lines.push(`  · Free v${fv.current} (npm check skipped: ${fv.error || 'offline'})`);
+    }
+  }
+
+  if (result.checkOnly) {
+    lines.push('');
+    return lines.join('\n');
+  }
 
   if (result.pull?.results?.length > 0) {
     lines.push('  Tier repos:');

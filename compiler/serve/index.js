@@ -202,6 +202,7 @@ export async function startServe({
   return {
     url,
     publicUrl: tunnel ? `${tunnel.publicUrl}/mcp` : null,
+    tunnelPid: tunnel?.child?.pid ?? null,
     tunnelError,
     port: bound.port,
     host,
@@ -327,6 +328,7 @@ export async function cmdServe({ runeRoot, projectRoot, args, positional = [], v
         pid: process.pid,
         url: running.url,
         publicUrl: running.publicUrl,
+        tunnelPid: running.tunnelPid ?? null,
         tunnelError: running.tunnelError,
         version,
         skills: running.catalog.size,

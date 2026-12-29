@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { installHooks } from '../commands/hooks/install.js';
 import { detectTiers } from '../commands/setup.js';
 import {
+  checkFreeVersion,
+  compareSemver,
   detectInstalledPreset,
   detectInstalledTiers,
   formatUpdateResult,
@@ -412,5 +414,83 @@ describe('formatUpdateResult', () => {
     assert.match(out, /pro/);
     assert.match(out, /local changes/);
     assert.match(out, /re-run/i);
+  });
+});
+
+describe('checkFreeVersion and --check', () => {
+  test('compareSemver orders versions and prereleases', () => {
+    assert.ok(compareSemver('2.40.0', '2.39.1') > 0);
+    assert.ok(compareSemver('2.39.1', '2.40.0') < 0);
+    assert.strictEqual(compareSemver('2.39.1', '2.39.1'), 0);
+    assert.ok(compareSemver('2.40.0', '2.40.0-rc.1') > 0);
+  });
+
+  test('reports outdated when npm latest is newer than local package.json', async () => {
+    const runeRoot = await seedFakeRuneRoot(tmpRoot);
+    await writeFile(path.join(runeRoot, 'package.json'), JSON.stringify({ name: '@rune-kit/rune', version: '2.39.1' }));
+    const res = await checkFreeVersion({
+      runeRoot,
+      fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ version: '2.40.0' }) }),
+    });
+    assert.strictEqual(res.status, 'outdated');
+    assert.strictEqual(res.updateAvailable, true);
+    assert.strictEqual(res.current, '2.39.1');
+    assert.strictEqual(res.latest, '2.40.0');
+    const formatted = formatUpdateResult({ ok: true, checkOnly: true, freeVersion: res });
+    assert.match(formatted, /Free 2\.39\.1 → 2\.40\.0 available/);
+    assert.match(formatted, /npm i -g @rune-kit\/rune@latest/);
+  });
+
+  test('reports current when local matches npm latest', async () => {
+    const runeRoot = await seedFakeRuneRoot(tmpRoot);
+    await writeFile(path.join(runeRoot, 'package.json'), JSON.stringify({ name: '@rune-kit/rune', version: '2.39.1' }));
+    const res = await checkFreeVersion({
+      runeRoot,
+      fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ version: '2.39.1' }) }),
+    });
+    assert.strictEqual(res.status, 'current');
+    assert.strictEqual(res.updateAvailable, false);
+  });
+
+  test('is offline-safe when fetch throws or returns non-200', async () => {
+    const runeRoot = await seedFakeRuneRoot(tmpRoot);
+    await writeFile(path.join(runeRoot, 'package.json'), JSON.stringify({ name: '@rune-kit/rune', version: '2.39.1' }));
+    const res = await checkFreeVersion({
+      runeRoot,
+      fetchImpl: async () => {
+        throw new Error('ENOTFOUND');
+      },
+    });
+    assert.strictEqual(res.status, 'offline');
+    assert.strictEqual(res.updateAvailable, false);
+    assert.match(res.error, /ENOTFOUND/);
+  });
+
+  test('runUpdate --check reports Free version without pulling or rewriting files', async () => {
+    const projectRoot = path.join(tmpRoot, 'project');
+    const runeRoot = await seedFakeRuneRoot(tmpRoot);
+    let setupCalled = false;
+    const res = await runUpdate({
+      projectRoot,
+      runeRoot,
+      args: { check: true },
+      deps: {
+        checkFreeVersionFn: async () => ({
+          status: 'outdated',
+          current: '2.39.1',
+          latest: '2.41.0',
+          updateAvailable: true,
+          upgradeCommand: 'npm i -g @rune-kit/rune@latest',
+        }),
+        runSetupFn: async () => {
+          setupCalled = true;
+          return {};
+        },
+      },
+    });
+    assert.strictEqual(res.ok, true);
+    assert.strictEqual(res.checkOnly, true);
+    assert.strictEqual(setupCalled, false);
+    assert.strictEqual(res.freeVersion.latest, '2.41.0');
   });
 });

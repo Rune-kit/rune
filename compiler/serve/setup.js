@@ -531,7 +531,7 @@ export async function startSystemd({ runeBin, serveArgs, configPath, timeoutMs =
 }
 
 /** Stop whatever this config's server is: the systemd unit and/or the background pid. */
-export async function stopServer(configPath, { run = spawnSync } = {}) {
+export async function stopServer(configPath, { run = spawnSync, kill = process.kill, alive = isAlive } = {}) {
   const stopped = [];
   const unit = path.join(os.homedir(), '.config', 'systemd', 'user', 'rune-serve.service');
   if (process.platform === 'linux' && existsSync(unit)) {
@@ -539,10 +539,15 @@ export async function stopServer(configPath, { run = spawnSync } = {}) {
     if (r.ok) stopped.push('systemd');
   }
   const s = readState(configPath);
-  if (s && isAlive(s.pid)) {
-    safe(() => process.kill(s.pid, 'SIGTERM'));
-    for (let i = 0; i < 40 && isAlive(s.pid); i++) await sleep(125);
+  if (s && alive(s.pid)) {
+    safe(() => kill(s.pid, 'SIGTERM'));
+    for (let i = 0; i < 40 && alive(s.pid); i++) await sleep(125);
     stopped.push(`pid ${s.pid}`);
+  }
+  if (s?.tunnelPid && alive(s.tunnelPid)) {
+    safe(() => kill(s.tunnelPid, 'SIGTERM'));
+    for (let i = 0; i < 16 && alive(s.tunnelPid); i++) await sleep(125);
+    stopped.push(`tunnel pid ${s.tunnelPid}`);
   }
   rmSync(statePathFor(configPath), { force: true });
   return stopped;
@@ -791,9 +796,12 @@ export async function runSetup({
 // ─── status / doctor ───
 
 export async function serveStatus({ configPath, deep = false, deps = {} }) {
+  const checkAlive = deps.isAlive || isAlive;
   const cfg = readServeConfig(configPath);
   const state = readState(configPath);
-  const running = Boolean(state && isAlive(state.pid));
+  const running = Boolean(state && checkAlive(state.pid));
+  const stale = Boolean(state && !running);
+  const orphanedTunnelPid = stale && state.tunnelPid && checkAlive(state.tunnelPid) ? state.tunnelPid : null;
   const unitPath = path.join(os.homedir(), '.config', 'systemd', 'user', 'rune-serve.service');
   const st = {
     configured: Boolean(cfg?.keyHash) || Boolean(process.env.RUNE_SERVE_KEY),
@@ -801,7 +809,13 @@ export async function serveStatus({ configPath, deep = false, deps = {} }) {
     keyHint: cfg?.keyHint || (process.env.RUNE_SERVE_KEY ? '$RUNE_SERVE_KEY' : null),
     profile: cfg?.setup || null,
     running,
+    stale,
+    stalePid: stale ? state.pid : null,
+    staleVersion: stale ? state.version || null : null,
+    staleStartedAt: stale ? state.startedAt || null : null,
     pid: running ? state.pid : null,
+    tunnelPid: running ? state.tunnelPid || null : null,
+    orphanedTunnelPid,
     startedAt: running ? state.startedAt : null,
     version: running ? state.version : null,
     skills: running ? state.skills : null,
@@ -815,7 +829,14 @@ export async function serveStatus({ configPath, deep = false, deps = {} }) {
   if (!st.publicUrl && st.profile?.expose === 'domain' && st.profile.domain)
     st.publicUrl = `https://${st.profile.domain}/mcp`;
   if (!st.configured) st.problems.push('Not set up yet — run: rune serve setup');
-  else if (!running) st.problems.push('Server is not running — run: rune serve start');
+  else if (stale) {
+    st.problems.push(
+      `Stale state file (${statePathFor(configPath)}): pid ${state.pid} is not running — run: rune serve stop (to clean up) or rune serve start`,
+    );
+    if (orphanedTunnelPid) {
+      st.problems.push(`Orphaned cloudflared tunnel process (pid ${orphanedTunnelPid}) — run: rune serve stop`);
+    }
+  } else if (!running) st.problems.push('Server is not running — run: rune serve start');
   if (running && st.profile?.expose === 'tunnel' && !st.publicUrl)
     st.problems.push(`Tunnel is down: ${st.tunnelError || 'no public URL'} — run: rune serve start`);
   if (deep && running) {
@@ -843,7 +864,7 @@ function printStatus(st, out, { doctor }) {
   out('');
   out(`  ${ok(st.configured)} key        ${st.keyHint || '—'}  (hash in ${st.configPath})`);
   out(
-    `  ${ok(st.running)} server     ${st.running ? `pid ${st.pid} · v${st.version} · ${st.skills} skills · since ${st.startedAt}` : 'not running'}`,
+    `  ${ok(st.running)} server     ${st.running ? `pid ${st.pid} · v${st.version} · ${st.skills} skills · since ${st.startedAt}` : st.stale ? `stale (pid ${st.stalePid} is dead)` : 'not running'}`,
   );
   if (st.localUrl) out(`    local      ${st.localUrl}`);
   if (st.publicUrl) out(`    public     ${st.publicUrl}`);
