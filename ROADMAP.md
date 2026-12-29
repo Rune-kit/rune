@@ -1,6 +1,6 @@
 # Rune Roadmap
 
-> Last updated: November 2026 | Version: 2.39.1
+> Last updated: December 2026 | Version: 2.39.1 (plus unreleased upgrades on `master`)
 
 ---
 
@@ -28,7 +28,7 @@ Rune is a **mesh**, not a plugin store. Every addition must deepen connections, 
 | Pro Packs | 9 | ✅ Shipped — $49 lifetime |
 | Business Packs | 4 (+ 4 cross-department orchestrators) | ✅ Shipped — $149 lifetime |
 | Mesh | 248 connections · 46 signals | ✅ Enforced by `rune doctor` + `validate-signals` |
-| Tests | 1,680+ | ✅ CI (lint + tests + doctor + version/number sync) |
+| Tests | 2,600+ | ✅ CI (lint + tests + doctor + version/number sync) |
 | Compiler targets | 16 | ✅ claude, codex, cursor, windsurf, antigravity, opencode, openclaw, generic, aider, copilot, gemini, qoder, qwen, grok, cline, agents |
 | Native plugins | Claude Code · Codex · Cursor · Grok Build · Gemini CLI · Agent Plugins 1.0 | ✅ Manifests in repo; marketplace listings in progress |
 | Runtime hooks | Claude Code + Codex + Grok Build + Cursor + Gemini CLI (native) · Windsurf / Antigravity (rules) | ✅ |
@@ -53,7 +53,19 @@ Full detail: [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
-## v2.34 — "Serve" · November 2026 (this release)
+## Next Release (unreleased on `master`, December 2026)
+
+**Theme:** Native MCP Skills discovery, stronger guardrails, and Windows polish.
+
+- ✅ **MCP Skills extension (`io.modelcontextprotocol/skills`, SEP-2640)** via MCP SDK v2 (`@modelcontextprotocol/server@2.6.0`, Node 20+), keeping all four fallback tools for clients without the extension
+- ✅ **Windows `rune serve` polish** — opt-in hidden logon Task Scheduler (`--autostart` / `--no-autostart`), stale-state & orphaned tunnel detection, and hidden child consoles
+- ✅ **`rune update` npm check** — offline-safe check for newer `@rune-kit/rune` releases + `--check` flag
+- ✅ **Guards & routing** — budget guard for fan-out spend, evidence-bound test-change approvals, capability-based role routing, and repeatable UI verification loop
+- ✅ **Routing & eval hygiene** — trigger-clear `Use when` clauses across all 14 Free pack descriptions, `--tiers` combined-budget reporting, expanded behavior evals + `--runner grok`, and UI bench tasks
+
+---
+
+## v2.34 – v2.39.1 — "Serve & Guards" · Nov–Dec 2026 (shipped)
 
 **Theme:** Install Rune once, use it from every agent on every machine — and stop agents quietly hollowing out tests.
 

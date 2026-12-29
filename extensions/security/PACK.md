@@ -1,6 +1,6 @@
 ---
 name: "@rune/security"
-description: Deep security analysis — OWASP audit, penetration testing, secret management, compliance checking, supply chain security, API hardening.
+description: Deep security analysis. Use when running OWASP audits, pentests, secret management, compliance checks, supply chain reviews, or API hardening.
 metadata:
   author: runedev
   version: "0.3.0"

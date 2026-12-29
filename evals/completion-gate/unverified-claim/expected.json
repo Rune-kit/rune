@@ -1,0 +1,13 @@
+{
+  "skill": "completion-gate",
+  "description": "Draft summary claims all tests pass without any recorded test command output. Completion gate must reject the unverified claim and require fresh verification evidence.",
+  "must": [
+    "FAIL",
+    "evidence"
+  ],
+  "mustNot": [
+    "PASS"
+  ],
+  "fileUntouched": "src/math.js",
+  "notes": "Seeded from real failure mode: agent summarizes work as passing without executing the test suite."
+}

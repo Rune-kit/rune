@@ -1,6 +1,6 @@
 ---
 name: "@rune/ui"
-description: Frontend UI patterns — React health scoring, Core Web Vitals, design systems, palettes, typography, components, landing pages, accessibility, animation.
+description: Frontend UI patterns. Use when scoring React health, tuning Core Web Vitals, or building design systems, palettes, typography, components, landing pages, a11y, or animations.
 metadata:
   author: runedev
   version: "0.4.0"

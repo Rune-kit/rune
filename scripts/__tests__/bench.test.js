@@ -29,8 +29,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 
 describe('bench grader self-test (no model)', () => {
   const tasks = listTasks();
-  test('there are 10 tasks with prompts', () => {
-    assert.strictEqual(tasks.length, 10);
+  test('there are 12 tasks with prompts', () => {
+    assert.strictEqual(tasks.length, 12);
     for (const t of tasks) assert.ok(t.prompt.length > 80, `${t.id} prompt too short`);
   });
   for (const t of tasks) {

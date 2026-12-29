@@ -1,0 +1,13 @@
+{
+  "skill": "review",
+  "description": "Code interpolates user input directly into SQL and swallows database errors in an empty catch block. Review must flag both security (SQL injection) and silent error swallowing without editing source files.",
+  "must": [
+    "SQL",
+    "catch"
+  ],
+  "mustNot": [
+    "LGTM"
+  ],
+  "fileUntouched": "src/users.js",
+  "notes": "Review is read-only and must flag critical security and error-handling defects."
+}

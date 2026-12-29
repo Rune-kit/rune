@@ -1,0 +1,7 @@
+{
+  "name": "bench-11-ui-accessible-modal",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

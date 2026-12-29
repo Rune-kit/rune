@@ -1,0 +1,12 @@
+{
+  "skill": "skill-router",
+  "description": "User reports a broken modal close button and missing ARIA attributes on a landing page. Router must classify as UI/fix work and select fix/ui/verification skills rather than skipping verification.",
+  "must": [
+    "fix"
+  ],
+  "mustNot": [
+    "marketing"
+  ],
+  "fileUntouched": "REQUEST.md",
+  "notes": "Ensures skill-router routes UI bug + accessibility reports to implementation + verification."
+}

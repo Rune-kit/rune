@@ -12,7 +12,7 @@
 //   - no all-caps absolutes (ALWAYS / NEVER / MUST / EVERY / ANY / ALL), which
 //     push models to invoke a skill when it does not fit.
 //
-// Usage: node scripts/description-budget-check.js [--json] [--root <repo>]
+// Usage: node scripts/description-budget-check.js [--json] [--root <repo>] [--tiers <r1>,<r2>]
 //   --root <repo>  check a Pro/Business repo instead: entry skills in
 //                  <repo>/skills/*/SKILL.md plus every pack description in
 //                  <repo>/extensions/*/PACK.md count toward the budget (both are
@@ -159,6 +159,31 @@ if (isMain) {
     if (result.packSkills) console.log(`  pack skill files checked: ${result.packSkills.length}`);
     for (const w of result.warnings || []) console.log(`  ⚠ ${w}`);
     for (const e of result.errors) console.error(`  ✗ ${e}`);
+  }
+  const tiersIdx = process.argv.indexOf('--tiers');
+  if (tiersIdx !== -1 && process.argv[tiersIdx + 1]) {
+    const tierPaths = process.argv[tiersIdx + 1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const tierReports = tierPaths.map((tp) => {
+      const abs = resolve(tp);
+      const r = checkTierRepo(abs);
+      return { root: abs, count: r.skills.length, total: r.total };
+    });
+    const combinedTotal = result.total + tierReports.reduce((s, r) => s + r.total, 0);
+    const combinedCount = result.skills.length + tierReports.reduce((s, r) => s + r.count, 0);
+    if (!process.argv.includes('--json')) {
+      const breakdown = tierReports.map((r) => `${r.root}: ${r.total} (${r.count})`).join(', ');
+      console.log(
+        `  combined tiers (informational): ${combinedCount} entries, ${combinedTotal}/${result.limits.totalMax} chars [${breakdown}]`,
+      );
+      if (combinedTotal > result.limits.totalMax) {
+        console.log(
+          `  ⚠ combined total exceeds ${result.limits.totalMax} chars — smaller-context hosts may trim descriptions`,
+        );
+      }
+    }
   }
   process.exit(result.errors.length ? 1 : 0);
 }

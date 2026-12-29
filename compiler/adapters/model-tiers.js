@@ -6,13 +6,13 @@
  * Adapters translate the hint for the target runtime. Unknown values pass
  * through unchanged (forward-compatible). Skills without `model:` emit nothing.
  *
- * Verified 2026-11-26 against:
- *   - platform.claude.com/docs/en/models/overview (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5)
+ * Verified 2026-12-30 against:
+ *   - platform.claude.com/docs/en/models/overview + Claude Code 2.1.358 (Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5)
  *   - code.claude.com/docs/en/sub-agents (`model: fable|opus|sonnet|haiku|inherit`)
  *   - developers.openai.com / learn.chatgpt.com Codex models (gpt-6.2-astra / gpt-6.2-sol / gpt-6-luna)
  *   - antigravity.google/docs/models (Gemini 4 Neon / Carbon / Hydrogen; 3.8 Flash leaves 2026-11-30)
  *   - Gemini CLI 0.70.0 packages/core/src/config/models.ts + live `gemini models`
- *   - docs.x.ai Grok 4.7 (`grok-4.7`); unauthenticated `grok models` on 1.0.92 still listed 4.6/4.5
+ *   - docs.x.ai Grok 4.7 (`grok-4.7`); verified on Grok CLI 1.0.116 (`grok-4.7` default)
  *
  * Tier semantics (cheap/fast → deep reasoning):
  *   haiku  — high-volume, latency-sensitive, narrowly scoped work
@@ -22,7 +22,7 @@
  *            effort still falls short (about 2× Opus). Not the default for "hard".
  *
  * Rune does not mass-promote opus skills to fable. Claude's own guidance is to
- * start on Opus 5.5 and step up only when needed.
+ * start on Opus 5.6 and step up only when needed.
  */
 
 export const AUTHORING_TIERS = Object.freeze(['haiku', 'sonnet', 'opus', 'fable']);
@@ -99,8 +99,8 @@ export const QWEN_HINT = Object.freeze({
 /**
  * Grok Build skill `model` is accepted but not applied (docs.x.ai skills page).
  * Hints name the current flagship and an effort level. Do not pin a concrete
- * id in SKILL.md frontmatter — accounts differ (unauthenticated 1.0.92 listed
- * grok-4.6 / grok-4.5; official docs list grok-4.7).
+ * id in SKILL.md frontmatter — accounts differ (Grok CLI 1.0.116 lists grok-4.7
+ * as default; older unauthenticated builds listed grok-4.6 / grok-4.5).
  */
 export const GROK_HINT = Object.freeze({
   fable: 'grok-4.7 · reasoning effort xhigh (or the latest grok-4.x your account lists)',

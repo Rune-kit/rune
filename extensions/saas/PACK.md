@@ -1,6 +1,6 @@
 ---
 name: "@rune/saas"
-description: SaaS patterns — multi-tenancy, billing integration, subscription management, feature flags, team permissions, user onboarding.
+description: SaaS patterns. Use when implementing multi-tenancy, billing, subscriptions, feature flags, team permissions, or user onboarding.
 metadata:
   author: runedev
   version: "0.2.1"

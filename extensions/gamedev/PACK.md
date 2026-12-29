@@ -1,6 +1,6 @@
 ---
 name: "@rune/gamedev"
-description: Game development patterns — Three.js, WebGL, cinematic scenes and trailers, game loops, physics, asset pipelines, multiplayer, audio, input, ECS, particles, camera, scene management.
+description: Game development patterns. Use when building Three.js, WebGL, cinematic scenes/trailers, game loops, physics, assets, multiplayer, audio, ECS, or cameras.
 metadata:
   author: runedev
   version: "0.3.0"

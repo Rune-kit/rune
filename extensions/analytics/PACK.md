@@ -1,6 +1,6 @@
 ---
 name: "@rune/analytics"
-description: Analytics patterns — tracking setup, A/B testing, funnel analysis, and dashboard design.
+description: Analytics patterns. Use when setting up event tracking, A/B testing, funnel analysis, or metrics dashboards.
 metadata:
   author: runedev
   version: "0.2.0"

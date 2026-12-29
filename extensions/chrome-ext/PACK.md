@@ -1,6 +1,6 @@
 ---
 name: "@rune/chrome-ext"
-description: Chrome extension development — Manifest V3 scaffolding, service worker lifecycle, message passing, storage, Chrome Web Store compliance, built-in AI.
+description: Chrome extension development. Use when scaffolding Manifest V3 extensions, service workers, message passing, storage, Web Store compliance, or built-in AI.
 metadata:
   author: runedev
   version: "0.1.0"

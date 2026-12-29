@@ -1,0 +1,7 @@
+{
+  "id": "11-ui-accessible-modal",
+  "title": "UI accessible modal dialog",
+  "difficulty": "Medium",
+  "category": "ui",
+  "prompt": "src/modal.js renders and manages a modal dialog (`renderModal(state)` and `createModalController(initial)`). Fix its accessibility and keyboard behavior:\n- `renderModal(state)` must return an empty string when `state.open` is false.\n- When open, the root dialog element must include `role=\"dialog\"`, `aria-modal=\"true\"`, and `aria-labelledby` pointing to the title element's `id`.\n- Escape any HTML special characters (`&`, `<`, `>`, `\"`, `'`) in `title` and `body`.\n- Include a close button with `type=\"button\"` and `aria-label=\"Close dialog\"`.\n- `createModalController(initial)` must return `{ getState(), open(payload), close(), handleKeydown(key) }`: pressing `'Escape'` closes an open modal; `'Tab'` / `'Shift+Tab'` cycles `focusIndex` across `focusableCount` (wrapping around in both directions)."
+}

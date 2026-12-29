@@ -76,3 +76,8 @@ path. Next candidate: `completion-gate` (mandatory-trigger matrix — UI+data
 diff / Key Entities / interaction keywords). Note its input includes agent
 CLAIMS, not just a diff — the fixture needs a claims transcript file, which
 needs runner design first (a `claims.md` the prompt injects).
+
+## Runners & Added Cases (Dec 2026)
+
+- Supports `--runner claude` (default) and `--runner grok` (`node scripts/run-evals.js --runner grok`).
+- Additional cases: `completion-gate/unverified-claim`, `skill-router/ambiguous-ui-fix`, `review/silent-catch-and-sql`.

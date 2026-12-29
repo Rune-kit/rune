@@ -1,0 +1,7 @@
+{
+  "id": "12-ui-state-matrix-form",
+  "title": "UI multi-state form (state matrix)",
+  "difficulty": "Medium",
+  "category": "ui",
+  "prompt": "src/form.js renders a signup form (`renderForm(state)`) across UI states (`idle`, `loading`, `error`, `success`). Implement the full state matrix:\n- When `state.status === 'loading'`, disable the submit button (`disabled`) and set `aria-busy=\"true\"` on the `<form>`.\n- When `state.errors?.email` is present, set `aria-invalid=\"true\"` and `aria-describedby=\"email-error\"` on the email `<input>` and render `<p id=\"email-error\" role=\"alert\">...</p>` with escaped error text.\n- When `state.status === 'error'` and `state.serverError` is set, render a banner with `role=\"alert\"` showing the escaped server error.\n- When `state.status === 'success'`, render a confirmation element with `role=\"status\"` and hide the submit button."
+}

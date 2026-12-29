@@ -16,7 +16,7 @@
 //   npm run eval -- converge/clean-pass  # one case
 //   node scripts/run-evals.js --list # list cases, run nothing
 //
-// Requires the `claude` CLI on PATH (Claude Code). Exit 1 on any failure.
+// Supports `--runner claude` (default, Claude Code) or `--runner grok` (Grok CLI). Exit 1 on any failure.
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -30,6 +30,7 @@ const EVALS_DIR = join(ROOT, 'evals');
 const MAX_TURNS = 40;
 // Windows npm shims are .cmd files — execFileSync can't spawn bare `claude` there.
 const CLAUDE_BIN = process.platform === 'win32' ? 'claude.cmd' : 'claude';
+const GROK_BIN = process.platform === 'win32' ? 'grok.cmd' : 'grok';
 
 function listCases(filter) {
   const cases = [];
@@ -64,7 +65,7 @@ function buildPrompt(skillName, workDir, expected) {
     .join('\n');
 }
 
-function runCase(c) {
+function runCase(c, runner = 'claude') {
   const expected = JSON.parse(readFileSync(join(c.dir, 'expected.json'), 'utf-8'));
   const workDir = mkdtempSync(join(tmpdir(), `rune-eval-${c.skill}-`));
   cpSync(join(c.dir, 'fixture'), workDir, { recursive: true });
@@ -76,17 +77,28 @@ function runCase(c) {
   try {
     // Prompt goes via stdin (`claude -p` reads it) — argv stays flag-only, so
     // `shell: true` (required to spawn the .cmd shim on Windows, Node ≥20) is safe.
-    transcript = execFileSync(
-      CLAUDE_BIN,
-      ['-p', '--max-turns', String(MAX_TURNS), '--allowedTools', 'Read', 'Glob', 'Grep', 'Edit', 'Write'],
-      {
+    const prompt = buildPrompt(c.skill, workDir, expected);
+    if (runner === 'grok') {
+      transcript = execFileSync(GROK_BIN, ['-p', prompt], {
+        cwd: workDir,
         encoding: 'utf-8',
-        input: buildPrompt(c.skill, workDir, expected),
         timeout: 10 * 60 * 1000,
         windowsHide: true,
         shell: process.platform === 'win32',
-      },
-    );
+      });
+    } else {
+      transcript = execFileSync(
+        CLAUDE_BIN,
+        ['-p', '--max-turns', String(MAX_TURNS), '--allowedTools', 'Read', 'Glob', 'Grep', 'Edit', 'Write'],
+        {
+          encoding: 'utf-8',
+          input: prompt,
+          timeout: 10 * 60 * 1000,
+          windowsHide: true,
+          shell: process.platform === 'win32',
+        },
+      );
+    }
   } catch (err) {
     return { id: c.id, pass: false, failures: [`agent run failed: ${err.message.slice(0, 200)}`] };
   } finally {
@@ -135,18 +147,24 @@ if (args.includes('--list')) {
   process.exit(0);
 }
 
-const filter = args.find((a) => !a.startsWith('--'));
+const runnerIdx = args.indexOf('--runner');
+const runner = runnerIdx !== -1 ? args[runnerIdx + 1] : 'claude';
+if (runner !== 'claude' && runner !== 'grok') {
+  console.error(`Unknown --runner "${runner}". Expected "claude" or "grok".`);
+  process.exit(2);
+}
+const filter = args.find((a, i) => !a.startsWith('--') && i !== runnerIdx + 1);
 const cases = listCases(filter);
 if (cases.length === 0) {
   console.error(`No eval cases match "${filter ?? ''}" under evals/`);
   process.exit(1);
 }
 
-console.log(`Running ${cases.length} eval case(s) — each is a full agent run, this costs tokens.\n`);
+console.log(`Running ${cases.length} eval case(s) via ${runner} — each is a full agent run, this costs tokens.\n`);
 let failed = 0;
 for (const c of cases) {
   process.stdout.write(`▶ ${c.id} ... `);
-  const r = runCase(c);
+  const r = runCase(c, runner);
   if (r.pass) {
     console.log('✓ PASS');
   } else {
